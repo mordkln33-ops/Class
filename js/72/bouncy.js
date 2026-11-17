@@ -30,7 +30,7 @@ clearBalls.addEventListener('click', () => {
     yInput.value = '';
 })
 setInterval(function () {
-    context.clearRect(0, 0, canvasArea.width, canvasArea.height);
+    // context.clearRect(0, 0, canvasArea.width, canvasArea.height);
     for (let i = 0; i < ballArr.length; i++) {
         ballArr[i].draw();
     }

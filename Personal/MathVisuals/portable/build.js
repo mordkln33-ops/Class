@@ -8,7 +8,9 @@
           keep them in the same folder.
 
    Everything a tool needs is put inside its one file: the styles,
-   the scripts, the logo and the Atkinson Hyperlegible font (from
+   the scripts (every tool stylesheet and script the page links to,
+   in order, so a shared core like balance-core comes along), the
+   logo and the Atkinson Hyperlegible font (from
    portable/fonts). Copy it to a USB drive and double-click it on any
    computer: it opens in the browser, with no installing and no
    internet. Run this again after changing the tool to rebuild it.
@@ -27,7 +29,8 @@ var TOOLS = [
   ['integer-number-line', 'Integer Number Line', 'index.html', { 'horizontal.html': 'Horizontal Number Line' }],
   ['integer-number-line', 'Horizontal Number Line', 'horizontal.html', { './': 'Integer Number Line' }],
   ['fraction-visualizer', 'Fraction Visualizer'],
-  ['equation-balance', 'Equation Balance'],
+  ['pemdas-balance', 'PEMDAS Balance'],
+  ['equation-balance', 'Equation Balance', 'index.html', { '../pemdas-balance/': 'PEMDAS Balance' }],
   ['polynomial-playground', 'Polynomial Playground'],
   ['graphing-explorer', 'Graphing Explorer'],
   ['real-life-graphs', 'Real-Life Graphs'],
@@ -64,9 +67,22 @@ var fontCss = FONTS.map(function (f) {
 var logo = 'data:image/svg+xml;base64,' + base64('assets/img/logo.svg');
 var favicon = 'data:image/svg+xml;base64,' + base64('assets/img/favicon.svg');
 
+/* the tool stylesheets or scripts a page links to, in the order it loads them
+   (a tool can share a core with another: balance-core before equation-balance) */
+function toolFiles(page, kind) {
+  var re = kind === 'css'
+    ? /<link rel="stylesheet" href="(?:\.\.\/)+(assets\/css\/tools\/[^"]+\.css)">/g
+    : /<script src="(?:\.\.\/)+(assets\/js\/tools\/[^"]+\.js)"[^>]*><\/script>/g;
+  var out = [], m;
+  while ((m = re.exec(page))) { out.push(m[1]); }
+  return out;
+}
+
 function build(slug, name, file, links) {
   var page = read('tools/' + slug + '/' + (file || 'index.html'));
   var body = page.slice(page.indexOf('<body>'), page.indexOf('</body>'));
+  var css = toolFiles(page, 'css'), js = toolFiles(page, 'js');
+  if (!css.length || !js.length) { throw new Error(name + ': no tool stylesheet or script found in the page'); }
 
   /* links between the pages of one tool point at the sibling portable file */
   Object.keys(links || {}).forEach(function (href) {
@@ -116,10 +132,10 @@ function build(slug, name, file, links) {
     '  <meta name="color-scheme" content="light dark">\n' +
     '  <link rel="icon" href="' + favicon + '" type="image/svg+xml">\n' +
     '  ' + scriptTag(read('assets/js/theme-init.js')) + '\n' +
-    '  <style>\n' + fontCss + '\n' + read('assets/css/site.css') + '\n' + read('assets/css/tools/' + slug + '.css') + '\n  </style>\n' +
+    '  <style>\n' + fontCss + '\n' + read('assets/css/site.css') + '\n' + css.map(read).join('\n') + '\n  </style>\n' +
     '</head>\n' +
     body +
-    scriptTag(read('assets/js/tools/' + slug + '.js')) + '\n' +
+    js.map(function (f) { return scriptTag(read(f)); }).join('\n') + '\n' +
     scriptTag(read('assets/js/site.js')) + '\n' +
     '</body>\n' +
     '</html>\n';

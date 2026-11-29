@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>PEMDAS Balance: Order of Operations, One Step at a Time | MathVisuals</title>
+  <meta name="description" content="A balance scale for the order of operations: lift one operation at a time onto the scale, work it out, and watch the scale stay level, or tip when a step is done out of order.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/pemdas-balance/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="PEMDAS Balance: Order of Operations, One Step at a Time | MathVisuals">
+  <meta property="og:description" content="A balance scale for the order of operations: lift one operation at a time onto the scale, work it out, and watch the scale stay level, or tip when a step is done out of order.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/pemdas-balance/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/pemdas-balance.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A balance scale with an order-of-operations question on the left pan, its working copy on the right pan, and one operation being worked out on a station on the scale's post">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js"></script>
+
+  <!-- ===== Styles: font → global style guide → the balance scale → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/css/tools/balance-core.css">
+  <link rel="stylesheet" href="../../assets/css/tools/pemdas-balance.css">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed, in this order) ===== -->
+  <script src="../../assets/js/tools/balance-core.js" defer></script>
+  <script src="../../assets/js/tools/pemdas-balance.js" defer></script>
+  <script src="../../assets/js/site.js" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "PEMDAS Balance",
+    "url": "https://mathvisuals.online/tools/pemdas-balance/",
+    "description": "A balance scale for the order of operations: lift one operation at a time onto the scale, work it out, and watch the scale stay level, or tip when a step is done out of order.",
+    "image": "https://mathvisuals.online/assets/img/og/pemdas-balance.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 5–7",
+    "teaches": [
+      "Order of operations",
+      "Evaluating numerical expressions with exponents and parentheses",
+      "The meaning of the equals sign",
+      "Why the order of operations matters"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Number Sense & Operations",
+        "item": "https://mathvisuals.online/#number-sense"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "PEMDAS Balance",
+        "item": "https://mathvisuals.online/tools/pemdas-balance/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#number-sense">Number Sense</a></li>
+          <li><span aria-current="page">PEMDAS Balance</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: PEMDAS Balance
+       Left: controls. Right: the balance scale, with the work station
+       on its post. Digits come from the keyboard (or the optional
+       number pad); everything else comes from the buttons.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="eb-app">
+
+      <!-- ============ LEFT: controls ============ -->
+      <section class="eb-panel" aria-labelledby="eb-title">
+        <header class="panel-header">
+          <h1 id="eb-title">PEMDAS Balance</h1>
+          <p class="subtitle">Work out an expression one operation at a time. Each step lifts onto the scale,
+            gets worked out, and drops back. Do the steps in the right order and the scale stays level.</p>
+        </header>
+
+        <p id="ebMessage" class="eb-message" role="status" aria-live="polite"></p>
+
+        <div class="card">
+          <h2 class="card-title">1 · Set up a question</h2>
+
+          <div class="segmented segmented-full" role="radiogroup" aria-label="Where the question comes from">
+            <label><input type="radio" name="pmSource" value="random" checked><span>Random</span></label>
+            <label><input type="radio" name="pmSource" value="build"><span>Type my own</span></label>
+          </div>
+
+          <!-- Random question -->
+          <div id="pmRandom">
+            <div class="field-row">
+              <span class="field-label" id="opsLabel">Operations</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="opsLabel">
+                <label><input type="radio" name="pmOps" value="2"><span>2</span></label>
+                <label><input type="radio" name="pmOps" value="3" checked><span>3</span></label>
+                <label><input type="radio" name="pmOps" value="4"><span>4</span></label>
+                <label><input type="radio" name="pmOps" value="5"><span>5</span></label>
+              </div>
+            </div>
+            <div class="check-row">
+              <label class="check"><input type="checkbox" id="pmParen" checked><span>Parentheses</span></label>
+              <label class="check"><input type="checkbox" id="pmExp"><span>Exponents (3<sup>2</sup>)</span></label>
+              <label class="check"><input type="checkbox" id="pmNeg"><span>Negative numbers</span></label>
+            </div>
+            <button id="pmNew" class="btn btn-primary btn-lg btn-block" type="button">New question</button>
+            <p class="hint">Every step comes out to a whole number, and most questions give a different answer when
+              worked left to right, so the order matters.</p>
+          </div>
+
+          <!-- Type my own -->
+          <div id="pmBuild" hidden>
+            <div class="builder" id="pmBuilder" tabindex="0" role="textbox"
+                 aria-label="Question" aria-describedby="pmBuilderHint"></div>
+            <p class="hint" id="pmBuilderHint">Type the numbers on your keyboard and use these buttons for everything else.
+              Click in the question (or use ◀ ▶) to change it there. Press = to put your own right side on the scale
+              too, like 3 + 4 × 2 = 14, and see whether it balances.</p>
+            <div class="keys" data-target="pmBuilder">
+              <button class="btn key key-op" type="button" data-key="+" aria-label="Plus">+</button>
+              <button class="btn key key-op" type="button" data-key="−" aria-label="Minus">−</button>
+              <button class="btn key key-op" type="button" data-key="×" aria-label="Times">×</button>
+              <button class="btn key key-op" type="button" data-key="÷" aria-label="Divided by">÷</button>
+              <button class="btn key key-exp" type="button" data-key="^" aria-label="Exponent" aria-pressed="false" title="Exponent: press, type the power, press again (or any operation) to come back down">a<sup>n</sup></button>
+              <button class="btn key" type="button" data-key="(" aria-label="Open parenthesis">(</button>
+              <button class="btn key" type="button" data-key=")" aria-label="Close parenthesis">)</button>
+              <button class="btn key key-op" type="button" data-key="=" aria-label="Equals">=</button>
+              <button class="btn key" type="button" data-key="left" aria-label="Move the caret left" title="Move the caret left">◀</button>
+              <button class="btn key" type="button" data-key="right" aria-label="Move the caret right" title="Move the caret right">▶</button>
+              <button class="btn key" type="button" data-key="back" aria-label="Backspace" title="Backspace">⌫</button>
+              <button class="btn key btn-danger key-span3" type="button" data-key="clear">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">2 · Choose the order</h2>
+          <div class="segmented segmented-full" role="radiogroup" aria-label="Order Step and Go work in">
+            <label><input type="radio" name="pmOrder" value="pemdas" checked><span>PEMDAS</span></label>
+            <label><input type="radio" name="pmOrder" value="ltr"><span>Left to right</span></label>
+          </div>
+
+          <ol class="pemdas" id="pemdas" aria-label="Order of operations (the ones this question uses light up; the next one is filled in)">
+            <li data-cat="P"><b>P</b><span>Parentheses</span></li>
+            <li data-cat="E"><b>E</b><span>Exponents</span></li>
+            <li data-cat="MD"><b>MD</b><span>× ÷ left to right</span></li>
+            <li data-cat="AS"><b>AS</b><span>+ − left to right</span></li>
+          </ol>
+          <p class="hint" id="ltrNote" hidden>Step and Go now work in reading order, left to right, with no order of
+            operations (a group in ( ) is worked out when they reach it). The scale still weighs with PEMDAS, so it
+            tips at the step where the order matters.</p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">3 · Work it out</h2>
+          <p class="hint">Click an operation on the scale to lift it onto the work station, then press Submit.
+            Or let the app pick: <strong>Step</strong> does one, <strong>Go</strong> does them all.</p>
+
+          <div class="answer-row">
+            <span class="field-label" id="answerLabel">Your answer</span>
+            <div class="keyfield" id="pmAnswer" tabindex="0" role="textbox" aria-labelledby="answerLabel"></div>
+          </div>
+
+          <button id="pmSubmit" class="btn btn-primary btn-lg btn-block" type="button">Submit</button>
+
+          <div class="work-row">
+            <button id="pmStep" class="btn btn-lg" type="button" title="The app picks the next step and works it out">Step</button>
+            <button id="pmGo" class="btn btn-lg" type="button" aria-pressed="false" title="Every step, one at a time, at the pace below">Go</button>
+          </div>
+
+          <div class="work-row work-row-3">
+            <button id="pmBack" class="btn btn-sm" type="button" title="Undo the last step, shown in reverse">Back a step</button>
+            <button id="pmRestart" class="btn btn-sm" type="button">Start over</button>
+            <button id="pmHint" class="btn btn-sm" type="button">Hint</button>
+          </div>
+
+          <div class="pace-row">
+            <label class="field-label" for="pace">Animation pace</label>
+            <input class="pace-range" type="range" id="pace" min="0.3" max="4" step="0.1" value="1">
+            <output class="pace-out" id="paceOut" for="pace">1.0 s</output>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Steps</h2>
+          <ol class="log" id="pmLog"></ol>
+          <p class="log-empty" id="pmLogEmpty">Each step is listed here as it is done.</p>
+        </div>
+
+        <!-- Optional on-screen digits for touch screens and smartboards -->
+        <details class="card numpad-card" id="numpadCard">
+          <summary>Number pad <small>for touch screens</small></summary>
+          <div class="numpad" id="numpad">
+            <button class="btn key" type="button" data-num="7">7</button>
+            <button class="btn key" type="button" data-num="8">8</button>
+            <button class="btn key" type="button" data-num="9">9</button>
+            <button class="btn key" type="button" data-num="4">4</button>
+            <button class="btn key" type="button" data-num="5">5</button>
+            <button class="btn key" type="button" data-num="6">6</button>
+            <button class="btn key" type="button" data-num="1">1</button>
+            <button class="btn key" type="button" data-num="2">2</button>
+            <button class="btn key" type="button" data-num="3">3</button>
+            <button class="btn key" type="button" data-num="-" aria-label="Negative sign" title="Negative sign (your answer only)">(−)</button>
+            <button class="btn key" type="button" data-num="0">0</button>
+            <button class="btn key" type="button" data-num="." aria-label="Decimal point" title="Decimal point (your answer only)">.</button>
+            <button class="btn key key-full" type="button" data-num="back" aria-label="Backspace">⌫</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============ RIGHT: the balance scale ============ -->
+      <section class="eb-stage" aria-label="Balance scale">
+        <div class="banner" id="banner" aria-live="polite"></div>
+
+        <div class="scale-area" id="scaleArea">
+          <div class="pace-bar" id="paceBar" hidden aria-hidden="true"><span></span></div>
+          <div class="scale-box" id="scaleBox">
+            <!-- SVG frame, beam and pans are drawn by balance-core.js -->
+            <div class="pan-card pan-card--left" id="cardL" aria-label="Left side: the question">
+              <div class="pan-card__cap"></div>
+              <div class="pan-card__body"></div>
+            </div>
+            <div class="pan-card pan-card--right" id="cardR" aria-label="Right side: where the question is worked out">
+              <div class="pan-card__cap"></div>
+              <div class="pan-card__body"></div>
+            </div>
+            <!-- The work station on the post: one operation at a time -->
+            <div class="pan-card bench-card" id="cardM" aria-label="Work station">
+              <div class="pan-card__cap"></div>
+              <div class="pan-card__body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">The order of operations, one step on the scale at a time</h2>
+        <p class="lead">PEMDAS Balance puts an expression on both pans of a balance scale. The left pan keeps the
+          question; the right pan is where it is worked out. Each step lifts one operation onto a work station on
+          the scale’s post, works it out there, and drops its answer back onto the right pan. Every right step keeps
+          the scale level, because the right side is still worth the same. A step done out of order changes what
+          the right side is worth, and the scale tips.</p>
+
+        <h3>Three ways to work it out</h3>
+        <ul>
+          <li><strong>By hand:</strong> click an operation on the scale (the × in 4 × 2, or an exponent). It lifts
+            onto the work station. Students can type its answer in <strong>Your answer</strong> first, or leave it
+            blank and let the app work it out. Press <strong>Submit</strong> and the answer drops onto the right pan.</li>
+          <li><strong>Step:</strong> the app picks the next operation (PEMDAS, or left to right) and does it, with
+            the same lift-and-drop.</li>
+          <li><strong>Go:</strong> the app does every step, one at a time, at the pace set by
+            <strong>Animation pace</strong>. A bar at the top of the scale fills up while it waits. Press
+            <strong>Pause</strong> to stop.</li>
+        </ul>
+        <p><strong>Back a step</strong> runs the last step in reverse: the answer lifts off the pan, the work
+          station shows it written the other way round (8 = 4 × 2), and the operation drops back into its place.</p>
+
+        <div class="callout">
+          <p><strong>Teaching tip:</strong> let a student pick 3 + 4 first in 3 + 4 × 2. The right pan becomes
+            7 × 2, which is 14, while the question is still worth 11, so the scale tips. Ask why. Then press
+            <strong>Back a step</strong> and do 4 × 2 first: the scale stays level the whole way.</p>
+        </div>
+
+        <h3>Questions</h3>
+        <p>Choose <strong>Random</strong> for 2 to 5 operations, with or without parentheses, exponents and
+          negative numbers. Every step comes out to a whole number, and most questions give a different answer
+          when worked left to right, so the order really matters. Or choose <strong>Type my own</strong>: type
+          the numbers on the keyboard and use the buttons for + − × ÷, ( ) and exponents.</p>
+        <p>Press <strong>=</strong> while typing to put your own right side on the scale too. Type
+          3 + 4 × 2 = 14 and the scale tips at once, before anything is worked out. Change either side and watch
+          it move. With both sides typed, Step and Go work out the right side, then the left, each on its own pan.</p>
+
+        <h3>PEMDAS or left to right</h3>
+        <p>The PEMDAS strip lights up the rules the question uses, and fills in the one the next step follows.
+          Switch to <strong>Left to right</strong> and Step and Go work in reading order instead. The scale still
+          weighs with the order of operations, so it tips at the exact step where working left to right goes wrong,
+          which makes a good “why do we need rules?” discussion.</p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Which operations can be clicked?</summary>
+            <div><p>Any operation with a plain number on each side of it, even one PEMDAS would leave for later, so
+              students can try a wrong order and see the scale tip. An operation next to an unfinished ( ) group, or
+              a number that still has an exponent, has to wait: the message line says what comes first.</p></div>
+          </details>
+          <details>
+            <summary>What if a step is out of order but the scale stays level?</summary>
+            <div><p>Sometimes the order doesn’t change the value, like doing 4 × 5 before 2 × 3 in 2 × 3 + 4 × 5.
+              The scale stays level, and the banner says PEMDAS would have done the other one first.</p></div>
+          </details>
+          <details>
+            <summary>What happens with fractions, decimals and negative numbers?</summary>
+            <div><p>Everything is worked out with exact fractions. Any answer that isn’t a whole number shows as a
+              decimal rounded to the nearest hundredth (7 ÷ 2 = 3.5, 1 ÷ 3 = 0.33), and a typed answer rounded that
+              way counts as right. To type a negative number in a question, press − at the start, after an operation
+              or after an open parenthesis.</p></div>
+          </details>
+          <details>
+            <summary>Is PEMDAS Balance free?</summary>
+            <div><p>Yes. Every tool on MathVisuals is currently free, needs no sign-up, and runs in the browser on smartboards, Chromebooks, tablets and phones. The tool itself is copyright Mordechai Klein, so please share a link to it rather than copying it.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 5–7</dd></div>
+            <div><dt>Topics</dt><dd>Order of operations, exponents, parentheses, the meaning of the equals sign</dd></div>
+            <div><dt>Common Core</dt><dd>5.OA.A.1, 6.EE.A.1, 6.EE.A.2c</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets, phones</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../equation-balance/">Equation Balance<small>Solve for x, and literal equations</small></a></li>
+            <li><a href="../integer-number-line/">Integer Number Line<small>Add and subtract integers</small></a></li>
+            <li><a href="../fraction-visualizer/">Fraction Visualizer<small>See fractions as parts of a whole</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free interactive math visuals for projectors and smartboards, designed by a math teacher with a UX/UI background.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

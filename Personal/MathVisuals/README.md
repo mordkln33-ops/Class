@@ -17,7 +17,8 @@ MathVisuals/
 ├── tools/
 │   ├── integer-number-line/   index.html (vertical) + horizontal.html
 │   ├── fraction-visualizer/
-│   ├── equation-balance/
+│   ├── pemdas-balance/        Order of operations on a balance scale
+│   ├── equation-balance/      Solve for x + literal equations on a balance scale
 │   ├── polynomial-playground/
 │   ├── graphing-explorer/
 │   ├── real-life-graphs/
@@ -43,6 +44,18 @@ MathVisuals/
 
 Each page loads, in order: `theme-init.js` → Google Font → `site.css` → its own stylesheet → its own script (deferred) → `site.js` (deferred).
 The only inline code is each page's JSON-LD structured data, which search engines require inline.
+
+The two balance-scale tools share a core: `assets/css/tools/balance-core.css` and `assets/js/tools/balance-core.js`
+(exact fractions, expression trees, typesetting, the expression builder, the order-of-operations step engine,
+the scale itself, and the animation pace timer). PEMDAS Balance and Equation Balance each load the core first,
+then their own `pemdas-balance.*` / `equation-balance.*` files.
+
+## Portable (offline) copies
+
+`node portable/build.js` (from the MathVisuals folder) makes one self-contained `portable/<Tool Name>.html` per tool,
+with every stylesheet, script, the logo and the font inside it. It inlines the tool stylesheets and scripts each page
+links to (`assets/css/tools/*`, `assets/js/tools/*`), in page order, so a tool that loads the balance core gets it too.
+Run it again after changing any tool. To add a tool, add a line to `TOOLS` at the top of the script.
 
 ## Before going live
 
@@ -97,3 +110,4 @@ banner and the panel message line, reads the random-expression choices from radi
 2. Add `assets/css/tools/<tool-name>.css` using only `site.css` tokens, plus a `html[data-theme="dark"]` block if the tool has its own colors.
 3. Add `assets/js/tools/<tool-name>.js`. If it draws colors in JavaScript, listen for `document`'s `themechange` event.
 4. Add a card in the right category on `index.html`, a link in every page's footer, and a `<url>` in `sitemap.xml`.
+5. Add it to `TOOLS` in `portable/build.js` and run `node portable/build.js`.

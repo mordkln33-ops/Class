@@ -1,0 +1,72 @@
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  height: 15%;
+  margin-bottom: 10px;
+}
+
+.homeButton {
+  display: none;
+}
+
+.commentButton {
+  display: none;
+}
+
+.blogApp {
+  margin: auto;
+  width: 100%;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 90vh;
+  overflow: auto;
+  padding-left: 10%;
+  padding-right: 10%;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border: 1px solid black;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+}
+
+.profileDiv{
+  width: 90%;
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+   border: .5px solid rgba(150, 143, 223, 0.582);
+}
+
+.postDiv{
+  width: 90%;
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+   border: .5px solid rgba(150, 143, 223, 0.582);
+}
+
+.postDivS{
+  width: 90%;
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.commentDiv{
+  width: 90%;
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  border: .5px solid rgba(150, 143, 223, 0.582);
+  /* display: none; */
+}

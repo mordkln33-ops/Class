@@ -1,0 +1,227 @@
+/* =====================================================================
+   PEMDAS Balance — tool styles (on top of balance-core.css)
+   ---------------------------------------------------------------------
+   The PEMDAS strip, the operations you can click on the pans, the work
+   station on the scale's post, and the pieces that fly between them.
+   ===================================================================== */
+
+.tool-frame {
+  --pm-bench:    var(--data-8);     /* the work station's frame */
+  --pm-lift-bg:  #e2e8f0;           /* an operation that has been lifted off its pan */
+}
+
+html[data-theme="dark"] .tool-frame {
+  --pm-lift-bg:  #243149;
+}
+
+#pmRandom,
+#pmBuild {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+#pmRandom[hidden],
+#pmBuild[hidden] { display: none; }
+
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* ---------- PEMDAS strip ---------- */
+
+.pemdas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pemdas[hidden] { display: none; }
+
+.pemdas li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: .35em .2em;
+  text-align: center;
+  color: var(--color-ink-muted);
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur-base), border-color var(--dur-base), color var(--dur-base);
+}
+
+.pemdas b { font-size: var(--fs-lg); line-height: 1.1; }
+.pemdas span { font-size: var(--fs-xs); line-height: 1.2; }
+
+/* the rules this question uses */
+.pemdas li.is-on {
+  color: var(--color-ink);
+  border-color: var(--eb-next-line);
+}
+
+.pemdas li.is-on b { color: var(--eb-next-line); }
+
+/* the rule the next step follows */
+.pemdas li.is-next {
+  background: var(--eb-next-bg);
+  border-width: var(--border-width-thick);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Work it out ---------- */
+
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+#pmAnswer { font-size: var(--fs-xl); }
+
+.work-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.work-row-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.work-row .btn { padding-inline: .4em; line-height: 1.15; white-space: normal; }
+
+#pmGo[aria-pressed="true"] {
+  --btn-bg: var(--eb-next-bg);
+  --btn-border: var(--eb-next-line);
+  --btn-bg-hover: var(--eb-next-bg);
+}
+
+/* ---------- Steps list ---------- */
+
+.log .log-line {
+  display: block;
+  margin-top: .1em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink-soft);
+}
+
+.log .log-line .m-op:first-child { margin-left: 0; color: var(--color-accent); }
+
+.log li.is-warn { box-shadow: inset 4px 0 0 var(--color-danger); background: var(--color-danger-soft); }
+.log li.is-warn::before { background: var(--color-danger); }
+.log li.is-note { box-shadow: inset 4px 0 0 var(--eb-next-line); }
+
+/* ---------- operations on the pans: click one to work it out ---------- */
+
+.tk-op.is-pick,
+.tk-pow.is-pick {
+  cursor: pointer;
+  border-radius: .18em;
+  transition: background-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+
+.tk-op.is-pick:hover,
+.tk-pow.is-pick:hover {
+  background: var(--color-accent-soft);
+  box-shadow: 0 0 0 .06em var(--color-accent);
+}
+
+.tk-pow.is-pick { padding: 0 .1em; }
+
+/* a stretch of the row: an operation with its two numbers (4 × 2, 3²) */
+.tk-range {
+  border-radius: .2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.tk-range.tk-picked,
+.tk-range.tk-hint {
+  background: var(--eb-next-bg);
+  box-shadow: 0 0 0 .07em var(--eb-next-line);
+}
+
+/* lifted onto the work station: a faded gap is left behind */
+.tk-range.tk-lifted {
+  color: var(--color-ink-muted);
+  background: var(--pm-lift-bg);
+  box-shadow: 0 0 0 .05em var(--color-border);
+}
+
+.tk-range.tk-back {
+  background: var(--eb-pend-bg);
+  box-shadow: 0 0 0 .07em var(--eb-pend-line);
+}
+
+/* the number just dropped in */
+.tk-new {
+  display: inline-block;
+  border-radius: .2em;
+  background: var(--eb-new-bg);
+  box-shadow: 0 0 0 .06em var(--eb-new-line);
+  animation: eb-pop .5s var(--ease-out);
+}
+
+/* waiting for a flying piece to land on it */
+.is-landing { visibility: hidden; }
+
+/* ---------- the work station on the scale's post ---------- */
+
+.bench-card {
+  border-color: var(--pm-bench);
+  border-width: 3px;
+  border-bottom-width: 3px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md), 0 0 0 6px color-mix(in srgb, var(--pm-bench) 14%, transparent);
+}
+
+.bench-card .pan-card__cap {
+  color: var(--pm-bench);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.bench-card.is-empty { background: var(--color-surface-2); }
+
+.bench-empty {
+  font-size: .5em;
+  font-weight: var(--fw-regular);
+  color: var(--color-ink-muted);
+}
+
+.bench-res.is-pending { color: var(--color-ink-muted); }
+
+/* ---------- a piece in flight between a pan and the work station ---------- */
+
+.flyer {
+  position: absolute;
+  z-index: 6;
+  padding: 0 .08em;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: var(--color-ink);
+  background: var(--eb-next-bg);
+  border-radius: .2em;
+  box-shadow: 0 0 0 .07em var(--eb-next-line), var(--shadow-md);
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+@container eb-panel (max-width: 26rem) {
+  /* PEMDAS strip: 2 × 2, so the words fit */
+  .pemdas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .work-row-3 .btn:last-child { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-new { animation: none; }
+}

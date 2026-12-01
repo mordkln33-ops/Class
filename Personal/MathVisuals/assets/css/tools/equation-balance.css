@@ -1,42 +1,13 @@
 /* =====================================================================
-   Equation Balance — tool styles
+   Equation Balance — tool styles (on top of balance-core.css)
    ---------------------------------------------------------------------
-   Layout:
-     left  : controls (Standard math / Solve for x tabs)
-     right : the stage — a narration banner, the balance scale (SVG
-             frame + HTML cards that ride on the pans), and the
-             "build-up / undo" diagram once x is found.
-   The scale has its own palette (--eb-*) for each theme. Everything
-   else comes from the site.css tokens.
+   Solve for x and Literal equations: the move controls, Simplify's
+   marks, Combine like terms, the x chip (and the hidden letter values),
+   the Work list, and the "build-up / undo" diagram once x is found.
    ===================================================================== */
 
-/* ---------- scale palette: LIGHT theme ---------- */
+/* ---------- Simplify: one color per pair that cancels (line, fill) ---------- */
 .tool-frame {
-  --eb-stage-bg:   #d9e2ee;
-  --eb-stage-bg-2: #c6d2e2;
-  --eb-metal-1:    #7c8ba0;
-  --eb-metal-2:    #334155;
-  --eb-metal-edge: #1e293b;
-  --eb-post-1:     #64748b;
-  --eb-post-2:     #334155;
-  --eb-pan-1:      #a3b1c4;
-  --eb-pan-2:      #475569;
-  --eb-string:     #334155;
-  --eb-pan-label:  #f8fafc;
-  --eb-gauge:      #475569;
-
-  --eb-left:       var(--data-1);   /* left pan accent  */
-  --eb-right:      var(--data-3);   /* right pan accent */
-  --eb-var:        var(--data-5);   /* the letter x     */
-
-  --eb-next-bg:    #fef3c7;
-  --eb-next-line:  #b45309;
-  --eb-new-bg:     #dcfce7;
-  --eb-new-line:   #166534;
-  --eb-pend-bg:    #ede9fe;
-  --eb-pend-line:  #6d28d9;
-
-  /* Simplify: one color per pair that cancels (line, fill) */
   --eb-pair-0: #b91c1c;  --eb-pair-0-bg: #fee2e2;
   --eb-pair-1: #1d4ed8;  --eb-pair-1-bg: #dbeafe;
   --eb-pair-2: #0f766e;  --eb-pair-2-bg: #ccfbf1;
@@ -45,28 +16,7 @@
   --eb-pair-5: #4d7c0f;  --eb-pair-5-bg: #ecfccb;
 }
 
-/* ---------- scale palette: DARK theme ---------- */
 html[data-theme="dark"] .tool-frame {
-  --eb-stage-bg:   #13203a;
-  --eb-stage-bg-2: #0b1428;
-  --eb-metal-1:    #e2e8f0;
-  --eb-metal-2:    #7b8ba1;
-  --eb-metal-edge: #0b1220;
-  --eb-post-1:     #94a3b8;
-  --eb-post-2:     #475569;
-  --eb-pan-1:      #cbd5e1;
-  --eb-pan-2:      #64748b;
-  --eb-string:     #a9b6c9;
-  --eb-pan-label:  #0b1220;
-  --eb-gauge:      #a9b6c9;
-
-  --eb-next-bg:    #3a2a0a;
-  --eb-next-line:  #fbbf24;
-  --eb-new-bg:     #12301f;
-  --eb-new-line:   #4ade80;
-  --eb-pend-bg:    #2a1d52;
-  --eb-pend-line:  #a78bfa;
-
   --eb-pair-0: #f87171;  --eb-pair-0-bg: #3b1414;
   --eb-pair-1: #60a5fa;  --eb-pair-1-bg: #13254a;
   --eb-pair-2: #2dd4bf;  --eb-pair-2-bg: #0b2e2b;
@@ -75,121 +25,6 @@ html[data-theme="dark"] .tool-frame {
   --eb-pair-5: #a3e635;  --eb-pair-5-bg: #1f2e0a;
 }
 
-/* ---------- overall split: controls | scale ---------- */
-
-.eb-app {
-  display: grid;
-  grid-template-columns: minmax(20rem, 31%) minmax(0, 1fr);
-  height: 100%;
-}
-
-/* ============================================================
-   LEFT PANEL
-   ============================================================ */
-
-.eb-panel {
-  padding: var(--space-5) var(--space-5) var(--space-6);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  background: var(--color-bg);
-  border-right: var(--border-width) solid var(--color-border-soft);
-  /* the controls adapt to the panel's own width (see the end of the file) */
-  container: eb-panel / inline-size;
-}
-
-.panel-header h1 {
-  margin: 0 0 var(--space-1);
-  font-size: var(--fs-2xl);
-  line-height: var(--lh-tight);
-  letter-spacing: -.01em;
-}
-
-.subtitle {
-  margin: 0;
-  color: var(--color-ink-muted);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-base);
-}
-
-/* ---------- mode tabs ---------- */
-
-.eb-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  background: var(--color-surface-3);
-  border-radius: var(--radius-md);
-}
-
-.eb-tab {
-  min-height: var(--tap-target);
-  padding: .4em .6em;
-  font: inherit;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-bold);
-  color: var(--color-ink-soft);
-  background: transparent;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-
-.eb-tab:hover { color: var(--color-ink); background: var(--color-surface-2); }
-
-.eb-tab[aria-selected="true"] {
-  color: var(--color-accent);
-  background: var(--color-surface);
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-sm);
-}
-
-.eb-tabpanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-/* ---------- cards ---------- */
-
-.card {
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-soft);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.card-title {
-  margin: 0;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.hint {
-  margin: 0;
-  font-size: var(--fs-sm);
-  line-height: var(--lh-base);
-  color: var(--color-ink-muted);
-}
-
-.btn-block { width: 100%; }
-
 #algRandom,
 #algBuild {
   display: flex;
@@ -197,212 +32,10 @@ html[data-theme="dark"] .tool-frame {
   gap: var(--space-3);
 }
 
-/* ---------- the expression builder (keyboard digits only) ---------- */
+#algRandom[hidden],
+#algBuild[hidden] { display: none; }
 
-.builder,
-.keyfield {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  min-height: 2.4em;
-  padding: .25em .55em;
-  font-family: var(--font-mono);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-  color: var(--color-ink);
-  background: var(--color-surface-2);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  cursor: text;
-  overflow-wrap: anywhere;
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-}
-
-.builder:focus,
-.keyfield:focus,
-.builder.is-target,
-.keyfield.is-target {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
-.builder:focus-visible,
-.keyfield:focus-visible {
-  box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
-}
-
-/* the builder is plain inline text, so exponents can sit raised */
-.builder {
-  display: block;
-  padding-block: .45em;
-}
-
-.builder .m-op { margin: 0 .22em; }
-
-.placeholder {
-  font-family: var(--font-sans);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-regular);
-  color: var(--color-ink-muted);
-}
-
-/* blinking caret, shown in whichever field the keyboard types into */
-.caret {
-  display: inline-block;
-  width: 3px;
-  height: 1.05em;
-  margin-left: 2px;
-  vertical-align: -.12em;
-  background: var(--color-accent);
-  border-radius: 2px;
-  visibility: hidden;
-  animation: eb-blink 1.05s steps(1) infinite;
-}
-
-.is-target .caret { visibility: visible; }
-
-@keyframes eb-blink { 50% { opacity: 0; } }
-
-/* the exponent being typed sits in a dashed box */
-.m-sup.is-open {
-  display: inline-block;
-  min-width: .7em;
-  line-height: 1;
-  padding: 0 .12em;
-  border: 2px dashed var(--color-accent);
-  border-radius: 4px;
-}
-
-.is-shaking { animation: eb-shake .32s; border-color: var(--color-danger) !important; }
-
-@keyframes eb-shake {
-  20%, 60% { transform: translateX(-5px); }
-  40%, 80% { transform: translateX(5px); }
-}
-
-/* ---------- on-screen keys ---------- */
-
-.keys {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.key {
-  min-width: 0;
-  padding: .35em .2em;
-  font-size: var(--fs-lg);
-}
-
-.key-op { font-size: var(--fs-xl); --btn-fg: var(--color-accent); }
-.key-wide { grid-column: span 2; }
-.key-span3 { grid-column: span 3; }
-.key-full { grid-column: 1 / -1; }
-.key-x { --btn-fg: var(--eb-var); font-size: var(--fs-xl); }
-.key-x i { font-family: Georgia, "Times New Roman", serif; }
-.key-exp { gap: 0; }
-.key sup { position: relative; top: -.45em; font-size: .65em; }
-
-.key-exp[aria-pressed="true"] {
-  --btn-bg: var(--color-accent-soft);
-  --btn-border: var(--color-accent);
-  --btn-bg-hover: var(--color-accent-soft);
-}
-
-.keys .btn-danger { font-size: var(--fs-md); }
-
-/* ---------- PEMDAS strip ---------- */
-
-.pemdas {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pemdas li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: .35em .2em;
-  text-align: center;
-  color: var(--color-ink-muted);
-  background: var(--color-surface-2);
-  border: var(--border-width) solid var(--color-border-soft);
-  border-radius: var(--radius-sm);
-  transition: background-color var(--dur-base), border-color var(--dur-base), color var(--dur-base);
-}
-
-.pemdas b { font-size: var(--fs-lg); line-height: 1.1; }
-.pemdas span { font-size: var(--fs-xs); line-height: 1.2; }
-
-.pemdas li.is-on {
-  color: var(--color-ink);
-  background: var(--eb-next-bg);
-  border-color: var(--eb-next-line);
-}
-
-.pemdas li.is-on b { color: var(--eb-next-line); }
-
-/* ---------- step / work logs ---------- */
-
-.log {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.log:empty { display: none; }
-
-.log li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface-2);
-  border-radius: var(--radius-sm);
-  counter-increment: step;
-}
-
-.log li::before {
-  content: counter(step);
-  display: grid;
-  place-items: center;
-  width: 1.7em;
-  height: 1.7em;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-radius: 50%;
-}
-
-.log .log-verb {
-  display: block;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-.log .log-math {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-}
-
-.log li.is-current { outline: var(--border-width) solid var(--eb-new-line); }
-
-/* Work list: equations and the moves between them, like a worked page */
+/* ---------- Work list: equations and the moves between them, like a worked page ---------- */
 /* block, not grid: each equation is a run of inline pieces that must stay on one line */
 .log-work li { counter-increment: none; display: block; }
 .log-work li::before { content: none; }
@@ -429,56 +62,7 @@ html[data-theme="dark"] .tool-frame {
 .log-work .w-move b { color: var(--eb-pend-line); }
 .log-work .w-move.is-warn { color: var(--color-danger); font-weight: var(--fw-bold); }
 
-.log-empty {
-  margin: 0;
-  font-size: var(--fs-sm);
-  color: var(--color-ink-muted);
-}
-
-/* ---------- Solve for x controls ---------- */
-
-.segmented {
-  display: inline-flex;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--color-surface);
-}
-
-.segmented-full { display: flex; }
-
-/* the label is a flex box so its span (which carries the highlight) fills
-   the whole cell, even when a taller sibling (the a-over-b option) sets the height */
-.segmented label { flex: 1; display: flex; position: relative; cursor: pointer; }
-.segmented label + label { border-left: var(--border-width) solid var(--color-border-soft); }
-.segmented input { position: absolute; opacity: 0; pointer-events: none; }
-
-.segmented input + span {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--tap-target);
-  padding: .3em .8em;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--color-ink-soft);
-  white-space: nowrap;
-}
-
-.segmented label:hover input:not(:checked) + span { background: var(--color-surface-2); }
-.segmented input:checked + span { background: var(--color-accent); color: var(--color-on-accent); }
-.segmented input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: -5px; }
-
-/* the tiny a-over-b picture on the "fraction" option */
-.seg-frac {
-  flex-direction: column;
-  line-height: 1;
-  gap: 0;
-}
-
-.seg-frac span { display: block; padding: 0 .3em; font-size: .85em; }
-.seg-frac span:first-child { border-bottom: 2px solid currentColor; }
+/* ---------- move controls ---------- */
 
 .segmented-ops { flex: none; }
 .segmented-ops input + span { min-width: 1.6em; padding-inline: .25em; font-size: var(--fs-xl); }
@@ -495,40 +79,11 @@ html[data-theme="dark"] .tool-frame {
 
 .fn-note { font-size: var(--fs-sm); color: var(--color-ink-muted); }
 
-.field-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.field-label {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  color: var(--color-ink-soft);
-  white-space: nowrap;
-}
-
-.keyfield {
-  flex: 1 1 4em;
-  min-width: 4em;
-  min-height: var(--tap-target);
-  flex-wrap: nowrap;
-}
-
-.keyfield.is-masked .kf-val { letter-spacing: .12em; }
-
-/* a placeholder is cut short rather than broken one letter per line */
-.keyfield .placeholder {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* Value of x | field | Show: keep the Show button on the same line */
 #algBuild > .field-row { flex-wrap: nowrap; }
 #xField { min-width: 2.5em; }
+#solveField { flex: 0 1 4em; min-width: 3em; }
+#solveField .kf-val .m-var { color: var(--eb-var); }
 
 /* operations | number | x — when there is no room, the number and x
    drop to a second line and the operation picker spans the first */
@@ -545,6 +100,7 @@ html[data-theme="dark"] .tool-frame {
 .op-row .segmented-ops { flex: 1 0 auto; }
 .op-row .keyfield { flex: 1 1 3.5em; min-width: 3.5em; }
 .amt-x { flex: none; min-width: 2em; padding-inline: .3em; }
+.amt-x[hidden] { display: none; }
 
 #amtX[aria-pressed="true"] {
   --btn-bg: var(--eb-pend-bg);
@@ -567,18 +123,6 @@ html[data-theme="dark"] .tool-frame {
   --btn-border: var(--eb-next-line);
   --btn-bg-hover: var(--eb-next-bg);
 }
-
-.check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-}
-
-.check input { width: 1.3em; height: 1.3em; accent-color: var(--color-accent); }
-.check-sm { font-weight: var(--fw-regular); color: var(--color-ink-muted); }
 
 .inverse-pairs {
   display: flex;
@@ -621,190 +165,20 @@ html[data-theme="dark"] .tool-frame {
   --btn-bg-hover: var(--color-success-soft);
 }
 
-.btn.is-disabled-look { opacity: .5; }
+/* ---------- Simplify's marks ---------- */
 
-/* ---------- message line under the tabs ---------- */
-
-.eb-message {
-  margin: 0;
-  min-height: 0;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-base);
-}
-
-.eb-message:empty { display: none; }
-
-.eb-message.is-error {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-  border-left: var(--border-width-accent) solid var(--color-danger);
-  border-radius: var(--radius-sm);
-}
-
-.eb-message.is-info {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-ink);
-  background: var(--color-accent-soft);
-  border-left: var(--border-width-accent) solid var(--color-accent);
-  border-radius: var(--radius-sm);
-}
-
-/* ---------- number pad ---------- */
-
-.numpad-card { gap: 0; padding: 0; }
-
-.numpad-card summary {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-height: var(--tap-target);
-  padding: var(--space-3) var(--space-4);
-  font-weight: var(--fw-bold);
-  cursor: pointer;
-  list-style: none;
-}
-
-.numpad-card summary::-webkit-details-marker { display: none; }
-
-.numpad-card summary::after {
-  content: "+";
-  margin-left: auto;
-  font-size: 1.3em;
-  line-height: 1;
-  color: var(--color-accent);
-}
-
-.numpad-card[open] summary::after { content: "−"; }
-.numpad-card summary small { font-weight: var(--fw-regular); color: var(--color-ink-muted); }
-
-.numpad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  padding: 0 var(--space-4) var(--space-4);
-}
-
-.numpad .key { font-size: var(--fs-xl); }
-
-/* ============================================================
-   MATH TYPESETTING (pans, logs, builder)
-   ============================================================ */
-
-.m-var {
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: var(--fw-bold);
-  color: var(--eb-var);
-  padding: 0 .04em;
-}
-
-.m-op { display: inline-block; margin: 0 .26em; }
-.m-paren { font-weight: var(--fw-regular); }
-
-.m-sup {
-  font-size: .62em;
-  vertical-align: .75em;
-  line-height: 0;
-  margin-left: .04em;
-}
-
-
-/* a root: the index in the crook of the sign, a bar over what's under it */
-.m-root {
-  position: relative;
-  display: inline-flex;
-  align-items: stretch;
-  vertical-align: middle;
-  margin: 0 .05em;
-}
-
-.m-root.has-k { padding-left: .22em; }
-
-.m-root-k {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-115%);
-  font-size: .48em;
-  line-height: 1;
-}
-
-.m-root-sign {
-  flex: none;
-  width: .55em;
-  height: auto;
-  overflow: visible;
-}
-
-.m-root-sign path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: .07em;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-/* the bar: its top edge lines up with the top of the sign */
-.m-root-arg {
-  display: inline-flex;
-  align-items: center;
-  padding: .08em .12em 0 .06em;
-  border-top: .07em solid currentColor;
-}
-
-.m-frac {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  vertical-align: middle;
-  margin: 0 .1em;
-  font-size: .9em;
-  line-height: 1.1;
-}
-
-.m-frac > .m-top,
-.m-frac > .m-bot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 .15em;
-}
-
-.m-frac > .m-top { border-bottom: .07em solid currentColor; padding-bottom: .04em; }
-.m-frac > .m-bot { padding-top: .04em; }
-
-/* highlights: what goes next, what just changed, what was just applied */
-.m-next,
-.m-new,
+/* an operation written onto a side, waiting for Simplify */
 .m-pending {
   display: inline-flex;
   align-items: center;
   border-radius: .2em;
   padding: 0 .08em;
-}
-
-.m-next {
-  background: var(--eb-next-bg);
-  outline: .07em dashed var(--eb-next-line);
-  outline-offset: .02em;
-}
-
-.m-new {
-  background: var(--eb-new-bg);
-  box-shadow: 0 0 0 .06em var(--eb-new-line);
-  animation: eb-pop .5s var(--ease-out);
-}
-
-.m-pending {
   color: var(--eb-pend-line);
   background: var(--eb-pend-bg);
   box-shadow: 0 0 0 .06em var(--eb-pend-line);
 }
 
-/* Simplify: about to be cleared away (crossed out, sign included) */
+/* about to be cleared away (crossed out, sign included) */
 .m-redundant {
   position: relative;
   display: inline-flex;
@@ -846,6 +220,9 @@ html[data-theme="dark"] .tool-frame {
   transform: rotate(-8deg);
 }
 
+/* the crossed-out part keeps its letters in their own colors */
+.m-redundant .m-var { color: inherit; }
+
 /* Combine like terms: click a term (with its sign) to pick it */
 .is-picking .m-term {
   cursor: pointer;
@@ -878,7 +255,7 @@ html[data-theme="dark"] .tool-frame {
 }
 
 .m-sub::after {
-  content: "x";
+  content: var(--sub-tag, "x");   /* the letter being solved for (set by the script) */
   position: absolute;
   top: 0;
   left: 50%;
@@ -890,73 +267,31 @@ html[data-theme="dark"] .tool-frame {
   border-radius: var(--radius-pill);
 }
 
+/* Check in a literal equation: the other letters' values, in their color, with no tag */
+.m-sub.is-val { color: var(--eb-letter); box-shadow: 0 0 0 .07em var(--eb-letter); }
+.m-sub.is-val::after { content: none; }
+
 /* room above the card for the tag */
 .pan-card:has(.m-sub) { padding-top: .45em; }
 
 .solved-card { border-color: var(--color-success); }
 #algPlug[aria-pressed="true"] { --btn-bg: var(--color-success-soft); }
 
-@keyframes eb-pop {
-  0% { transform: scale(.7); }
-  60% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
+/* ---------- x = ? (and, on Peek in a literal equation, every letter's value) ---------- */
 
-/* ============================================================
-   RIGHT STAGE — the balance scale
-   ============================================================ */
-
-.eb-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: radial-gradient(120% 90% at 50% 20%, var(--eb-stage-bg), var(--eb-stage-bg-2));
-  overflow: hidden;
-}
-
-/* narration of what just happened, big enough for the back row */
-.banner {
-  flex: none;
-  min-height: 3.6rem;
-  margin: var(--space-4) var(--space-5) 0;
-  padding: var(--space-3) var(--space-5);
-  text-align: center;
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-snug);
-  color: var(--color-ink);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-soft);
-  border-left: var(--border-width-accent) solid var(--color-accent);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-
-.banner:empty { visibility: hidden; }
-.banner.is-success { border-left-color: var(--color-success); background: var(--color-success-soft); }
-.banner.is-warn { border-left-color: var(--color-danger); background: var(--color-danger-soft); }
-.banner.is-step { border-left-color: var(--eb-next-line); }
-.banner .b-small { font-size: var(--fs-md); font-weight: var(--fw-regular); color: var(--color-ink-soft); }
-.banner .b-tag {
-  display: inline-block;
-  margin-right: var(--space-2);
-  vertical-align: .15em;
-  padding: .1em .55em;
-  font-size: var(--fs-sm);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--eb-next-line);
-  background: var(--eb-next-bg);
-  border-radius: var(--radius-pill);
-}
-
-/* x = ? */
-.x-chip {
+.x-box {
   position: absolute;
   top: var(--space-2);
   right: var(--space-4);
   z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 45%;
+}
+
+.x-chip {
   padding: .2em .8em;
   font-size: var(--fs-xl);
   font-weight: var(--fw-bold);
@@ -965,117 +300,31 @@ html[data-theme="dark"] .tool-frame {
   border: var(--border-width-thick) solid var(--eb-var);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-md);
+  white-space: nowrap;
 }
 
-.x-chip i { font-family: Georgia, "Times New Roman", serif; color: var(--eb-var); }
+.x-chip[hidden] { display: none; }
+.x-chip > i { font-family: Georgia, "Times New Roman", serif; color: var(--eb-var); }
 .x-chip.is-known { border-color: var(--color-success); background: var(--color-success-soft); }
 
-.scale-area {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: var(--space-2) var(--space-4) var(--space-4);
-}
-
-/* sized in JS to the largest 1000 × 700 box that fits */
-.scale-box {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.scale-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.st-metal-1 { stop-color: var(--eb-metal-1); }
-.st-metal-2 { stop-color: var(--eb-metal-2); }
-.st-post-1  { stop-color: var(--eb-post-1); }
-.st-post-2  { stop-color: var(--eb-post-2); }
-.st-pan-1   { stop-color: var(--eb-pan-1); }
-.st-pan-2   { stop-color: var(--eb-pan-2); }
-
-.scale-svg .beam      { fill: url(#ebMetal); stroke: var(--eb-metal-edge); stroke-width: 2; }
-.scale-svg .beam-end  { fill: var(--eb-metal-2); stroke: var(--eb-metal-edge); stroke-width: 2; }
-.scale-svg .post      { fill: url(#ebPost); stroke: var(--eb-metal-edge); stroke-width: 2; }
-.scale-svg .base      { fill: url(#ebPost); stroke: var(--eb-metal-edge); stroke-width: 2; }
-.scale-svg .pivot     { fill: var(--eb-metal-1); stroke: var(--eb-metal-edge); stroke-width: 3; }
-.scale-svg .string    { stroke: var(--eb-string); stroke-width: 3; stroke-linecap: round; }
-.scale-svg .hook      { fill: none; stroke: var(--eb-string); stroke-width: 4; }
-.scale-svg .bowl      { fill: url(#ebPan); stroke: var(--eb-metal-edge); stroke-width: 2; }
-.scale-svg .pan-label { fill: var(--eb-pan-label); font: 700 19px var(--font-sans); letter-spacing: .12em; text-anchor: middle; dominant-baseline: middle; }
-
-.scale-svg .gauge-arc  { fill: none; stroke: var(--eb-gauge); stroke-width: 3; }
-.scale-svg .gauge-tick { stroke: var(--eb-gauge); stroke-width: 3; stroke-linecap: round; }
-.scale-svg .gauge-zero { stroke: var(--color-success); stroke-width: 6; stroke-linecap: round; }
-.scale-svg .needle     { stroke: var(--color-danger); stroke-width: 5; stroke-linecap: round; transition: stroke var(--dur-base); }
-.scale-svg.is-level .needle { stroke: var(--color-success); }
-
-.scale-svg .badge circle { fill: var(--color-surface); stroke: var(--color-danger); stroke-width: 5; transition: stroke var(--dur-base), fill var(--dur-base); }
-.scale-svg .badge text   { fill: var(--color-danger); font: 700 58px var(--font-sans); text-anchor: middle; dominant-baseline: central; }
-.scale-svg.is-level .badge circle { stroke: var(--color-success); fill: var(--color-success-soft); }
-.scale-svg.is-level .badge text   { fill: var(--color-success); }
-.scale-svg.is-empty .badge circle { stroke: var(--eb-gauge); fill: var(--color-surface); }
-.scale-svg.is-empty .badge text   { fill: var(--eb-gauge); }
-
-/* the expression cards that ride on the pans */
-.pan-card {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
+.x-vals {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  width: max-content;
-  padding: .12em .4em;
+  gap: .2em .5em;
+  padding: .3em .8em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
   color: var(--color-ink);
-  background: var(--color-surface);
-  border: 3px solid var(--eb-left);
-  border-bottom-width: 6px;
-  border-radius: 14px;
+  background: var(--color-warning-soft);
+  border: var(--border-width) solid var(--color-warning);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
-  white-space: nowrap;
-  will-change: transform;
 }
 
-.pan-card--right { border-color: var(--eb-right); }
-
-/* a quick ring when a side changes (box-shadow only: transform positions the card) */
-.pan-card.is-changed { animation: eb-card .7s var(--ease-out); }
-
-@keyframes eb-card {
-  0%   { box-shadow: 0 0 0 0 var(--eb-new-line), var(--shadow-md); }
-  40%  { box-shadow: 0 0 0 .14em var(--eb-new-line), var(--shadow-md); }
-  100% { box-shadow: 0 0 0 0 transparent, var(--shadow-md); }
-}
-
-.pan-card__body {
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.25;
-}
-
-.pan-card__cap {
-  font-size: .42em;
-  font-weight: var(--fw-bold);
-  color: var(--color-ink-muted);
-  line-height: 1.3;
-}
-
-.pan-card__cap:empty { display: none; }
-
-.pan-card.is-empty {
-  color: var(--color-ink-muted);
-  background: var(--color-surface-2);
-  border-style: dashed;
-}
+.x-vals[hidden] { display: none; }
+.x-vals__sep { color: var(--color-ink-muted); }
 
 /* ---------- build-up / undo diagram ---------- */
 
@@ -1091,6 +340,8 @@ html[data-theme="dark"] .tool-frame {
   box-shadow: var(--shadow-md);
   overflow-x: auto;
 }
+
+.chain[hidden] { display: none; }
 
 .chain-grid {
   display: grid;
@@ -1119,7 +370,6 @@ html[data-theme="dark"] .tool-frame {
 }
 
 .chain-val.is-x { border-color: var(--eb-var); }
-.chain-val.is-x i { font-family: Georgia, "Times New Roman", serif; color: var(--eb-var); }
 
 .chain-arrow {
   position: relative;
@@ -1127,6 +377,7 @@ html[data-theme="dark"] .tool-frame {
   padding-bottom: .5em;
   text-align: center;
   font-size: .8em;
+  white-space: nowrap;
   color: var(--color-accent);
 }
 
@@ -1162,74 +413,8 @@ html[data-theme="dark"] .tool-frame {
   color: var(--color-ink-muted);
 }
 
-/* ---------- tablets in portrait and phones: stack, scale on top ---------- */
-
 @media (max-width: 900px) {
-  .tool-frame {
-    height: auto;
-    overflow: visible;
-  }
-
-  .eb-app {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    height: auto;
-  }
-
-  .eb-stage {
-    order: -1;
-  }
-
-  /* the stage is as tall as the scale needs, no taller */
-  .scale-area {
-    flex: none;
-    aspect-ratio: 10 / 7;
-    padding: var(--space-2);
-  }
-
-  .eb-panel {
-    padding: var(--space-4);
-    overflow: visible;
-    border-right: 0;
-  }
-
-  .banner {
-    margin: var(--space-3) var(--space-3) 0;
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--fs-lg);
-  }
-
-  .x-chip { top: auto; bottom: var(--space-3); right: var(--space-3); font-size: var(--fs-lg); }
+  .x-box { top: auto; bottom: var(--space-3); right: var(--space-3); }
+  .x-chip { font-size: var(--fs-lg); }
   .chain { margin: 0 var(--space-3) var(--space-3); }
-}
-
-@media (max-width: 480px) {
-  .keys { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
-  .segmented-full input + span { padding-inline: .4em; }
-}
-
-/* ---------- narrow control panel (laptops: the projector-sized type
-   leaves the panel only ~20–22rem wide) ---------- */
-
-@container eb-panel (max-width: 26rem) {
-  .eb-panel > * { min-width: 0; }
-
-  .eb-tab { padding-inline: .3em; line-height: 1.15; }
-
-  /* full-width pickers: tighter, and a long label wraps instead of being cut off */
-  .segmented-full input + span {
-    padding-inline: .4em;
-    line-height: 1.15;
-    text-align: center;
-    white-space: normal;
-  }
-
-  /* PEMDAS strip: 2 × 2, so the words fit */
-  .pemdas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .caret { animation: none; }
-  .m-new,
-  .pan-card.is-changed { animation: none; }
 }

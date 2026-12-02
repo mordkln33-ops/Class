@@ -1,3 +1,7 @@
+:root {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
 body {
   display: flex;
   flex-direction: column;
@@ -6,7 +10,20 @@ body {
 
 header {
   height: 15%;
+  width: 100%;
   margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  background-color: rgba(15, 116, 240, 0.315);
+  padding: 20px;
+}
+
+.buttonDiv {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
 }
 
 .homeButton {
@@ -15,6 +32,21 @@ header {
 
 .commentButton {
   display: none;
+}
+
+.backButton {
+  display: none;
+}
+
+button{
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-left: 15px;
+  padding-right: 15px;
+  border-radius: 10px;
+  background-color:rgba(0, 17, 37, 0.74);
+  color: aliceblue;
+  cursor: pointer;
 }
 
 .blogApp {
@@ -28,45 +60,69 @@ header {
   padding-right: 10%;
   padding-top: 10px;
   padding-bottom: 10px;
-  border: 1px solid black;
+  /* border: 1px solid black; */
   display: flex;
   flex-direction: column;
   gap: 10px;
-
+  align-items: center;
 }
 
-.profileDiv{
+.profImg {
+  object-fit: cover;
+  height: 75px;
+  width: 75px;
+  border-radius: 50px;
+}
+
+.profileDiv {
+  width: 90%;
+  padding: 20px;
+  overflow: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20px;
+  border: .5px solid rgba(15, 116, 240, 0.315);
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+.profileDivI {
   width: 90%;
   padding: 10px;
   overflow: auto;
   display: flex;
   flex-direction: column;
-   border: .5px solid rgba(150, 143, 223, 0.582);
 }
 
-.postDiv{
+.postDiv {
+  width: 90%;
+  padding: 20px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  border: .5px solid rgba(15, 116, 240, 0.315);
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+
+
+.postDivS {
   width: 90%;
   padding: 10px;
   overflow: auto;
   display: flex;
   flex-direction: column;
-   border: .5px solid rgba(150, 143, 223, 0.582);
+  align-items: center;
 }
 
-.postDivS{
-  width: 90%;
-  padding: 10px;
+.commentDiv {
+  display: none;
+  width: 70%;
+  padding: 20px;
   overflow: auto;
-  display: flex;
   flex-direction: column;
-}
-
-.commentDiv{
-  width: 90%;
-  padding: 10px;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  border: .5px solid rgba(150, 143, 223, 0.582);
-  /* display: none; */
+  border: .5px solid rgba(15, 116, 240, 0.315);
+  border-radius: 15px;
 }

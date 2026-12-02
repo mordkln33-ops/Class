@@ -1,9 +1,12 @@
+
 import './style.css'
 const userArr = [];
 const postArr = [];
 const blogApp = document.querySelector('#blogApp');
 const commentButton = document.querySelector('#commentButton');
 const homeButton = document.querySelector('#homeButton');
+const backButton = document.querySelector('#backButton');
+let commentsVisible = false;
 let curentUserId = 0;
 
 (async function defaultLoader() {
@@ -26,76 +29,131 @@ homeButton.addEventListener('click', () => {
   blogApp.innerHTML = '';
   createUsers(userArr);
   homeButton.style.display = 'none';
+  commentButton.textContent = 'Show Comments';
+  commentsVisible = false;
+  commentButton.style.display = 'none';
+  backButton.style.display = 'none';
 });
 
 commentButton.addEventListener('click', () => {
-
+  if (!commentsVisible) {
+    commentButton.textContent = 'Hide Comments';
+    commentsVisible = true;
+    document.querySelectorAll('.commentDiv').forEach(cd => {
+      cd.style.display = 'flex';
+    })
+  } else {
+    commentButton.textContent = 'Show Comments';
+    commentsVisible = false;
+    document.querySelectorAll('.commentDiv').forEach(cd => {
+      cd.style.display = 'none';
+    })
+  }
 })
 
-async function postCreator(id) {
+backButton.addEventListener('click', () => {
+  blogApp.innerHTML = '';
+  console.log(postArr);
+  postArr[0].forEach(p => {
+    createPost(p);
+  })
+  backButton.style.display = 'none';
+  commentButton.textContent = 'Show Comments';
+  commentsVisible = false;
+  commentButton.style.display = 'none'
+})
+
+async function loadPosts(id) {
   postArr.length = 0;
   blogApp.innerHTML = '';
-  console.log(`https://jsonplaceholder.typicode.com/posts?userId=${Number(id)}`);
-  const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${Number(id)}`);
-  const result = await response.json();
-  result.forEach(p => {
-    const post = createPost(p);
-    postArr.push(post);
-  })
-  console.log(postArr)
+  try {
+    const response = await fetch(`https://jsonplaceholder.typicode.com/posts?userId=${Number(id)}`);
+    if (!response.ok) {
+      const errorMessage = document.createElement('p');
+      errorMessage.textContent = `${response.status} - Posts ${response.statusText}`;
+      blogApp.appendChild(errorMessage);
+    }
+    const result = await response.json();
+    console.log(result);
+    postArr.push(result);
+    result.forEach(p => {
+      createPost(p);
+    })
+  }
+  catch (e) { console.error(e) }
 };
 
-async function commentCreator(id) {
-  console.log(`https://jsonplaceholder.typicode.com/comments?postId=${Number(id)}`);
-  const response = await fetch(`https://jsonplaceholder.typicode.com/comments?postId=${Number(id)}`);
-  const result = await response.json();
-  result.forEach(c => {
-    createComment(c);
-  })
+async function loadComments(id) {
+  try {
+    const response = await fetch(`https://jsonplaceholder.typicode.com/comments?postId=${Number(id)}`);
+    if (!response.ok) {
+      const errorMessage = document.createElement('p');
+      errorMessage.textContent = `${response.status} - Comments ${response.statusText}`;
+      blogApp.appendChild(errorMessage);
+    }
+    const result = await response.json();
+    console.log(result);
+    result.forEach(c => {
+      createComment(c);
+    }
+    )
+  } catch (e) { console.error(e) }
 };
 
 function createUser(user) {
   const userDiv = document.createElement('div');
   userDiv.className = 'profileDiv';
+  const userDivI = document.createElement('div');
+  userDivI.className = 'profileDivI';
   const id = Number(user.id);
+  const profImg = document.createElement('img');
+  profImg.className = 'profImg';
+  profImg.src = `./images/${id}.png`;
+  userDiv.appendChild(profImg);
   const name = document.createElement('h2');
   name.textContent = user.name;
-  userDiv.appendChild(name);
+  userDivI.appendChild(name);
   const email = document.createElement('span');
   email.textContent = user.email;
-  userDiv.appendChild(email);
+  userDivI.appendChild(email);
   const biz = document.createElement('span');
   biz.textContent = `Business info: ${user.company.name} : ${user.company.bs}. "${user.company.catchPhrase}"`;
-  userDiv.appendChild(biz);
+  userDivI.appendChild(biz);
   userDiv.addEventListener('click', () => {
-    postCreator(id);
+    loadPosts(id);
     homeButton.style.display = 'block';
     curentUserId = id;
   })
+  userDiv.appendChild(userDivI);
   blogApp.appendChild(userDiv);
 }
 
 function createPost(post) {
   const postDiv = document.createElement('div');
   postDiv.className = 'postDiv';
+  const inPostDiv = document.createElement('div');
+  inPostDiv.className = 'postDivI';
   const id = Number(post.id);
-  const name = document.createElement('h2');
-  name.textContent = post.title;
-  postDiv.appendChild(name);
-  const content = document.createElement('p');
-  content.textContent = post.body;
-  postDiv.appendChild(content);
+  const title = document.createElement('h2');
+  title.textContent = post.title;
+  inPostDiv.appendChild(title);
+  const body = document.createElement('p');
+  body.textContent = post.body;
+  inPostDiv.appendChild(body);
   postDiv.addEventListener('click', () => {
-    createSinglePost(postArr[id - 1]);
-    commentCreator(id);
+    createSinglePost(post);
+    commentButton.style.display = 'block';
+    backButton.style.display = 'block';
+    loadComments(id);
   })
+  postDiv.appendChild(inPostDiv);
   blogApp.appendChild(postDiv);
-  const obj = {
-    id: id,
-    name: name.innerText,
-    content: content.innerText
-  }
-  return obj;
+  // const obj = {
+  //   id: id,
+  //   title: title.innerText,
+  //   body: body.innerText
+  // }
+  // return obj;
 }
 
 function createComment(comment) {
@@ -118,11 +176,10 @@ function createSinglePost(post) {
   const postDiv = document.createElement('div');
   postDiv.className = 'postDivS';
   const title = document.createElement('h2');
-  title.textContent = post.name;
+  title.textContent = post.title;
   postDiv.appendChild(title);
-  const content = document.createElement('p');
-  content.textContent = post.content;
-  postDiv.appendChild(content);
+  const body = document.createElement('p');
+  body.textContent = post.body;
+  postDiv.appendChild(body);
   blogApp.appendChild(postDiv);
-  commentButton.style.display = 'block';
 }

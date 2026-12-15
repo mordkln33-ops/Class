@@ -22,6 +22,7 @@ MathVisuals/
 │   ├── polynomial-playground/
 │   ├── graphing-explorer/
 │   ├── real-life-graphs/
+│   ├── exponential-growth/    Growth, decay, compound and continuous interest
 │   ├── probability-manipulator/
 │   ├── bell-curve-simulator/
 │   ├── shape-transformations/

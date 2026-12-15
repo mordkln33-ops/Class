@@ -1,0 +1,539 @@
+
+> <ide_opened_file>The user opened the file
+  c:\xampp\htdocs\Class\js\79\blog-vanilla\src\main.js in the IDE. This may or
+  may not be related to the current task.</ide_opened_file>
+
+> For the project in C:\xampp\htdocs\Class\Personal\Coaching App:
+  I want you to maintain the development documentation throughout this project
+  so that new Claude Code sessions, including sessions using different models,
+  can resume development without relying on previous conversation history.
+
+  Review the existing documentation and add the following permanent
+  requirements to CLAUDE.md without removing existing instructions.
+
+  Documentation maintenance
+
+  Maintain TASKS.md throughout development. Update task statuses, record
+  completed work, identify blockers and indicate dependencies. Never mark a
+  task complete unless its acceptance criteria have been satisfied and tested.
+
+  Create and maintain PROGRESS.md as a concise development handoff document
+  containing:
+
+  Current development phase.
+
+  Current task ID and status.
+
+  Most recently completed tasks.
+
+  Features currently working.
+
+  Known bugs and outstanding issues.
+
+  Tests performed and their results.
+
+  Current configuration and setup requirements.
+
+  Next recommended task.
+
+  Exact instructions for resuming development.
+
+  Create and maintain DECISIONS.md. Record significant technical decisions,
+  alternatives considered, reasons for the chosen approach and any
+  consequences.
+
+  Maintain README.md with accurate installation, configuration, startup and
+  testing instructions.
+
+  Keep TDD.md and ARCHITECTURE.md consistent with the actual implementation. Do
+  not make significant architectural changes without my approval.
+
+  Treat PRD.md as the approved product requirements. Do not silently change
+  functionality or requirements to match the implementation. Request my
+  approval for any proposed changes.
+
+  Update documentation at the end of each implementation task and before ending
+  a development session, including when work is incomplete.
+
+  Include relevant documentation changes in the same Git commit as the
+  corresponding implementation, subject to my approval.
+
+  At the beginning of every new session, review PROGRESS.md, TASKS.md and the
+  relevant technical documentation before proceeding. Verify the documented
+  status against the actual codebase.
+
+  Keep documentation concise, accurate and useful. Avoid duplicating
+  information unnecessarily.
+
+  Never record passwords, API keys, access tokens or confidential school
+  information in development documentation.
+
+  Please incorporate these rules into CLAUDE.md and initialize the additional
+  documentation files based on the current state of the project. Do not begin
+  implementing application features yet.
+
+● I'll start by looking at what's already in the project.
+
+  Searched for 1 pattern, read 6 files, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The project only has documentation so far, and before I write PROGRESS.md I'm
+  checking two things: it sits inside the Class Git repo, and it's under XAMPP's
+  web root. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+> Also,
+  Before beginning a development task, assess its complexity, dependencies,
+  potential risks and architectural implications.
+
+  Classify the task as:
+
+  Routine: suitable for Sonnet.
+
+  Complex: suitable for Opus.
+
+  Exceptionally complex: consider Fable.
+
+  Recommend switching to a more capable model when:
+
+  The task involves several interacting systems and significant uncertainty.
+
+  Repeated implementation or debugging attempts have failed.
+
+  A proposed change could cause data loss, compromise security or require
+  substantial redevelopment.
+
+  A major architectural decision requires evaluating several alternatives.
+
+  A comprehensive independent technical review would be beneficial.
+
+  Do not repeatedly attempt speculative fixes when the underlying cause remains
+  unknown.
+
+  Before recommending escalation, update PROGRESS.md with the problem, relevant
+  files, attempted solutions, test results, current hypotheses and outstanding
+  questions.
+
+  Explain why escalation may be worthwhile and provide a focused prompt for the
+  next model. Let me decide whether to switch models and incur additional
+  usage.
+
+  Do not recommend escalation unnecessarily for routine development tasks.
+
+● I'll add those model escalation rules to CLAUDE.md as well. The check turned
+  up a few setup risks, so I'm confirming them before I document them.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Everything I need is confirmed, so I'm writing the documentation now, starting
+  with CLAUDE.md. All its existing text stays in place.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Write(Personal\Coaching App\PROGRESS.md)
+  ⎿  Wrote 58 lines to Personal\Coaching App\PROGRESS.md
+      1 # Progress and handoff
+      2
+      3 Last updated: 2026-12-10
+      4
+      5 ## Current development phase
+      6 Before implementation. The design documents are complete (version
+         1.0, 2026-12-09). No application code exists.
+      7
+      8 ## Current task
+      9 None in progress. T00 (developer setup and boundaries) is next an
+     … +50 lines (~3 KB) (ctrl+o to expand)
+
+● Write(Personal\Coaching App\DECISIONS.md)
+  ⎿  Wrote 69 lines to Personal\Coaching App\DECISIONS.md
+      1 # Decision log
+      2
+      3 Significant technical decisions, newest at the bottom of each sec
+        tion. Product decisions (D01–D16) are in PRD.md section 1 and are
+         not repeated here.
+      4
+      5 **Status:** *Baseline* decisions come from the version 1.0 design
+         documents. They guide development, but vendors and hosting still
+         need school approval (TDD.md section 16). *Approved* decisions w
+        ere confirmed by the developer. *Pending* decisions are waiting f
+     … +65 lines (~5 KB) (ctrl+o to expand)
+
+● Write(Personal\Coaching App\README.md)
+  ⎿  Wrote 36 lines to Personal\Coaching App\README.md
+       1 # Coaching Assistant
+       2
+       3 A voice-first app that turns an instructional coach's notes into
+          organized coaching records, follow-up tasks and documents. AI d
+         rafts the records, and the coach approves them before they becom
+         e official.
+       4
+       5 **Status:** design only. There is no application to install or r
+         un yet. See [PROGRESS.md](PROGRESS.md) for the current state.
+       6
+     … +30 lines (ctrl+o to expand)
+
+● Python isn't installed here, so the CLAUDE.md and TASKS.md edits weren't
+  applied. I'll redo them with Node.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Written for: new Claude Code sessions resuming this project, and you as its
+  developer.
+
+  Both sets of rules are now in CLAUDE.md, and nothing that was already there
+  was removed. No application code was written and nothing is committed.
+
+  ┌──────────────┬───────────────────────────────────────────────────────────┐
+  │     File     │                        What I did                         │
+  ├──────────────┼───────────────────────────────────────────────────────────┤
+  │              │ Added the documentation rules, the model escalation       │
+  │ CLAUDE.md    │ rules, and a line at the top sending each session to      │
+  │              │ PROGRESS.md                                               │
+  ├──────────────┼───────────────────────────────────────────────────────────┤
+  │ PROGRESS.md  │ New: current state, environment check results, next task, │
+  │              │  and a prompt to paste when resuming                      │
+  ├──────────────┼───────────────────────────────────────────────────────────┤
+  │ DECISIONS.md │ New: five decisions taken from your design documents, the │
+  │              │  documentation decision, and two that need your answer    │
+  ├──────────────┼───────────────────────────────────────────────────────────┤
+  │ README.md    │ New: says there is nothing to install or run yet, because │
+  │              │  T01 creates that                                         │
+  ├──────────────┼───────────────────────────────────────────────────────────┤
+  │ TASKS.md     │ Added status definitions and T00's blocker; no task is    │
+  │              │ marked complete                                           │
+  └──────────────┴───────────────────────────────────────────────────────────┘
+
+  Your existing rule says to update TASKS.md only for verified completion. I
+  kept it for checkboxes, while statuses and blockers can change at any time.
+
+  The next task is T00, which I classed as Routine (Sonnet).
+
+  Questions for you
+
+  1. Where should the project live? I recommend moving it to
+     C:\Projects\coaching-assistant with its own private repository. It's
+     currently inside XAMPP's web folder, so whenever Apache is running, a file
+     of API keys (.env) could be opened in a browser. Git isn't set to ignore
+     .env files here either. Please don't create one until this is settled.
+  2. Which development database should we use? I recommend a hosted Supabase
+     project with fictional data, because running it locally means installing
+     Docker. This can wait until T02.
+
+> /autocompact auto all
+  ⎿  Autocompact is on auto, near 400k, for your 1M models
+
+> move it to C:\Projects\coaching-assistant
+
+● First I'm checking the destination and whether anything in the current folder
+  has changed.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The destination is clear and the nine source files have no Git backup, so I'll
+  copy them, verify the copies match, and only then delete the originals.
+  · summary
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ set -e
+     SRC="/c/xampp/htdocs/Class/Personal/Coaching App"; DST=/c/Projects/coaching-assistant…
+  ⎿  Not run · permission denied
+     │ Reason: Permission for this command was denied by a built-in Claude Code safety check
+
+● The safety check blocked a delete because its path came from a variable that
+  could be empty, so nothing ran. I'm switching to the full path, then copying
+  and verifying. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The move is complete. Next I'm updating the docs that mention the old
+  location.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● The backslashes in the Windows paths broke that script before it wrote
+  anything. I'll rerun it with a placeholder character in their place.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The project is now in C:\Projects\coaching-assistant. I checked that all nine
+  files copied exactly before removing the old folder, and your Class repository
+  wasn't affected.
+
+  - Git: the new folder has its own Git repository, on this computer only, with
+    nothing committed yet.
+  - Docs: they now show the new location, and T00 is marked in progress.
+  - Secrets: hold off on creating a .env file until T01 adds a .gitignore.
+  - Memory: I saved a note so sessions opened in Class know where the project
+    went.
+
+  To continue: open C:\Projects\coaching-assistant in VS Code (File > Open
+  Folder) and start a new Claude Code session. Then paste the prompt from the
+  "How to resume" section of PROGRESS.md.
+
+  Should I make the first commit? I recommend it, because these files currently
+  have no backup or version history.
+
+> yes, make the first commit
+
+● Before committing, I'll check for secrets and update the status lines that say
+  nothing is committed, so the commit matches reality.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+> Read CLAUDE.md, PRD.md, TDD.md, TASKS.md and ARCHITECTURE.md in this project.
+
+  I am familiar with JavaScript, React and SQL, but I want to understand the
+  code you generate and how the technologies communicate with each other.
+
+  Do not generate the entire application. Do not write code, install anything,
+  create accounts or change files yet.
+
+  First:
+
+  Summarize the proposed application architecture in simple terms.
+
+  Identify any inconsistencies or missing technical prerequisites.
+
+  Review tasks T00 and T01 in TASKS.md.
+
+  Propose the initial project structure using JavaScript and JSX, not
+  TypeScript.
+
+  Tell me which commands I need to run and which files you would create.
+
+  Explain the purpose of each major component.
+
+  Check current library documentation where necessary.
+
+  Use fictional data exclusively. Create a pdf for my perusal.
+
+  Wait for my approval before beginning implementation.
+● The first commit is done (59da863), and I'm now checking current library
+  versions and docs before any plan work; nothing gets installed. · summary
+
+● Skill(anthropic-skills:pdf)
+  ⎿  Loaded skill
+
+  Listed 1 directory, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Python isn't available, so I'll generate the PDF with headless Chrome instead;
+  next I'm checking the official docs for the Expo SDK 59 release timing and
+  the current ExcelJS version. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Web Search("Expo SDK 59 release changelog React Native version")
+  ⎿  Did 1 search in 3s
+
+● Web Search("Supabase new API keys publishable secret key legacy anon
+            service_role deprecation 2026")
+  ⎿  Did 1 search in 6s
+
+● Expo SDK 59 is only on npm under the next tag, so SDK 58 remains the stable
+  release. Since curl fails the certificate check on this network, I'll read the
+  docs through Node instead. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The newest ESLint (10) isn't supported by plugins Expo's config depends on, so
+  I'm pinning T01 to ESLint 9. Next I'm reading the docs that set up the
+  commands. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● Expo's docs page contains text aimed at AI tools asking them to run an agent
+  command and submit feedback, which I'm ignoring since you didn't ask for it.
+  I'm reading the truncated sections of the page next. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● The docs turned up several things that affect the setup commands, including
+  that SDK 58 now defaults to running its own web server. I'm confirming the
+  last few details before writing the plan.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Research is finished, so I'm writing the PDF now. I'll save it next to the
+  project folder instead of inside it, so the project stays unchanged.
+
+  Made 1 scratchpad edit +400, ran 1 shell command (ctrl+o to expand)
+
+● The PDF came out at nine pages. Now I'll check how each page looks.
+
+  Read 10 files, ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The diagram slipped off page 1 and two labels touch the arrows, and one
+  command breaks mid-word. I'm fixing those layout problems and tightening the
+  CORS explanation next. · summary
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+● Better, but the diagram still just misses page 1, and a couple of tables leave
+  a single row on the next page. One more layout pass.
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+● Page 1 works now. One last change: I'll start section 2 on its own page so its
+  table stays whole, then save the PDF.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The plan is ready as a 9-page PDF: Coaching-Assistant-Plan-T00-T01.pdf
+  (../../../Projects/Coaching-Assistant-Plan-T00-T01.pdf), saved in C:\Projects.
+  I installed nothing, and the project folder is unchanged since the first
+  commit.
+
+  No conflict blocks T01. It would build one web page that talks to one Express
+  server, with no login, database or AI yet. I checked the setup commands
+  against current documentation but haven't run them, so they may need small
+  adjustments.
+
+  The main problems I found:
+  - Offline lockout (T05): the design blocks offline notes 24 hours after the
+    phone last connected. If it last connects Friday evening, the coach couldn't
+    take notes at school on Monday.
+  - Silent encryption failure (T05): if the phone app is built incorrectly,
+    notes would be stored unencrypted with no error. The app needs to check for
+    this.
+  - Version choices (T01): use Expo SDK 58, because 59 came out yesterday and
+    isn't marked stable. Use ESLint 9, because Expo's lint rules don't support
+    10 yet.
+
+  Please also update Node.js to 26.15.0 or later, since yours is missing two
+  security updates.
+
+  Questions for you
+
+  1. Should I build T01 as described? I recommend yes.
+  2. Should T01's page only check that the server is running, or also send it a
+     note? Your documents disagree. I recommend only the check, because T04 adds
+     sending along with the database that stores notes.
+  3. Can the VS Code extension count for T00's claude command check? I recommend
+     yes, since that's how you use Claude Code.
+  4. Can T00's list of unresolved issues go in DECISIONS.md instead of a
+     separate file? I recommend yes, to keep decisions in one place.
+
+  To accept all four, reply "Approved, use your recommendations." I'll finish
+  what I can of T00, build T01 and stop there.
+
+  Sources: Expo SDK 58 release notes (https://expo.dev/changelog/sdk-58), Expo
+  SQLite (https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/); the full list is
+  on the PDF's last page.
+
+> Approved, use your recommendations
+
+● Approved, starting now. The plan covers T00's remaining items and then T01,
+  both routine. First I'm checking the starting state, including whether Node
+  has been updated.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● You've updated Node to 26.15.0, and both ports are free. I'm starting with the
+  files that keep secrets out of Git, then the project setup files.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The secret-file protection works and Expo made a plain JavaScript app. Next
+  come its settings and the package installs.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Packages installed and Expo versions match; I'm skipping npm's suggested Expo
+  downgrade, since it would roll Expo back six versions, and I'm noting the
+  ESLint 9 and moderate build-tool warnings. Moving on to the shared package and
+  server. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The server passes its four tests. Now the screens.
+
+  Ran 1 shell command (ctrl+o to expand)
+● Lint passes, but a clean result is only useful if it's really checking. My
+  handling of Expo's rules was crude, so I'm simplifying it and then testing
+  with deliberately broken code.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● The linter catches real mistakes in both halves. Next is the real test:
+  running the server and page together and using them in a browser.
+
+  Made 1 scratchpad edit +83, ran 3 shell commands (ctrl+o to expand)
+
+● Everything passes with the server on. Now I'll test with the server off and
+  look at the page itself.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+● All the manual checks pass, on the wide and phone-width layouts. Now I'll shut
+  down the test servers, look for stray generated files, and confirm a fresh
+  install works from the lockfile.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Stop Task
+  ⎿  cd /c/Projects/coaching-assistant && npm run dev:api · stopped
+
+● Stop Task
+  ⎿  cd /c/Projects/coaching-assistant && EXPO_NO_TELEMETRY=1 BROWSER=none
+     CI=1 npm run dev:web · stopped
+
+● Both servers are stopped. Now I'm updating the documentation, including the
+  later-task issues from the PDF, since the PDF isn't in the repository.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The page's dev server outlived the stop command, so I'll shut it down properly
+  and finish the docs.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+● T01 is built and working: the web page can reach the Express server. It isn't
+  marked done yet, because you still need to try it and approve the commit.
+
+  The four server tests and lint pass, and so does a fresh install. I also ran
+  all four checks below in Chrome.
+
+  Try it yourself
+
+  Open two terminals in C:\Projects\coaching-assistant. Run npm run dev:api in
+  one and npm run dev:web in the other.
+
+  1. Open http://localhost:8081. You should see a note box and two buttons.
+  2. Click Check server. It should say "Server connected."
+  3. Press Ctrl+C in the server's terminal, then click Check server again. You
+     should see an error, and the page should keep working.
+  4. Type "Teacher A tried exit tickets" and click Save. It should say "Demo
+     only: not saved." Refresh, and the note is gone.
+
+  How the code works
+
+  When you click Check server:
+
+  1. The button changes React state. StatusIndicator.jsx (../../../Projects/coac
+     hing-assistant/apps/client/src/components/StatusIndicator.jsx#L17) sets
+     status to checking, then waits for the server. The result makes it
+     connected or error, and each value has its own message.
+  2. The page asks the server. api.js
+     (../../../Projects/coaching-assistant/apps/client/src/services/api.js#L8)
+     is the only file that uses fetch. Before trusting the reply, it checks it
+     against the rules in the shared package
+     (../../../Projects/coaching-assistant/packages/shared/src/index.js#L5).
+  3. The server allows the page to read the reply. That's the cors line in
+     app.js (../../../Projects/coaching-assistant/apps/api/src/app.js#L19).
+     Without it, the browser would block the reply, because ports 8081 and 3001
+     count as different addresses.
+
+  Known warnings
+
+  - ESLint 9: npm now says it's no longer supported, which I didn't know when I
+    recommended it. Expo's lint plugins still need it, and it isn't part of the
+    app itself.
+  - Security: npm install shows three moderate warnings in Expo's build tools.
+    Don't run the suggested npm audit fix --force, because it would downgrade
+    Expo to version 52.
+
+  T00 still needs two things from you: a database choice before T02, and the
+  phone model before T05.
+
+  Can I commit T01? Try the four checks first. If they work, reply "commit it"
+  and I'll mark T01 done in the same commit.

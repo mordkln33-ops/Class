@@ -34,6 +34,7 @@ var TOOLS = [
   ['polynomial-playground', 'Polynomial Playground'],
   ['graphing-explorer', 'Graphing Explorer'],
   ['real-life-graphs', 'Real-Life Graphs'],
+  ['linear-functions', 'Linear Functions'],
   ['exponential-growth', 'Exponential Growth'],
   ['probability-manipulator', 'Probability Manipulator'],
   ['bell-curve-simulator', 'Bell Curve Simulator'],

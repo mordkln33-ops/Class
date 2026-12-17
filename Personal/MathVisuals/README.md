@@ -22,6 +22,7 @@ MathVisuals/
 │   ├── polynomial-playground/
 │   ├── graphing-explorer/
 │   ├── real-life-graphs/
+│   ├── linear-functions/      Real-life lines on intervals: rates, trips, average speed
 │   ├── exponential-growth/    Growth, decay, compound and continuous interest
 │   ├── probability-manipulator/
 │   ├── bell-curve-simulator/

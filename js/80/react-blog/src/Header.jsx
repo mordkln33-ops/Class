@@ -1,4 +1,5 @@
-export default function Header() {
+import { Outlet } from 'react-router';
+export default function Header({ hButton, cButton }) {
     return (
         <>
             <header>
@@ -6,15 +7,19 @@ export default function Header() {
                     My Blog
                 </h1>
                 <div class="buttonDiv">
-                    <button class="homeButton" id="homeButton">
-                        Back to Home
-                    </button>
-                    <button class="commentButton" id="commentButton">
-                        Show Comments
-                    </button>
-                    <button class="backButton" id="backButton">Back to User</button>
+                    {hButton &&
+                        <button className="homeButton" id="homeButton">
+                            Back to Home
+                        </button>
+                    }
+                    {cButton &&
+                        <button className="commentButton" id="commentButton">
+                            Show Comments
+                        </button>
+                    }
                 </div>
             </header>
+            <Outlet></Outlet>
         </>
     )
 }

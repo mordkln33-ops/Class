@@ -8,6 +8,12 @@ body {
   align-items: center;
 }
 
+.userBody{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
 header {
   height: 15%;
   width: 100vw;
@@ -27,15 +33,11 @@ header {
 }
 
 .homeButton {
-  display: none;
+  display: block;
 }
 
 .commentButton {
-  display: none;
-}
-
-.backButton {
-  display: none;
+  display: block;
 }
 
 button{

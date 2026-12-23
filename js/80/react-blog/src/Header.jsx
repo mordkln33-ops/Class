@@ -1,5 +1,8 @@
-import { Outlet } from 'react-router';
-export default function Header({ hButton, cButton }) {
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router';
+export default function Header({show, setShow}) {
+    const location = useLocation();
+    const postPage = useMatch('/post/:id');
+    const navigate = useNavigate();
     return (
         <>
             <header>
@@ -7,18 +10,29 @@ export default function Header({ hButton, cButton }) {
                     My Blog
                 </h1>
                 <div class="buttonDiv">
-                    {hButton &&
-                        <button className="homeButton" id="homeButton">
+
+                    {location.pathname !== '/' &&
+                        < button className="homeButton" id="homeButton" onClick={()=>{navigate('/')}}>
                             Back to Home
                         </button>
                     }
-                    {cButton &&
-                        <button className="commentButton" id="commentButton">
+                    {postPage && !show &&
+                        <button className="commentButton" id="commentButton" onClick={() =>{
+                            setShow(true);
+                        }}>
                             Show Comments
                         </button>
                     }
+                    {postPage && show &&
+                        <button className="commentButton" id="commentButton" onClick={() =>{
+                            setShow(false);
+                        }}>
+                            Hide Comments
+                        </button>
+                    }
+                    {!postPage && setShow(false)}
                 </div>
-            </header>
+            </header >
             <Outlet></Outlet>
         </>
     )

@@ -1,4 +1,5 @@
 import Header from './Header.jsx'
+import Post from './Post.jsx';
 import Posts from './Posts.jsx';
 import Users from './Users'
 import { useEffect, useState } from "react";
@@ -6,8 +7,8 @@ import { BrowserRouter, Routes, Route } from "react-router";
 
 export default function App() {
   const [users, setUsers] = useState([]);
-  const [hButton, setHbutton] = useState(false);
-  const [cButton, setCbutton] = useState(false);
+  const [showComments, setShowComments] = useState(false);
+
 
   useEffect(() => {
     (async () => {
@@ -26,12 +27,14 @@ export default function App() {
     })();
   }, []);
 
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route path='/' element={<Header hButton={hButton} cButton={cButton} />}>
-          <Route index element={<Users users={users} sethButton={setHbutton}/>} />
-          <Route path='posts/:id' element={<Posts setcButton={setCbutton}/>}/>
+        <Route path='/' element={<Header show={showComments} setShow={setShowComments} />}>
+          <Route index element={<Users users={users} />} />
+          <Route path='posts/:id' element={<Posts />} />
+          <Route path='/post/:id' element={<Post showComments={showComments}/>}/>
         </Route>
       </Routes>
     </BrowserRouter>

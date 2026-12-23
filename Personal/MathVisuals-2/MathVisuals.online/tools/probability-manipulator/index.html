@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Probability Manipulator: AND &amp; OR Probability | MathVisuals</title>
+  <meta name="description" content="Put a coin and a spinner in one grid of equally likely squares, then count the squares for AND and OR. A free visual for compound probability.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/probability-manipulator/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Probability Manipulator: AND &amp; OR Probability | MathVisuals">
+  <meta property="og:description" content="Put a coin and a spinner in one grid of equally likely squares, then count the squares for AND and OR. A free visual for compound probability.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/probability-manipulator/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/probability-manipulator.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Grid of eight squares for a coin and a spinner, with Heads or Red = 5/8 and three squares crossed out">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/probability-manipulator.css?v=245d74a9">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/probability-manipulator.js?v=3ccf44f5" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Probability Manipulator",
+    "url": "https://mathvisuals.online/tools/probability-manipulator/",
+    "description": "Put a coin and a spinner in one grid of equally likely squares, then count the squares for AND and OR. A free visual for compound probability.",
+    "image": "https://mathvisuals.online/assets/img/og/probability-manipulator.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 7–12",
+    "teaches": [
+      "Compound probability",
+      "Sample spaces",
+      "Independent events",
+      "Multiplication rule P(A and B)",
+      "Addition rule P(A or B)"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Probability & Statistics",
+        "item": "https://mathvisuals.online/#statistics"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Probability Manipulator",
+        "item": "https://mathvisuals.online/tools/probability-manipulator/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#statistics">Probability & Statistics</a></li>
+          <li><span aria-current="page">Probability Manipulator</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Probability Manipulator
+       Two views in one frame: the two experiments, then the one big
+       grid that pairs them. The script shows one at a time.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <header class="pm-head">
+      <h1>Probability Manipulator</h1>
+      <button id="backBtn" class="btn btn-ghost" type="button" hidden>Back to the two grids</button>
+      <div class="tool-actions">
+        <button id="helpBtn" class="btn btn-ghost" type="button">How it works</button>
+        <button id="undoBtn" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+      </div>
+    </header>
+
+    <!-- ===== two separate experiments ===== -->
+    <div class="pair" id="pairView">
+      <h2 class="pair-title">Two separate experiments</h2>
+      <div class="halves">
+          <section class="half" data-side="A" aria-label="Experiment A">
+            <div class="half-top">
+              <h3 class="half-letter">A</h3>
+              <form class="setup" novalidate>
+              <div class="outcome">
+                <div class="frac-boxes" role="group" aria-label="Chance of outcome 1 in A">
+                  <input class="f-num" type="number" inputmode="numeric" min="0" max="20" step="1" value="1" aria-label="Top number, outcome 1">
+                  <span aria-hidden="true"></span>
+                  <input class="f-den" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" aria-label="Bottom number, outcome 1">
+                </div>
+                <input class="f-label" type="text" placeholder="e.g. Heads" autocomplete="off" aria-label="Name of outcome 1">
+              </div>
+              <div class="outcome">
+                <div class="frac-boxes" role="group" aria-label="Chance of outcome 2 in A">
+                  <input class="f-num" type="number" inputmode="numeric" min="0" max="20" step="1" value="1" aria-label="Top number, outcome 2">
+                  <span aria-hidden="true"></span>
+                  <input class="f-den" type="number" inputmode="numeric" min="1" max="20" step="1" value="2" aria-label="Bottom number, outcome 2">
+                </div>
+                <input class="f-label" type="text" placeholder="e.g. Tails" autocomplete="off" aria-label="Name of outcome 2">
+              </div>
+                <button class="btn btn-build" type="submit">Build grid</button>
+              </form>
+              <div class="summary" hidden>
+                <div class="chips"></div>
+                <button class="btn btn-ghost btn-sm btn-edit" type="button" aria-label="Edit A">Edit</button>
+              </div>
+              <p class="form-error" role="alert" hidden></p>
+            </div>
+            <div class="grid-area"><p class="grid-empty">Type one fraction and two names.</p></div>
+          </section>
+
+          <section class="half" data-side="B" aria-label="Experiment B">
+            <div class="half-top">
+              <h3 class="half-letter">B</h3>
+              <form class="setup" novalidate>
+              <div class="outcome">
+                <div class="frac-boxes" role="group" aria-label="Chance of outcome 1 in B">
+                  <input class="f-num" type="number" inputmode="numeric" min="0" max="20" step="1" value="1" aria-label="Top number, outcome 1">
+                  <span aria-hidden="true"></span>
+                  <input class="f-den" type="number" inputmode="numeric" min="1" max="20" step="1" value="4" aria-label="Bottom number, outcome 1">
+                </div>
+                <input class="f-label" type="text" placeholder="e.g. Red" autocomplete="off" aria-label="Name of outcome 1">
+              </div>
+              <div class="outcome">
+                <div class="frac-boxes" role="group" aria-label="Chance of outcome 2 in B">
+                  <input class="f-num" type="number" inputmode="numeric" min="0" max="20" step="1" value="3" aria-label="Top number, outcome 2">
+                  <span aria-hidden="true"></span>
+                  <input class="f-den" type="number" inputmode="numeric" min="1" max="20" step="1" value="4" aria-label="Bottom number, outcome 2">
+                </div>
+                <input class="f-label" type="text" placeholder="e.g. Blue" autocomplete="off" aria-label="Name of outcome 2">
+              </div>
+                <button class="btn btn-build" type="submit">Build grid</button>
+              </form>
+              <div class="summary" hidden>
+                <div class="chips"></div>
+                <button class="btn btn-ghost btn-sm btn-edit" type="button" aria-label="Edit B">Edit</button>
+              </div>
+              <p class="form-error" role="alert" hidden></p>
+            </div>
+            <div class="grid-area"><p class="grid-empty">Type one fraction and two names.</p></div>
+          </section>
+      </div>
+      <div class="pair-go">
+        <button id="exampleBtn" class="btn btn-ghost" type="button">Example: a coin and a spinner</button>
+        <p id="combineHint" role="status"></p>
+        <button id="combineBtn" class="btn" type="button" aria-disabled="true" aria-describedby="combineHint">Combine A and B</button>
+      </div>
+    </div>
+
+    <!-- ===== one big grid ===== -->
+    <div class="combo" id="comboView" hidden>
+      <div class="ask">
+        <div class="picks" role="group" aria-label="The question">
+          <select id="pickA" aria-label="Outcome from A"></select>
+          <div class="ops">
+            <button class="op-btn" type="button" data-op="or" aria-pressed="true">or</button>
+            <button class="op-btn" type="button" data-op="and" aria-pressed="false">and</button>
+          </div>
+          <select id="pickB" aria-label="Outcome from B"></select>
+        </div>
+        <p class="answer" id="answer" role="status"></p>
+        <p class="answer-more" id="answerMore"></p>
+      </div>
+      <div class="grid-area" id="bigGrid"></div>
+      <div class="tell">
+        <p class="count-note" id="countNote" role="status"></p>
+        <div class="why" id="why"></div>
+      </div>
+      <button class="btn go" id="nextBtn" type="button">Count the squares</button>
+    </div>
+
+    <!-- ===== help ===== -->
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How it works</h2>
+      <ol>
+        <li><strong>Build A and B.</strong> Type one fraction and two names for each experiment, like a coin and a spinner. Each square is one equally likely result.</li>
+        <li><strong>Press Combine A and B.</strong> Each square of the big grid pairs one result of A with one result of B. Choose <em>or</em> or <em>and</em>.</li>
+        <li><strong>Press Count the squares.</strong> The squares that don’t count are crossed out.</li>
+      </ol>
+      <p>Two separate experiments can both happen, so adding would count the shared squares twice. (One die, a 1 or a 2: those can’t both happen. This tool doesn’t show that case.)</p>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">Seeing compound probability: AND, OR and the sample space</h2>
+        <p class="lead">Why do we multiply for “and” but add, then subtract the overlap, for “or”? Two simple
+          experiments become one grid of equally likely squares, and the answer is the squares that count.</p>
+
+        <h3>How to use it in class</h3>
+        <ol>
+          <li><strong>Build A.</strong> Type one fraction, such as 1/2, and name both outcomes, such as <em>Heads</em> and <em>Tails</em>. The other fraction fills in, because the two add up to one whole. Press <em>Build grid</em>.</li>
+          <li><strong>Build B</strong> the same way. For example, a spinner that lands on <em>Red</em> 1/4 of the time and on <em>Blue</em> 3/4 of the time.</li>
+          <li><strong>Ask first:</strong> “Before I press anything: how many squares will the big grid have, and how many of them have Heads, or Red, or both?”</li>
+          <li><strong>Press Combine A and B.</strong> Every square is named with one result from each experiment, such as “Heads, Red.” The top line says “Heads or Red = ?” until you press <em>Count the squares</em>.</li>
+          <li><strong>Press Count the squares.</strong> The squares that don’t count are crossed out, and the rest are added in groups that don’t overlap.</li>
+        </ol>
+
+        <h3>Multiplying: P(A and B)</h3>
+        <p>Choose <em>and</em>. For Heads (1/2) and Red (1/4), 1 square out of 8 has both, which matches
+          1/2 × 1/4 = 1/8. Students can count it.</p>
+
+        <h3>Adding: P(A or B)</h3>
+        <p>Choose <em>or</em>. A common answer is 1/2 + 1/4 = 3/4. Count the squares: there are 5, not 6.
+          The square with both Heads and Red was counted twice. Then press <em>Show the rule</em>:
+          4/8 + 2/8 − 1/8 = 5/8.</p>
+
+        <h3>What this tool doesn’t show</h3>
+        <p>A and B are always two separate experiments that don’t affect each other. So it can’t show two
+          outcomes of the <strong>same</strong> experiment. With one die, “a 1 or a 2” can’t both happen, and there you
+          do just add: 1/6 + 1/6 = 2/6. Say that out loud, or students may leave thinking you never add.
+          It also can’t show events that depend on each other, such as drawing two marbles without putting
+          the first one back.</p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>What denominators can I use?</summary>
+            <div><p>Any whole number from 1 to 20. Each experiment has two outcomes with the same denominator, and they add up to 1.</p></div>
+          </details>
+          <details>
+            <summary>Why do some big grids have no names in the squares?</summary>
+            <div><p>With many squares, such as 20 × 20, the names would be too small to read. The groups on the left still name them, and a line still crosses out each square that doesn’t count.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grade 7 through high school statistics</dd></div>
+            <div><dt>Topics</dt><dd>Compound events, sample spaces, independent events, addition and multiplication rules</dd></div>
+            <div><dt>Common Core</dt><dd>7.SP.C.8, HSS-CP.A.2, HSS-CP.B.7</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../bell-curve-simulator/">Bell Curve Simulator<small>Simulate many trials</small></a></li>
+            <li><a href="../fraction-visualizer/">Fraction Visualizer<small>Multiply fractions with an area model</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

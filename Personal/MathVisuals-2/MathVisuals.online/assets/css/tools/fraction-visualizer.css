@@ -1,0 +1,573 @@
+/* =====================================================================
+   Fraction Visualizer — tool styles
+   ---------------------------------------------------------------------
+     top        : title and Start over
+     left half  : controls (one fraction, then two fractions)
+     right half : the visual "stage" of cells, with its key underneath
+   The stage has its own palette (--fv-*) so it can be tuned for each
+   theme: a light canvas with saturated fills in light mode, and the
+   original glowing aquamarine-on-navy look in dark mode.
+   ===================================================================== */
+
+/* ---------- stage palette: LIGHT theme ---------- */
+.tool-frame {
+  --fv-stage-bg:   #c9d4e2;
+  --fv-empty-1:    #f4f7fb;   /* empty cell, top    */
+  --fv-empty-2:    #e3e9f1;   /* empty cell, bottom */
+  --fv-cell-edge:  rgba(15, 23, 42, .28);
+
+  /* A — the original amount (teal) */
+  --fv-a-1: #5eead4;
+  --fv-a-2: #14b8a6;
+  --fv-a-3: #0f766e;
+  --fv-a-glow: rgba(20, 184, 166, .30);
+  --fv-a-wash: rgba(13, 148, 136, .42);
+
+  /* B — the part added on / the second fraction (blue) */
+  --fv-dot: rgba(255, 255, 255, .7);
+  --fv-b-1: #93c5fd;
+  --fv-b-2: #3b82f6;
+  --fv-b-3: #1d4ed8;
+  --fv-b-glow: rgba(59, 130, 246, .30);
+  --fv-b-wash: rgba(37, 99, 235, .40);
+
+  /* R — the part taken away (red) */
+  --fv-r-1: #fca5a5;
+  --fv-r-2: #ef4444;
+  --fv-r-3: #b91c1c;
+  --fv-r-glow: rgba(239, 68, 68, .30);
+  --fv-r-hatch: rgba(220, 38, 38, .55);
+  --fv-r-hatch-2: rgba(220, 38, 38, .12);
+
+  --fv-outline: #0b1220;           /* the answer box + "one whole" outline */
+  --fv-outline-ring: rgba(255, 255, 255, .85);
+
+}
+
+/* ---------- stage palette: DARK theme (the original look) ---------- */
+html[data-theme="dark"] .tool-frame {
+  --fv-stage-bg:   #16242f;
+  --fv-empty-1:    #2c3f4f;
+  --fv-empty-2:    #223543;
+  --fv-cell-edge:  rgba(0, 0, 0, .38);
+
+  --fv-a-1: #b6ffe8;
+  --fv-a-2: #7fffd4;
+  --fv-a-3: #3fd8b0;
+  --fv-a-glow: rgba(127, 255, 212, .28);
+  --fv-a-wash: rgba(127, 255, 212, .40);
+
+  --fv-dot: rgba(8, 20, 28, .6);
+  --fv-b-1: #cfe4ff;
+  --fv-b-2: #7fb8ff;
+  --fv-b-3: #3f7fd8;
+  --fv-b-glow: rgba(127, 184, 255, .28);
+  --fv-b-wash: rgba(127, 184, 255, .45);
+
+  --fv-r-1: #ffc9c4;
+  --fv-r-2: #ff7a6b;
+  --fv-r-3: #d83f30;
+  --fv-r-glow: rgba(255, 122, 107, .30);
+  --fv-r-hatch: rgba(255, 122, 107, .55);
+  --fv-r-hatch-2: rgba(255, 122, 107, .12);
+
+  --fv-outline: #ffffff;
+  --fv-outline-ring: rgba(8, 20, 28, .55);
+
+}
+
+/* ---------- overall 50 / 50 split, under one title row ---------- */
+
+.app {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  height: 100%;
+}
+
+.app-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+}
+
+.app-head h1 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+/* ============================================================
+   LEFT PANEL
+   ============================================================ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-5) var(--space-4);
+  overflow-y: auto;
+}
+
+.card {
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.card-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-md);
+}
+
+/* ---------- a fraction to type into (box over bar over box) ---------- */
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.frac-input {
+  width: 1.75em;
+  min-height: var(--tap-target);
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-board);
+  line-height: 1.12;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.frac-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
+}
+
+.frac-input.invalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 var(--focus-width) var(--color-danger-soft);
+}
+
+/* hide spinners so the fraction reads cleanly */
+.frac-input::-webkit-outer-spin-button,
+.frac-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.frac-input { -moz-appearance: textfield; appearance: textfield; }
+
+.frac-bar {
+  width: 100%;
+  height: max(4px, .17rem);
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+
+/* ---------- one fraction ---------- */
+
+.one-row,
+.fraction-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.one-row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.readout {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.readout > div {
+  display: grid;
+  grid-template-columns: 5.6em 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.readout dt {
+  color: var(--color-ink-muted);
+}
+
+.readout dd {
+  margin: 0;
+  min-width: 5.6em;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- two fractions ---------- */
+
+.calc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.op-select {
+  width: 1.9em;
+  min-height: var(--tap-target);
+  padding: 0 0 .08em .12em;
+  font: inherit;
+  font-size: var(--fs-board);
+  line-height: 1.2;
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.op-select option {
+  font-size: var(--fs-xl);
+}
+
+.op-select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
+}
+
+.equals,
+.calc-result {
+  font-size: var(--fs-board);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.calc-result {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* the working, one line: 1/2 + 1/3 = 3/6 + 2/6 */
+.step-line {
+  min-height: 1.75em;
+  margin: var(--space-2) 0;
+  font-size: var(--fs-board-label);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-frac {
+  white-space: nowrap;
+}
+
+/* the fractions ARE the lesson here, so they are not set smaller */
+.math-frac .stacked {
+  font-size: 1em;
+  line-height: 1;
+}
+
+.form-message {
+  margin: var(--space-2) 0 0;
+  font-weight: var(--fw-bold);
+  color: var(--color-danger);
+}
+
+/* ============================================================
+   RIGHT STAGE — the whole half is the container
+   ============================================================ */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-left: var(--border-width) solid var(--color-border-strong);
+}
+
+/* the drawing fills the stage from side to side */
+.strips {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  width: 100%;
+  background: var(--fv-stage-bg);
+}
+
+/* a single equal portion of the whole */
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(180deg, var(--fv-empty-1), var(--fv-empty-2));
+  transition: background .35s ease, box-shadow .35s ease;
+  /* stagger the fill so it reads left to right */
+  transition-delay: calc(var(--i, 0) * 14ms);
+}
+
+/* ---------- bar mode: one whole cut into equal parts ---------- */
+
+/* bevel: light on the left edge, shadow on the right */
+.mode-bar .cell {
+  box-shadow:
+    inset  3px 0 0 rgba(255, 255, 255, .10),
+    inset -3px 0 0 var(--fv-cell-edge),
+    inset  0 -6px 10px rgba(0, 0, 0, .08);
+}
+
+html[data-theme="dark"] .mode-bar .cell {
+  box-shadow:
+    inset  3px 0 0 rgba(255, 255, 255, .10),
+    inset -3px 0 0 rgba(0, 0, 0, .38),
+    inset  0 3px 0 rgba(255, 255, 255, .06),
+    inset  0 -6px 10px rgba(0, 0, 0, .30);
+}
+
+.mode-bar .cell.fill-a {
+  background: linear-gradient(180deg, var(--fv-a-1) 0%, var(--fv-a-2) 45%, var(--fv-a-3) 100%);
+  box-shadow:
+    inset  4px 0 0 rgba(255, 255, 255, .6),
+    inset -4px 0 0 rgba(0, 0, 0, .28),
+    inset  0 5px 0 rgba(255, 255, 255, .45),
+    inset  0 -10px 14px rgba(0, 0, 0, .22),
+    0 0 22px var(--fv-a-glow);
+  z-index: 1;
+}
+
+/* The part that was added on. It is dotted as well as blue, so it can be
+   told from the first part without seeing color. */
+.mode-bar .cell.fill-b {
+  background:
+    radial-gradient(circle, var(--fv-dot) 22%, transparent 25%) 0 0 / max(22px, 1.1rem) max(22px, 1.1rem),
+    linear-gradient(180deg, var(--fv-b-1) 0%, var(--fv-b-2) 45%, var(--fv-b-3) 100%);
+  box-shadow:
+    inset  4px 0 0 rgba(255, 255, 255, .6),
+    inset -4px 0 0 rgba(0, 0, 0, .28),
+    inset  0 5px 0 rgba(255, 255, 255, .45),
+    inset  0 -10px 14px rgba(0, 0, 0, .22),
+    0 0 22px var(--fv-b-glow);
+  z-index: 1;
+}
+
+/* the part that was taken away */
+.mode-bar .cell.fill-remove {
+  background: linear-gradient(180deg, var(--fv-r-1) 0%, var(--fv-r-2) 45%, var(--fv-r-3) 100%);
+  box-shadow:
+    inset  4px 0 0 rgba(255, 255, 255, .6),
+    inset -4px 0 0 rgba(0, 0, 0, .28),
+    inset  0 5px 0 rgba(255, 255, 255, .45),
+    inset  0 -10px 14px rgba(0, 0, 0, .24),
+    0 0 22px var(--fv-r-glow);
+  z-index: 1;
+}
+
+/* taken away past zero — red, but hollow, since it was never there */
+.mode-bar .cell.fill-short {
+  background:
+    repeating-linear-gradient(135deg, var(--fv-r-hatch) 0 10px, var(--fv-r-hatch-2) 10px 20px),
+    linear-gradient(180deg, var(--fv-empty-1), var(--fv-empty-2));
+  box-shadow: inset 0 0 0 2px var(--fv-r-hatch);
+  z-index: 1;
+}
+
+/* a heavy line where one amount ends and the next begins */
+.mode-bar .cell.run-start {
+  border-left: max(5px, .22rem) solid var(--fv-outline);
+}
+
+/* ---------- grid mode: columns × rows for multiplying ---------- */
+
+.mode-grid .cell {
+  box-shadow:
+    inset -1px 0 0 var(--fv-cell-edge),
+    inset  0 -1px 0 var(--fv-cell-edge);
+}
+
+/* first fraction — vertical boxes, shaded down whole columns */
+.mode-grid .cell.col {
+  background-image:
+    linear-gradient(var(--fv-a-wash), var(--fv-a-wash)),
+    linear-gradient(180deg, var(--fv-empty-1), var(--fv-empty-2));
+  box-shadow:
+    inset  3px 0 0 var(--fv-a-2),
+    inset -3px 0 0 var(--fv-a-2),
+    inset  0 -1px 0 var(--fv-cell-edge);
+}
+
+/* second fraction — horizontal boxes, shaded across whole rows */
+.mode-grid .cell.row {
+  background-image:
+    linear-gradient(var(--fv-b-wash), var(--fv-b-wash)),
+    linear-gradient(180deg, var(--fv-empty-1), var(--fv-empty-2));
+  box-shadow:
+    inset 0  3px 0 var(--fv-b-2),
+    inset 0 -3px 0 var(--fv-b-2),
+    inset -1px 0 0 var(--fv-cell-edge);
+}
+
+/* both shadings land here, so both washes are painted and blend */
+.mode-grid .cell.col.row {
+  background-image:
+    linear-gradient(var(--fv-a-wash), var(--fv-a-wash)),
+    linear-gradient(var(--fv-b-wash), var(--fv-b-wash)),
+    linear-gradient(180deg, var(--fv-empty-1), var(--fv-empty-2));
+  box-shadow:
+    inset  3px 0 0 var(--fv-a-2),
+    inset -3px 0 0 var(--fv-a-2),
+    inset 0  3px 0 var(--fv-b-2),
+    inset 0 -3px 0 var(--fv-b-2);
+  z-index: 1;
+}
+
+/* when an improper fraction pushes the grid past one whole */
+.whole-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  border: 3px dashed var(--fv-outline);
+  opacity: .7;
+  pointer-events: none;
+}
+
+/* the border drawn round the shared space — that rectangle is the answer */
+.share-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  border: 4px solid var(--fv-outline);
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--fv-outline-ring);
+}
+
+.share-tag {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: .15em .4em;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-ink-inverse);
+  background: var(--fv-outline);
+  border-radius: 6px 0 0 0;
+}
+
+html:not([data-theme="dark"]) .share-tag {
+  color: #ffffff;
+}
+
+/* ---------- the key under the picture ---------- */
+
+/* room for the "shaded twice" line, so the picture doesn't jump */
+@media (min-width: 951px) {
+  .mode-grid + .legend { min-height: 4.6em; }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .9em;
+  min-height: 1.9em;
+  padding: .15em .5em;
+  font-size: var(--fs-board-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 1.6em;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: .8em;
+  height: .8em;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  flex: none;
+}
+
+.swatch.sw-a      { background: linear-gradient(180deg, var(--fv-a-1), var(--fv-a-3)); }
+.swatch.sw-b      {
+  background:
+    radial-gradient(circle, var(--fv-dot) 28%, transparent 32%) 0 0 / .4em .4em,
+    linear-gradient(180deg, var(--fv-b-1), var(--fv-b-3));
+}
+.mode-grid + .legend .sw-b { background: linear-gradient(180deg, var(--fv-b-1), var(--fv-b-3)); }
+.swatch.sw-whole  { background: none; border: 3px dashed var(--fv-outline); }
+.swatch.sw-remove { background: linear-gradient(180deg, var(--fv-r-1), var(--fv-r-3)); }
+.swatch.sw-short  {
+  background: repeating-linear-gradient(135deg, var(--fv-r-hatch) 0 4px, var(--fv-r-hatch-2) 4px 8px);
+}
+.swatch.sw-both   {
+  background:
+    linear-gradient(var(--fv-a-wash), var(--fv-a-wash)),
+    linear-gradient(var(--fv-b-wash), var(--fv-b-wash)),
+    var(--fv-empty-2);
+  border: 2px solid var(--fv-outline);
+}
+
+/* ---------- tablets in portrait and phones: stack, visual on top ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame {
+    height: auto;
+    overflow: visible;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .app-head {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .stage {
+    order: 0;
+    height: 42vh;
+    border-left: 0;
+    border-block: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .panel {
+    order: 1;
+    padding: var(--space-4);
+    overflow: visible;
+  }
+
+  .card {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+}
+
+/* the picture stays in view while the buttons change it */
+@media (max-width: 950px) and (min-height: 600px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell { transition: none; }
+}

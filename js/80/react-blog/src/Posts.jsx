@@ -1,9 +1,11 @@
 import {useEffect, useState} from 'react';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 
-export default function Posts({setcButton}) {
+export default function Posts() {
 const { id } = useParams();
 const [posts, setPosts] = useState([]);
+const navigate = useNavigate();
+
  useEffect(() => {
     (async () => {
       try {
@@ -25,11 +27,10 @@ const [posts, setPosts] = useState([]);
   return (
     <>
     <div className="userBody">
-        {posts.map(p => {
+        {posts.map((p) => {
           return (
             <div key={p.id} className="postDiv" onClick={() => {
-              console.log('post was clicked');
-              setcButton(true);
+              navigate(`../post/${p.id}`)
             }}>
               <div className="postDivI">
                 <h2>{p.title}</h2>

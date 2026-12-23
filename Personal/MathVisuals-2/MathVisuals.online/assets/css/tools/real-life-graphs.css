@@ -1,0 +1,322 @@
+/* =====================================================================
+   Graphs in Real Life — tool styles
+   ---------------------------------------------------------------------
+   Side by side (wider than 950px): axis names, points and the rate of
+   change on the left; the message, the shared buttons and the graph on
+   the right. One screen. On a phone: the graph first, then the controls.
+
+   script.js reads the graph box's font size (--fs-board-label) for its
+   labels and the svg's font size (--fs-board) for the equation.
+
+   Color roles (all from the site data palette):
+     points, connect the dots .. --rl-point     (blue)
+     line of best fit .......... --rl-fit       (teal)
+     rate of change ............ --rl-roc       (orange, as every measure)
+     y-intercept ............... --rl-intercept (violet)
+   ===================================================================== */
+
+.tool-frame {
+  --rl-point: var(--data-1);
+  --rl-fit: var(--data-4);
+  --rl-connect: var(--data-1);
+  --rl-roc: var(--data-3);
+  --rl-intercept: var(--data-5);
+  --rl-grid-minor: color-mix(in srgb, var(--color-ink) 18%, var(--color-surface));
+  --rl-grid-major: color-mix(in srgb, var(--color-ink) 45%, var(--color-surface));
+  --rl-halo: var(--color-surface);
+}
+
+.tool-frame h1, .tool-frame h2, .tool-frame p { margin: 0; }
+
+/* ---------- Layout ---------- */
+
+.rl-app {
+  display: grid;
+  grid-template-columns: minmax(19rem, 29%) minmax(0, 1fr);
+  height: 100%;
+}
+
+.rl-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  overflow-y: auto;
+  background: var(--color-bg);
+  border-right: var(--border-width) solid var(--color-border-soft);
+}
+
+.rl-panel h1 { font-size: var(--fs-2xl); line-height: var(--lh-tight); letter-spacing: -.01em; }
+
+.rl-setup { display: grid; gap: var(--space-4); }
+.rl-setup[hidden], .roc-panel[hidden] { display: none; }
+
+.rl-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+}
+
+.stage-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--tap-target) + var(--space-4));
+  padding: var(--space-2) var(--space-4);
+}
+
+.rl-say, .rl-ask { flex: 1; min-width: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; }
+.rl-say[hidden], .rl-ask[hidden] { display: none; }
+.rl-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+
+/* ---------- Graph ---------- */
+
+.graph-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--space-2) var(--space-2);
+  font-size: var(--fs-board-label);
+}
+
+#graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  font-size: var(--fs-board);
+}
+
+.grid-minor { stroke: var(--rl-grid-minor); stroke-width: 1.5; }
+.grid-major { stroke: var(--rl-grid-major); stroke-width: 2; }
+.axis { stroke: var(--color-ink); stroke-width: 4; stroke-linecap: square; }
+
+.tick-label {
+  fill: var(--color-ink);
+  font-weight: var(--fw-bold);
+}
+
+.axis-label {
+  fill: var(--color-ink);
+  font-weight: var(--fw-bold);
+}
+
+.axis-label.placeholder {
+  fill: var(--color-ink-muted);
+  font-style: italic;
+  font-weight: var(--fw-regular);
+}
+
+/* white (or dark) outline behind text so it reads over grid lines */
+.halo {
+  paint-order: stroke;
+  stroke: var(--rl-halo);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.pt { cursor: pointer; outline: none; }
+.pt:focus-visible .pt-hit { stroke: var(--color-focus); stroke-width: 4; }
+.pt-dot { fill: var(--rl-point); stroke: var(--rl-halo); stroke-width: 3; }
+.pt:hover .pt-dot { fill: var(--color-accent-strong); }
+.pt-hit { fill: transparent; }
+
+.series-fit {
+  stroke: var(--rl-fit);
+  stroke-width: 5;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.series-connect {
+  stroke: var(--rl-connect);
+  stroke-width: 5;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.roc-ring { fill: none; stroke: var(--rl-roc); stroke-width: 5; }
+.roc-num { fill: var(--rl-roc); font-weight: var(--fw-bold); }
+.roc-leg { stroke: var(--rl-roc); stroke-width: 4; stroke-dasharray: 10 8; fill: none; }
+.roc-connect-casing { stroke: var(--rl-halo); stroke-width: 11; stroke-linecap: round; }
+.roc-connect { stroke: var(--rl-roc); stroke-width: 5; stroke-dasharray: 16 10; stroke-linecap: round; }
+.roc-leg-label { fill: var(--rl-roc); font-weight: var(--fw-bold); }
+
+.intercept-marker { fill: var(--rl-halo); stroke: var(--rl-intercept); stroke-width: 5; }
+.intercept-ring { fill: none; stroke: var(--rl-intercept); stroke-width: 5; }
+.intercept-text { fill: var(--rl-intercept); font-weight: var(--fw-bold); }
+
+.fit-equation { fill: var(--rl-fit); font-weight: var(--fw-bold); pointer-events: none; }
+.fit-equation .var { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+
+.ghost-dot {
+  fill: var(--rl-point);
+  fill-opacity: .35;
+  stroke: var(--rl-point);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.ghost-dot.blocked { fill: var(--color-ink-muted); stroke: var(--color-ink-muted); }
+.ghost-text { fill: var(--rl-point); font-weight: var(--fw-bold); }
+
+/* ---------- Point menu ---------- */
+
+.point-menu {
+  position: absolute;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  min-width: 15rem;
+  font-size: var(--fs-md);
+}
+
+.point-menu-title {
+  margin: 0 0 var(--space-1);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-lg);
+}
+
+.point-menu .btn {
+  justify-content: flex-start;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+/* ---------- Set-up ---------- */
+
+.names {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field { display: block; min-width: 0; }
+.field-label { display: block; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+
+.field input {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: .3em .55em;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.field input::placeholder { color: var(--color-ink-muted); }
+
+.field input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
+}
+
+.field input.has-error { border-color: var(--color-danger); }
+
+.coords-msg { margin-top: 6px !important; color: var(--color-danger); font-weight: var(--fw-bold); }
+.coords-msg:empty { display: none; }
+
+.modes { display: grid; gap: 6px; }
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  min-height: var(--tap-target);
+  padding: .2em .8em;
+  font-weight: var(--fw-bold);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.radio input {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.radio:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.radio:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.radio input:focus-visible {
+  outline: none;
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.6em;
+  height: .3em;
+  border-radius: 99px;
+}
+
+.swatch-fit { background: var(--rl-fit); }
+.swatch-connect { background: var(--rl-connect); }
+
+/* ---------- Rate of change ---------- */
+
+.roc-panel { display: grid; gap: var(--space-3); }
+.roc-panel h2 { font-size: var(--fs-xl); color: var(--rl-roc); }
+
+.roc-work { display: grid; gap: var(--space-2); font-size: var(--fs-board-label); font-weight: var(--fw-bold); }
+.roc-work:empty { display: none; }
+
+.roc-points { display: flex; flex-wrap: wrap; gap: 0 .7em; }
+.roc-points span { white-space: nowrap; }
+.roc-badge { margin-right: .3em; color: var(--rl-roc); }
+.roc-badge::after { content: ":"; }
+
+.calc-line { display: flex; align-items: center; gap: .35em; }
+.calc-line .stacked { font-size: .86em; line-height: 1.2; margin: 0; }
+.calc-line .stacked > span { padding-inline: .2em; }
+
+.roc-answer { font-size: var(--fs-board); line-height: 1.1; }
+.roc-answer .units { display: block; color: var(--rl-roc); font-size: .72em; }
+
+.roc-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame { height: auto; }
+  .rl-app { display: flex; flex-direction: column; height: auto; }
+  .rl-panel, .rl-stage { display: contents; }
+  .rl-panel > *, .rl-stage > * { margin-inline: var(--space-4); }
+  .tool-frame .rl-panel h1 { order: -4; margin: var(--space-4) var(--space-4) 0; }
+  .stage-top { order: -3; padding-inline: 0; flex-wrap: wrap; }
+  .graph-wrap { order: -2; flex: none; width: auto; aspect-ratio: 1.3; max-height: 70dvh; margin: 0 var(--space-2) var(--space-3); }
+  .rl-setup, .roc-panel { margin-bottom: var(--space-5); }
+  .rl-say, .rl-ask { font-size: var(--fs-lg); flex-basis: 12em; }
+}
+
+@media (min-width: 621px) and (max-width: 950px) {
+  .names { grid-template-columns: repeat(4, 1fr); }
+  .modes { grid-template-columns: repeat(3, 1fr); }
+}

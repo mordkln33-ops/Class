@@ -1,0 +1,384 @@
+/* =====================================================================
+   Equation Balance — tool styles (on top of balance-core.css)
+   ---------------------------------------------------------------------
+   Solve for x and Literal equations: the move controls, Simplify's
+   marks, Combine like terms, the x chip (and the hidden letter values),
+   the Work list, and the "build-up / undo" diagram once x is found.
+   ===================================================================== */
+
+/* ---------- Simplify: one color per pair that cancels (line, fill) ---------- */
+.tool-frame {
+  --eb-pair-0: #b91c1c;  --eb-pair-0-bg: #fee2e2;
+  --eb-pair-1: #1d4ed8;  --eb-pair-1-bg: #dbeafe;
+  --eb-pair-2: #0f766e;  --eb-pair-2-bg: #ccfbf1;
+  --eb-pair-3: #be185d;  --eb-pair-3-bg: #fce7f3;
+  --eb-pair-4: #c2410c;  --eb-pair-4-bg: #ffedd5;
+  --eb-pair-5: #4d7c0f;  --eb-pair-5-bg: #ecfccb;
+}
+
+html[data-theme="dark"] .tool-frame {
+  --eb-pair-0: #f87171;  --eb-pair-0-bg: #3b1414;
+  --eb-pair-1: #60a5fa;  --eb-pair-1-bg: #13254a;
+  --eb-pair-2: #2dd4bf;  --eb-pair-2-bg: #0b2e2b;
+  --eb-pair-3: #f472b6;  --eb-pair-3-bg: #3a1028;
+  --eb-pair-4: #fb923c;  --eb-pair-4-bg: #3a1f0a;
+  --eb-pair-5: #a3e635;  --eb-pair-5-bg: #1f2e0a;
+}
+
+#algRandom,
+#algBuild {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+#algRandom[hidden],
+#algBuild[hidden] { display: none; }
+
+/* the panel's contents: one column, the lines of work take what is left */
+#panel-alg { flex: 1 1 auto; min-height: 0; gap: var(--space-3); }
+#panel-alg > * { flex: none; }
+#panel-alg > .lines { flex: 1 1 auto; min-height: calc(var(--fs-board-label) * 3.4); }
+.eb-panel:has(#algSetup[open], #numpadCard[open]) #panel-alg { flex: none; }
+
+/* ---------- lines of work: equations and the moves between them, like a worked page ---------- */
+.log-work li { text-align: center; }
+.log-work .w-eq.is-solved { color: var(--color-success); }
+
+.log-work .w-move {
+  font-size: max(.45em, .8rem);
+  font-weight: var(--fw-regular);
+  white-space: normal;
+  color: var(--color-ink-soft);
+}
+
+.log-work .w-move b { color: var(--eb-pend-line); }
+.log-work .w-move.is-warn { color: var(--color-danger); font-weight: var(--fw-bold); }
+
+/* ---------- move controls ---------- */
+
+.segmented-ops { flex: none; }
+.segmented-ops input + span { min-width: max(1.6em, var(--tap-target)); padding-inline: .25em; font-size: var(--fs-xl); }
+
+/* √: quick picks for which root */
+.fn-row { display: inline-flex; gap: var(--space-2); }
+
+.fn-row[hidden] { display: none; }
+
+.fn-note { font-size: var(--fs-sm); color: var(--color-ink-muted); }
+
+/* Value of x | field | Show: keep the Show button on the same line */
+#algBuild > .field-row { flex-wrap: nowrap; }
+#xField { min-width: 2.5em; }
+#solveField { flex: 0 1 4em; min-width: 3em; }
+#solveField .kf-val .m-var { color: var(--eb-var); }
+
+.keyfield-amt { font-size: var(--fs-xl); }
+.stage-row .keyfield-amt { flex: 0 1 6.5em; min-width: 4em; }
+
+/* the x switch next to the number: on = add or subtract an x term */
+.amt-x { flex: none; min-width: var(--tap-target); font-size: var(--fs-xl); padding: .1em .3em !important; }
+.amt-x[hidden] { display: none; }
+
+#amtX[aria-pressed="true"] {
+  --btn-bg: var(--eb-pend-bg);
+  --btn-border: var(--eb-var);
+  --btn-bg-hover: var(--eb-pend-bg);
+}
+
+#algCombine[aria-pressed="true"] {
+  --btn-bg: var(--eb-next-bg);
+  --btn-border: var(--eb-next-line);
+  --btn-bg-hover: var(--eb-next-bg);
+}
+
+/* while terms are being picked, only what finishes the job stays */
+.eb-stage:has(.is-picking) :is(#fnRow, #algHint, #algReveal, #algSimplify) { display: none; }
+
+.inverse-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-muted);
+}
+
+.inverse-pairs .pair {
+  padding: .1em .6em;
+  background: var(--eb-pend-bg);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+}
+
+.inverse-pairs b { color: var(--eb-pend-line); font-size: 1.1em; }
+
+#algReveal[aria-pressed="true"],
+#xFieldEye[aria-pressed="true"] {
+  --btn-bg: var(--color-warning-soft);
+  --btn-border: var(--color-warning);
+  --btn-bg-hover: var(--color-warning-soft);
+}
+
+#algSimplify.is-waiting,
+#algCheck.is-waiting {
+  --btn-bg: var(--eb-next-bg);
+  --btn-border: var(--eb-next-line);
+  --btn-fg: var(--color-ink);
+  --btn-bg-hover: var(--eb-next-bg);
+}
+
+/* ---------- Simplify's marks ---------- */
+
+/* an operation written onto a side, waiting for Simplify */
+.m-pending {
+  display: inline-flex;
+  align-items: center;
+  border-radius: .2em;
+  padding: 0 .08em;
+  color: var(--eb-pend-line);
+  background: var(--eb-pend-bg);
+  box-shadow: 0 0 0 .06em var(--eb-pend-line);
+}
+
+/* about to be cleared away (crossed out, sign included) */
+.m-redundant {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: .2em;
+  padding: 0 .08em;
+  color: var(--pair, var(--color-danger));
+  background: var(--pair-bg, var(--color-danger-soft));
+  box-shadow: 0 0 0 .06em var(--pair, var(--color-danger));
+}
+
+/* each pair that cancels gets its own color, on the scale and in the banner */
+.pair-0 { --pair: var(--eb-pair-0); --pair-bg: var(--eb-pair-0-bg); }
+.pair-1 { --pair: var(--eb-pair-1); --pair-bg: var(--eb-pair-1-bg); }
+.pair-2 { --pair: var(--eb-pair-2); --pair-bg: var(--eb-pair-2-bg); }
+.pair-3 { --pair: var(--eb-pair-3); --pair-bg: var(--eb-pair-3-bg); }
+.pair-4 { --pair: var(--eb-pair-4); --pair-bg: var(--eb-pair-4-bg); }
+.pair-5 { --pair: var(--eb-pair-5); --pair-bg: var(--eb-pair-5-bg); }
+
+.pair-tag {
+  white-space: nowrap;
+  color: var(--pair);
+  border-bottom: .12em solid var(--pair);
+}
+
+/* the banner tag shows the color, not the crossed-out mark */
+.pair-tag.m-redundant { display: inline; background: none; box-shadow: none; padding: 0; border-radius: 0; }
+.pair-tag.m-redundant::after { content: none; }
+
+.m-redundant::after {
+  content: "";
+  position: absolute;
+  left: .05em;
+  right: .05em;
+  top: 50%;
+  height: .08em;
+  background: currentColor;
+  border-radius: .04em;
+  transform: rotate(-8deg);
+}
+
+/* the crossed-out part keeps its letters in their own colors */
+.m-redundant .m-var { color: inherit; }
+
+/* Combine like terms: click a term (with its sign) to pick it */
+.is-picking .m-term {
+  cursor: pointer;
+  border-radius: .2em;
+}
+
+.is-picking .m-term:hover:not(:has(.m-term:hover)) {
+  box-shadow: 0 0 0 .06em var(--color-accent);
+}
+
+.m-term.m-picked {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 .08em;
+  background: var(--eb-next-bg);
+  box-shadow: 0 0 0 .08em var(--eb-next-line);
+}
+
+/* a value put back in for x: x's color, plus a small "x" tag on top */
+.m-sub {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 .05em;
+  padding: 0 .08em;
+  color: var(--eb-var);
+  background: var(--eb-pend-bg);
+  border-radius: .22em;
+  box-shadow: 0 0 0 .07em var(--eb-var);
+}
+
+.m-sub::after {
+  content: var(--sub-tag, "x");   /* the letter being solved for (set by the script) */
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -78%);
+  padding: 0 .5em;
+  font: italic 700 .46em/1.3 Georgia, "Times New Roman", serif;
+  color: var(--color-surface);
+  background: var(--eb-var);
+  border-radius: var(--radius-pill);
+}
+
+/* Check in a literal equation: the other letters' values, in their color, with no tag */
+.m-sub.is-val { color: var(--eb-letter); box-shadow: 0 0 0 .07em var(--eb-letter); }
+.m-sub.is-val::after { content: none; }
+
+/* room above the card for the tag */
+.pan-card:has(.m-sub) { padding-top: .45em; }
+
+#algPlug[aria-pressed="true"] { --btn-bg: var(--color-success-soft); }
+
+/* ---------- x = ? (and, on Peek in a literal equation, every letter's value) ---------- */
+
+.x-box {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-4);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: 45%;
+}
+
+.x-chip {
+  padding: .2em .8em;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--eb-var);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+  white-space: nowrap;
+}
+
+.x-chip[hidden] { display: none; }
+.x-chip > i { font-family: Georgia, "Times New Roman", serif; color: var(--eb-var); }
+.x-chip.is-known { border-color: var(--color-success); background: var(--color-success-soft); }
+
+.x-vals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .2em .5em;
+  padding: .3em .8em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-warning-soft);
+  border: var(--border-width) solid var(--color-warning);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.x-vals[hidden] { display: none; }
+.x-vals__sep { color: var(--color-ink-muted); }
+
+/* ---------- build-up / undo diagram ---------- */
+
+.chain {
+  flex: none;
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow-x: auto;
+}
+
+.chain[hidden] { display: none; }
+
+.chain-grid {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-1);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+}
+
+.chain-label {
+  padding-right: var(--space-3);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.chain-val {
+  justify-self: center;
+  padding: .1em .55em;
+  white-space: nowrap;
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.chain-val.is-x { border-color: var(--eb-var); }
+
+.chain-arrow {
+  position: relative;
+  min-width: 4.2em;
+  padding-bottom: .5em;
+  text-align: center;
+  font-size: .8em;
+  white-space: nowrap;
+  color: var(--color-accent);
+}
+
+.chain-arrow::after {
+  content: "";
+  position: absolute;
+  left: .2em;
+  right: .2em;
+  bottom: .15em;
+  height: 3px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.chain-arrow::before {
+  content: "";
+  position: absolute;
+  bottom: -.05em;
+  right: .1em;
+  border: .35em solid transparent;
+  border-left-color: currentColor;
+  border-right-width: 0;
+  transform: translateY(0);
+}
+
+.chain-arrow.is-back { color: var(--eb-pend-line); }
+.chain-arrow.is-back::before { right: auto; left: .1em; border-left-color: transparent; border-right-color: currentColor; border-right-width: .35em; border-left-width: 0; }
+
+.chain-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-muted);
+}
+
+@media (max-width: 950px) {
+  #panel-alg > .lines { min-height: 0; }
+  .x-box { top: var(--space-1); right: var(--space-3); }
+  .x-chip { font-size: var(--fs-lg); }
+  .chain { margin: 0 var(--space-3) var(--space-3); }
+}

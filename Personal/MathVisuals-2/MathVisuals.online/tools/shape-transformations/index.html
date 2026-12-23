@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Shape Transformations: Translate, Reflect, Rotate &amp; Dilate | MathVisuals</title>
+  <meta name="description" content="Draw a circle, triangle or polygon on a four-quadrant grid, see its coordinates, side lengths and area, then translate, reflect, rotate and dilate it.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/shape-transformations/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Shape Transformations: Translate, Reflect, Rotate &amp; Dilate | MathVisuals">
+  <meta property="og:description" content="Draw a circle, triangle or polygon on a four-quadrant grid, see its coordinates, side lengths and area, then translate, reflect, rotate and dilate it.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/shape-transformations/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/shape-transformations.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A triangle and its reflection over the y-axis, with arrows between their corners, beside the coordinates">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/shape-transformations.css?v=cb063f1f">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/shape-transformations.js?v=b7b4d495" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Shape Transformations",
+    "url": "https://mathvisuals.online/tools/shape-transformations/",
+    "description": "Draw a circle, triangle or polygon on a four-quadrant grid, see its coordinates, side lengths and area, then translate, reflect, rotate and dilate it.",
+    "image": "https://mathvisuals.online/assets/img/og/shape-transformations.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 6–10 (Geometry)",
+    "teaches": [
+      "Polygons on the coordinate plane",
+      "Distance between two points",
+      "Area of triangles, quadrilaterals and circles",
+      "Translations, reflections and rotations",
+      "Dilations and scale factor",
+      "Horizontal and vertical stretches"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Geometry",
+        "item": "https://mathvisuals.online/#geometry"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Shape Transformations",
+        "item": "https://mathvisuals.online/tools/shape-transformations/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#geometry">Geometry</a></li>
+          <li><span aria-current="page">Shape Transformations</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Shape Transformations
+       Left: draw a shape, then make images of it, then read one pair at
+       a time (coordinates, lengths or area). Right: the coordinate plane,
+       as big as the screen allows, with the quadrant buttons above it.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="st-app">
+
+      <header class="st-head">
+        <h1>Shape Transformations</h1>
+        <button id="changeBtn" class="btn btn-ghost btn-sm" type="button" hidden>Change shape</button>
+      </header>
+
+      <div class="st-bar">
+        <div class="quads" role="group" aria-label="Part of the plane to show">
+          <button type="button" data-view="all" aria-pressed="true">All</button>
+          <button type="button" data-view="q1" aria-pressed="false" aria-label="Quadrant 1">I</button>
+          <button type="button" data-view="q2" aria-pressed="false" aria-label="Quadrant 2">II</button>
+          <button type="button" data-view="q3" aria-pressed="false" aria-label="Quadrant 3">III</button>
+          <button type="button" data-view="q4" aria-pressed="false" aria-label="Quadrant 4">IV</button>
+        </div>
+        <div class="tool-actions">
+          <button id="helpBtn" class="btn btn-ghost" type="button">How it works</button>
+          <button id="undoBtn" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+        </div>
+      </div>
+
+      <!-- ===== the coordinate plane ===== -->
+      <div class="st-plane" id="stage">
+        <svg id="plane" role="img" aria-label="Coordinate plane from negative 10 to 10"></svg>
+        <button id="shapeAction" class="shape-action" type="button" hidden></button>
+        <div id="graphTip" class="graph-tip" hidden></div>
+        <p id="planeNote" class="plane-note" role="status" hidden></p>
+      </div>
+
+      <!-- ===== beside it: draw, then transform, then read ===== -->
+      <div class="st-panel">
+        <p id="say" class="say" role="status"></p>
+
+        <form id="drawView" class="draw" novalidate>
+          <fieldset class="kinds">
+            <legend class="sr-only">Shape to draw</legend>
+            <label><input type="radio" name="shapeType" value="triangle" checked><span>Triangle</span></label>
+            <label><input type="radio" name="shapeType" value="quad"><span>Quadrilateral</span></label>
+            <label><input type="radio" name="shapeType" value="custom"><span>Polygon</span></label>
+            <label><input type="radio" name="shapeType" value="circle"><span>Circle</span></label>
+            <label><input type="radio" name="shapeType" value="segment"><span>Segment</span></label>
+            <label><input type="radio" name="shapeType" value="line"><span>Line</span></label>
+          </fieldset>
+          <div id="sidesBox" class="sides-box" hidden>
+            <button id="sidesDown" class="btn btn-sm btn-icon" type="button" aria-label="Fewer points">&minus;</button>
+            <span><b id="sidesOut">5</b> points</span>
+            <button id="sidesUp" class="btn btn-sm btn-icon" type="button" aria-label="More points">+</button>
+          </div>
+          <label class="typed" for="ptsIn">Or type the points</label>
+          <div class="typed-row">
+            <input id="ptsIn" type="text" autocomplete="off" spellcheck="false" aria-describedby="drawMsg">
+            <button class="btn btn-primary" type="submit">Draw</button>
+            <button id="backBtn" class="btn btn-ghost" type="button" hidden>Back</button>
+          </div>
+          <p id="drawMsg" class="msg" role="alert"></p>
+          <ul id="placed" class="placed" aria-label="Points so far"></ul>
+        </form>
+
+        <div id="workView" class="work" hidden>
+          <p id="movesNote" class="moves-note"></p>
+          <div class="moves" role="group" aria-labelledby="movesNote">
+            <button class="move-btn" type="button" data-move="translate" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 20l4-7 4 7z"/><path d="M13.5 20l4-7 4 7z" stroke-dasharray="2.2 2.2"/><path d="M6 7.5h11.5M14.5 4.5l3 3-3 3"/></svg>Translate</button>
+            <button class="move-btn" type="button" data-move="reflect" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19" stroke-dasharray="2.4 2.4"/><path d="M9.5 6.5L3 18h6.5z"/><path d="M14.5 6.5L21 18h-6.5z"/></svg>Reflect</button>
+            <button class="move-btn" type="button" data-move="rotate" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.5 2.8v4.4h-4.4"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Rotate</button>
+            <button class="move-btn" type="button" data-move="dilate" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="3" y="3" width="18" height="18" rx="1" stroke-dasharray="2.4 2.4"/><path d="M11 13l6.5-6.5M13 6.5h4.5V11"/></svg>Dilate</button>
+            <button class="move-btn" type="button" data-move="stretch" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="10" width="8" height="11" rx="1"/><rect x="2.5" y="10" width="19" height="11" rx="1" stroke-dasharray="2.4 2.4"/><path d="M3 5h18M6 2.5L3 5l3 2.5M18 2.5L21 5l-3 2.5"/></svg>Stretch</button>
+          </div>
+
+          <form id="formView" class="move-form" novalidate hidden></form>
+
+          <div id="factsView" class="read">
+            <div class="tabs" role="group" aria-label="What to read">
+              <button type="button" data-tab="coords" aria-pressed="true">Coordinates</button>
+              <button type="button" data-tab="lengths" aria-pressed="false">Lengths</button>
+              <button type="button" data-tab="area" aria-pressed="false">Area</button>
+            </div>
+            <div id="steps" class="steps" role="group" aria-label="Moves so far" hidden></div>
+            <div id="factsBody" class="facts-body"></div>
+          </div>
+          <p id="live" class="sr-only" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== help ===== -->
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How it works</h2>
+      <ol>
+        <li><strong>Draw a shape.</strong> Click its corners on the grid, or type them and press Draw.</li>
+        <li><strong>Make an image.</strong> The buttons on the left make an image of the newest shape. Undo takes the last image away.</li>
+        <li><strong>Change the original.</strong> Drag inside it to slide it, a side to turn it, a corner to resize it. Every image follows.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">Shapes, measurements and transformations on the coordinate plane</h2>
+        <p class="lead">Draw a shape on a four-quadrant grid, make an image of it, and compare the two one corner at a
+          time. The arrows from each corner to its image stay on the plane until the next move.</p>
+
+        <h3>A question to ask first</h3>
+        <p>Draw the triangle A(1, 1), B(4, 1), C(1, 3), which is already typed in the box. Then ask: "A is (1, 1).
+          After we reflect over the y-axis, which number in A changes, and which stays? Tell me before I press
+          Reflect." The panel then stacks <em>A (1, 1)</em> over <em>A′ (−1, 1)</em>. Press the B or C row to
+          compare those corners the same way.</p>
+
+        <h3>Draw a shape</h3>
+        <p>Choose a kind of shape, then click grid points, or type the points and press Draw. A segment or a line takes
+          two points, a circle takes its center and a point on it, a triangle three, a quadrilateral four, and a
+          polygon as many as you set. Until the last point is placed, drag any point to move it. Every point sits
+          on whole-number coordinates. <em>Change shape</em> brings the box back, so you can fix one number or start
+          another shape.</p>
+
+        <h3>Move, turn and resize it</h3>
+        <p>Once the shape is finished, drag inside it to slide it, drag a side to turn it in quarter turns,
+          or drag a corner to grow or shrink it from its center. That changes the original, and every image
+          follows, which shows that the rule holds wherever the shape starts. Undo takes back a drag too. For a
+          circle, drag inside to move it and drag the point on it to change the radius. For a segment or a line, drag
+          it to slide it and drag a point to change it. Click a shape without dragging and a Delete button appears;
+          deleting an image also removes the images made from it.</p>
+
+        <h3>Coordinates, lengths, area</h3>
+        <p>Three buttons choose what the panel shows, so only one kind of fact is on the board at a time.
+          <em>Lengths</em> puts each side beside its image, with the distance formula under it:
+          <em>√(3² + 4²) = √25</em>. When an area needs a length that isn't a side, such as the height of a triangle,
+          the diagonals of a rhombus or the radius of a circle, it appears on the plane as a dashed orange line.
+          <em>Area</em> names the formula and puts the numbers in. After a dilation it also checks the answer:
+          doubling every side makes the area 2² = 4 times as large, not twice. Point at a row to find it on the plane.</p>
+
+        <h3>Lines and line segments</h3>
+        <p>A line segment lists its length, slope and midpoint. A line lists its slope, its equation and the distance
+          between its two points, since the line itself never ends. Neither has an area. Each image also says how it
+          sits against the one it came from: parallel, perpendicular, or the same line. That makes a good discussion:
+          a translation or a dilation keeps the slope, a 90° rotation gives a perpendicular line, and a dilation
+          centered on the line, or a translation along it, maps the line onto itself.</p>
+
+        <h3>Transform it</h3>
+        <p>The five buttons translate, reflect, rotate, dilate or stretch the newest shape. Each opens a short form
+          beside the plane, with a preview and the coordinate rule, for example <em>(x, y) → (−y, x)</em>. After you
+          press it, the shape you started from is dashed, the image is solid, and an arrow joins each corner to its
+          image. A mirror line stays too, with a right-angle mark where each arrow crosses it. Press another button to
+          move the image again, building a chain such as ABC → A′B′C′ → A″B″C″. Numbered buttons then let you go back
+          to any one move.</p>
+
+        <div class="callout">
+          <p><strong>Zoom tip:</strong> I, II, III and IV show one quadrant, with squares twice as large and every
+            number on the axes. A reflection over an axis lands in another quadrant, so press All before you
+            reflect.</p>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Why do some scale factors not work?</summary>
+            <div><p>Every point has to land on whole-number coordinates. A scale factor of ½ centered at the origin
+              only works when every coordinate is even, for example. The dilation form lists the scale factors that
+              work for the current shape and center.</p></div>
+          </details>
+          <details>
+            <summary>Why can I only reflect over lines with a slope of 1, −1 or 0?</summary>
+            <div><p>Reflecting over any other sloped line, such as <em>y = 2x</em>, sends grid points to places
+              between grid points. Lines like <em>y = x + 2</em>, <em>y = −x − 1</em> and <em>y = 3</em>, plus any
+              vertical line <em>x = a</em>, keep every point on whole-number coordinates.</p></div>
+          </details>
+          <details>
+            <summary>How is a stretch different from a dilation?</summary>
+            <div><p>A dilation scales the shape the same amount in every direction, so the image is similar to the
+              original. A horizontal stretch only scales distances from a vertical line (the y-axis or
+              <em>x = a</em>), and a vertical stretch only scales distances from a horizontal line, so the rule is
+              <em>(x, y) → (kx, y)</em> or <em>(x, y) → (x, ky)</em> and the area is multiplied by <em>k</em>, not
+              <em>k²</em>. A scale factor between 0 and 1 compresses the shape. Circles can't be stretched, since
+              the result is an ellipse.</p></div>
+          </details>
+          <details>
+            <summary>Why does the rotation only go in quarter turns?</summary>
+            <div><p>Turning a shape by 90°, 180° or 270° about a grid point keeps every corner on the grid, which
+              is what most middle-school and Geometry standards ask students to do on the coordinate plane.</p></div>
+          </details>
+          <details>
+            <summary>How is the area of an irregular shape found?</summary>
+            <div><p>Squares, rectangles, parallelograms, trapezoids, rhombuses, kites, triangles and circles use
+              their own formulas. Any other polygon uses the shoelace formula, which finds the area from the
+              coordinates alone. Every step is shown.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 6–10, Geometry</dd></div>
+            <div><dt>Topics</dt><dd>Lines, line segments and polygons on the coordinate plane, slope, distance, area, translations, reflections, rotations, dilations</dd></div>
+            <div><dt>Common Core</dt><dd>6.G.A.1, 6.G.A.3, 7.G.B.4, 8.G.A.1, 8.G.A.3, 8.G.B.8, HSG-CO.A.2, HSG-CO.A.5, HSG-SRT.A.1</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../graphing-explorer/">Graphing Explorer<small>Points, lines and y = mx + b</small></a></li>
+            <li><a href="../line-constructions/">Line Constructions<small>Perpendiculars, parallels and angles</small></a></li>
+            <li><a href="../fraction-visualizer/">Fraction Visualizer<small>Area models for fractions</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

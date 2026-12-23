@@ -1,0 +1,251 @@
+/* =====================================================================
+   Linear Functions — tool styles
+   ---------------------------------------------------------------------
+   The layout, graph, table and work are in function-graph.css. Here:
+   the open and closed ends, the list of functions, and their set-up
+   cards (section.setup, one scroll down).
+
+   Color roles (all from the site palette), the same everywhere:
+     each function: its line, points, ends, the change each
+       step, its table boxes, its card and its math ...... --fc, set per
+                                                           element to the
+                                                           color chosen
+                                                           (--data-3…8)
+     average rates of change: dotted line, end rings,
+       bubbles and their work .......................... --fg-arc (blue,
+                                                           never a color
+                                                           of a function)
+   ===================================================================== */
+
+/* where a function starts and stops: a filled dot for [ ], an open ring for ( ) */
+.end-dot { fill: var(--fc); stroke: var(--fg-halo); stroke-width: calc(2.5 * var(--u)); }
+.end-ring { fill: var(--fg-halo); stroke: var(--fc); stroke-width: calc(4 * var(--u)); }
+
+/* ---------- The functions, beside the graph ---------- */
+
+.fn-chips { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+
+.fn-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .45em;
+  padding-left: .4em;
+  font-size: var(--fs-board-label);
+  border-left: .25em solid var(--fc);
+}
+
+.fn-chip-name { color: var(--fc); }
+.fn-chip-more { color: var(--color-ink-soft); }
+.is-tight .fn-chip-more, .is-whole .eq-display { display: none; }
+.fn-chips.is-one .fn-chip-eq { flex-basis: 100%; font-size: var(--fs-board); line-height: 1.15; }
+
+/* each chain's value starts with a band in the color of the part that gives it */
+.pair .c-y { border-left: 4px solid var(--fc, var(--color-border-soft)); }
+.pair--head .c-name { border-left: 4px solid var(--fc, var(--color-border)); color: var(--fc, var(--color-ink)); }
+
+.pair--head .c-text { max-width: 8em; overflow: hidden; text-overflow: ellipsis; }
+
+/* the colors of a chain's parts, in its heading */
+.c-dot {
+  flex: none;
+  width: .5em;
+  height: .5em;
+  margin-right: .2em;
+  background: var(--fc);
+  border-radius: 50%;
+}
+
+.whole-work { display: grid; gap: var(--space-1); }
+.w-note { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--color-ink-soft); }
+
+/* names, letters and units of the two axes */
+.axes {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 2fr) 4.2em minmax(0, 1.4fr);
+  align-items: center;
+  gap: .45em .6em;
+}
+
+.axes .fld-label:first-child { grid-column: 2; }
+.axis-tag { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-ink); }
+.axes .letter-in { text-align: center; font-style: italic; font-family: Georgia, "Times New Roman", serif; font-size: var(--fs-lg); line-height: 1; padding: 0 .2em; }
+
+.fld-opt { font-weight: var(--fw-regular, 400); color: var(--color-ink-muted); }
+
+/* ---------- The function cards ---------- */
+.setup-fns { margin-top: var(--space-4); }
+
+.fns-note { margin-bottom: var(--space-3); }
+
+.fn-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: var(--space-4);
+}
+
+.fn-card {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-top: .4em solid var(--fc);
+  border-radius: var(--radius-lg);
+}
+
+.fn-top {
+  display: flex;
+  align-items: center;
+  gap: .6em;
+}
+
+.fn-dot {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background: var(--fc);
+  border-radius: 50%;
+}
+
+.fn-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--fw-bold);
+}
+
+.fn-remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  color: var(--color-ink-soft);
+  background: var(--color-surface-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.fn-remove:hover:not(:disabled) { color: var(--color-danger); border-color: var(--color-danger); background: var(--color-danger-soft); }
+.fn-remove:disabled { opacity: .35; cursor: not-allowed; }
+
+/* the colors to choose from */
+.fn-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45em;
+}
+
+.fn-color {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  background: var(--sw);
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+  cursor: pointer;
+}
+
+.fn-color input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fn-color:has(input:checked) { box-shadow: 0 0 0 3px var(--color-ink); }
+.fn-color:has(input:checked)::after {
+  content: "";
+  width: .55em;
+  height: .55em;
+  background: var(--color-surface);
+  border-radius: 50%;
+}
+
+.fn-color:has(input:focus-visible) { outline: var(--focus-width) solid var(--color-focus); outline-offset: 4px; }
+
+.fn-cont { white-space: normal; }
+.fn-cont[hidden] { display: none; }
+
+.fn-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+}
+
+.fn-dom-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.fn-dom {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-inf {
+  flex: none;
+  min-width: var(--tap-target);
+  font-size: var(--fs-lg);
+  padding-inline: .6em;
+}
+
+.fn-dom-note {
+  min-height: 1.4em;
+  margin: .2em 0 0;
+  font-size: var(--fs-sm);
+  color: var(--color-ink-soft);
+}
+
+.fn-dom-note.is-error { color: var(--color-danger); font-weight: var(--fw-bold); }
+
+.fn-start:disabled {
+  color: var(--color-ink-soft);
+  background: var(--color-surface-2);
+  cursor: not-allowed;
+}
+
+.fn-eq {
+  font-family: var(--font-mono);
+}
+
+.fn-msg {
+  min-height: 0;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+}
+
+.fn-msg:empty { display: none; }
+.fn-msg.is-error { color: var(--color-danger); }
+.fn-msg.is-ok { color: var(--color-success); }
+
+.add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 950px) {
+  .fn-chips.is-one .fn-chip-eq { font-size: var(--fs-xl); }
+}
+
+@media (max-width: 760px) {
+  .fn-fields { grid-template-columns: minmax(0, 1fr); }
+  .axes { grid-template-columns: max-content minmax(0, 1fr) 3.4em; }
+  .axes .fld-label:nth-child(3) { display: none; }
+  .axes .units-in { grid-column: 2 / -1; }
+}

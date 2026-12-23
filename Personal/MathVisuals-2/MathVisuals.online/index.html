@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Free Interactive Math Tools for Teachers | MathVisuals</title>
+  <meta name="description" content="Free interactive math tools for teachers: number lines, fraction models, coordinate planes, probability grids and bell curves, built for projectors.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="MathVisuals: Free math tools to project while you teach">
+  <meta property="og:description" content="Free interactive math tools for teachers: number lines, fraction models, coordinate planes, probability grids and bell curves, built for projectors.">
+  <meta property="og:url" content="https://mathvisuals.online/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Interactive math for the front of the room, beside a tipped balance scale with 3 + 4 × 2 on one pan and 7 × 2 on the other">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="assets/css/home.css?v=0b1a19de">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+
+  <script src="assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://mathvisuals.online/#website",
+    "name": "MathVisuals",
+    "url": "https://mathvisuals.online/",
+    "description": "Free interactive math tools to project while you teach.",
+    "inLanguage": "en",
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://mathvisuals.online/#person",
+    "name": "Mordechai Klein",
+    "url": "https://mathvisuals.online/#about",
+    "jobTitle": "Math teacher and UX/UI designer",
+    "description": "An experienced math teacher with a UX/UI design background who builds free visual tools for math classrooms.",
+    "knowsAbout": [
+      "Mathematics education",
+      "UX/UI design",
+      "Educational technology",
+      "Data visualization"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Free interactive math tools for teachers",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Integer Number Line",
+        "url": "https://mathvisuals.online/tools/integer-number-line/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Fraction Visualizer",
+        "url": "https://mathvisuals.online/tools/fraction-visualizer/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "PEMDAS Balance",
+        "url": "https://mathvisuals.online/tools/pemdas-balance/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Equation Balance",
+        "url": "https://mathvisuals.online/tools/equation-balance/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "name": "Polynomial Playground",
+        "url": "https://mathvisuals.online/tools/polynomial-playground/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "name": "Graphing Explorer",
+        "url": "https://mathvisuals.online/tools/graphing-explorer/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "name": "Graphs in Real Life",
+        "url": "https://mathvisuals.online/tools/real-life-graphs/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "name": "Linear Functions",
+        "url": "https://mathvisuals.online/tools/linear-functions/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 9,
+        "name": "Exponential Growth",
+        "url": "https://mathvisuals.online/tools/exponential-growth/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 10,
+        "name": "Probability Manipulator",
+        "url": "https://mathvisuals.online/tools/probability-manipulator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 11,
+        "name": "Bell Curve Simulator",
+        "url": "https://mathvisuals.online/tools/bell-curve-simulator/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 12,
+        "name": "Shape Transformations",
+        "url": "https://mathvisuals.online/tools/shape-transformations/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 13,
+        "name": "Line Constructions",
+        "url": "https://mathvisuals.online/tools/line-constructions/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="./" aria-label="MathVisuals home">
+        <img class="brand__mark" src="assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="./#tools">Tools</a></li>
+            <li><a class="site-nav__link" href="./#about">About</a></li>
+            <li><a class="site-nav__link" href="./#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- =============================================================
+         HERO — one real board moment, and three ways straight into a tool
+         ============================================================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 id="hero-title">Interactive math for the front of the room</h1>
+          <p class="hero__lead">Free tools to project while you teach. Grades 3 to 12, nothing to install.</p>
+          <div class="hero__actions">
+            <a class="btn btn-primary btn-lg" href="#tools">See all tools</a>
+          </div>
+          <p class="hero__start">Start with:
+            <a href="tools/integer-number-line/">Subtract a negative</a>
+            <a href="tools/graphing-explorer/">Graph a line</a>
+            <a href="tools/equation-balance/">Solve an equation</a>
+          </p>
+        </div>
+
+        <a class="hero__board" href="tools/pemdas-balance/">
+          <img src="assets/img/cards/pemdas-balance-hero.webp"
+               alt="Balance scale tipped: 3 + 4 × 2 on the left pan, 7 × 2 on the heavier right pan"
+               width="1040" height="650" fetchpriority="high" decoding="async">
+          <span>PEMDAS Balance: add 3 + 4 first and the scale tips.</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         TOOLS — grouped by what they teach
+         ============================================================= -->
+    <section class="section" id="tools" aria-labelledby="tools-title">
+      <div class="container">
+        <header class="section__head">
+          <h2 id="tools-title">Tools by topic</h2>
+          <p>Teacher notes and standards are below each tool.</p>
+        </header>
+
+        <!-- ---------- Number Sense & Operations ---------- -->
+        <section class="category" id="number-sense" aria-labelledby="cat-number-sense">
+          <div class="category__head">
+            <h3 id="cat-number-sense">Number Sense &amp; Operations</h3>
+          </div>
+          <ul class="tool-grid">
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/integer-number-line.webp"
+                   alt="Vertical number line with the bar at 5, a dashed line at 3 and an arrow marked +2, beside the equation 3 − (−2) = 5"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/integer-number-line/">Integer Number Line</a></h4>
+                <p>Subtract −2 from 3 and the bar goes up to 5.</p>
+                <p class="tool-card__grades">Grades 6–7</p>
+                <a class="tool-card__alt" href="tools/integer-number-line/horizontal.html">Horizontal version</a>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/fraction-visualizer.webp"
+                   alt="Grid with half the columns and two thirds of the rows shaded; the overlap, 2/6, is outlined"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/fraction-visualizer/">Fraction Visualizer</a></h4>
+                <p>1/2 × 2/3 is where the two shadings overlap.</p>
+                <p class="tool-card__grades">Grades 3–6</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/pemdas-balance.webp"
+                   alt="Balance scale tipped: 3 + 4 × 2 on the left pan, 7 × 2 on the heavier right pan"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/pemdas-balance/">PEMDAS Balance</a></h4>
+                <p>Do one operation at a time. Out of order, the scale tips.</p>
+                <p class="tool-card__grades">Grades 5–7</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ---------- Algebra & Graphing ---------- -->
+        <section class="category" id="algebra" aria-labelledby="cat-algebra">
+          <div class="category__head">
+            <h3 id="cat-algebra">Algebra &amp; Graphing</h3>
+          </div>
+          <ul class="tool-grid">
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/equation-balance.webp"
+                   alt="Balance scale tipped after 4 is taken from the left pan only, with 19 still on the right"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/equation-balance/">Equation Balance</a></h4>
+                <p>Subtract 4 from one side and the scale tips. Do the other side and it levels.</p>
+                <p class="tool-card__grades">Grades 6–9</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/polynomial-playground.webp"
+                   alt="The expression 3(x + 2) − 2x + 5 as tiles, with an arrow from the 3 to the x it is multiplying"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/polynomial-playground/">Polynomial Playground</a></h4>
+                <p>Every term is a tile, and its sign moves with it.</p>
+                <p class="tool-card__grades">Grades 6–9</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/graphing-explorer.webp"
+                   alt="A line through (0, 1) and (1, 4) on a coordinate plane, with its rise and run drawn"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/graphing-explorer/">Graphing Explorer</a></h4>
+                <p>Drag a point. The line, the equation and the table follow.</p>
+                <p class="tool-card__grades">Grades 5–9</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/real-life-graphs.webp"
+                   alt="Distance against time with a triangle marking a rise of 6 and a run of 2"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/real-life-graphs/">Graphs in Real Life</a></h4>
+                <p>Plot miles and hours. The slope comes out in miles per hour.</p>
+                <p class="tool-card__grades">Grades 7–10</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/linear-functions.webp"
+                   alt="Two taxi fares drawn as lines that cross at 5 miles"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/linear-functions/">Linear Functions</a></h4>
+                <p>Graph two taxi fares and find the mile where they cost the same.</p>
+                <p class="tool-card__grades">Grades 7–10</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/exponential-growth.webp"
+                   alt="Growth of 10% a step from 100: each step up is larger than the last, and the curve pulls away from a straight line that adds 10 each time"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/exponential-growth/">Exponential Growth</a></h4>
+                <p>$100 at 10% a year: +$10, then +$11, then +$12.10.</p>
+                <p class="tool-card__grades">Grades 8–12</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ---------- Geometry ---------- -->
+        <section class="category" id="geometry" aria-labelledby="cat-geometry">
+          <div class="category__head">
+            <h3 id="cat-geometry">Geometry</h3>
+          </div>
+          <ul class="tool-grid">
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/shape-transformations.webp"
+                   alt="A triangle and its reflection over the y-axis, with an arrow from each corner to its image"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/shape-transformations/">Shape Transformations</a></h4>
+                <p>Reflect a triangle and compare each corner with its image.</p>
+                <p class="tool-card__grades">Grades 6–10</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/line-constructions.webp"
+                   alt="A line crossing two parallel lines, with eight angles measured as 60° or 120°"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/line-constructions/">Line Constructions</a></h4>
+                <p>Cross two parallel lines and measure all eight angles.</p>
+                <p class="tool-card__grades">Grades 4–10</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ---------- Probability & Statistics ---------- -->
+        <section class="category" id="statistics" aria-labelledby="cat-statistics">
+          <div class="category__head">
+            <h3 id="cat-statistics">Probability &amp; Statistics</h3>
+          </div>
+          <ul class="tool-grid">
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/probability-manipulator.webp"
+                   alt="Grid of eight squares pairing Heads or Tails with Red or Blue; three squares are crossed out"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/probability-manipulator/">Probability Manipulator</a></h4>
+                <p>Put a coin and a spinner in one grid. Count the squares for AND and OR.</p>
+                <p class="tool-card__grades">Grades 7–12</p>
+              </div>
+            </li>
+            <li class="tool-card">
+              <img class="tool-card__img" src="assets/img/cards/bell-curve-simulator.webp"
+                   alt="Dots piled into a bell shape centered near 25 heads"
+                   width="800" height="500" loading="lazy" decoding="async">
+              <div class="tool-card__body">
+                <h4 class="tool-card__title"><a class="tool-card__link" href="tools/bell-curve-simulator/">Bell Curve Simulator</a></h4>
+                <p>Flip 50 coins, 200 times. The dots pile up near 25.</p>
+                <p class="tool-card__grades">Grades 6–12</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         ABOUT
+         ============================================================= -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container">
+        <div class="about__copy">
+          <h2 id="about-title">Why I built these</h2>
+          <p class="about__lead">I'm Mordechai Klein, a math teacher with a background in UX/UI design.</p>
+          <p>In five years of teaching high school, the hardest moments were rarely about the math itself.
+            They were about <em>seeing</em> it: why subtracting a negative goes up, why the area model gives
+            the product, why “or” means adding and then subtracting the overlap. A quick sketch on the
+            whiteboard often wasn't enough. Each tool here starts from one of those moments.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         QUESTIONS
+         ============================================================= -->
+    <section class="section section--tint" aria-labelledby="faq-title">
+      <div class="container faq-wrap">
+        <header class="section__head">
+          <h2 id="faq-title">Before you use a tool</h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary>Is it really free?</summary>
+            <div><p>Yes. No ads and no paid version. Use the tools with your classes and share the links. Please don't copy or republish the tools themselves.</p></div>
+          </details>
+          <details>
+            <summary>Do my students or I need an account?</summary>
+            <div><p>No. Open the link and start. Nothing you or your students type in a tool leaves the device.</p></div>
+          </details>
+          <details>
+            <summary>Will it work on my interactive whiteboard?</summary>
+            <div><p>Yes, in a modern web browser, on the whiteboard itself or on the computer connected to it.</p></div>
+          </details>
+          <details>
+            <summary>Can I share a tool for homework?</summary>
+            <div><p>Yes. Post its link in Google Classroom, Canvas or wherever you put assignments. A laptop or tablet works better than a phone.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         CONTACT — teachers suggest new tools (posts to contact.php)
+         ============================================================= -->
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="container contact">
+        <div class="contact__intro">
+          <h2 id="contact-title">What do you wish you could show your class?</h2>
+          <p>Is there a diagram you redraw on the board every year? Tell me about it. I read every
+            suggestion and reply if I have questions.</p>
+        </div>
+
+        <form class="contact-form" id="contact-form" action="contact.php" method="post" novalidate>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cf-name">Your name</label>
+              <input class="form-control" id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100" aria-describedby="cf-name-error">
+              <p class="form-error" id="cf-name-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="cf-email">Email</label>
+              <input class="form-control" id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-hint cf-email-error">
+              <p class="form-hint" id="cf-email-hint">Only used to reply about your idea. See the <a href="privacy.html">privacy policy</a>.</p>
+              <p class="form-error" id="cf-email-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cf-role">I am a… <span class="optional">(optional)</span></label>
+              <select class="form-control" id="cf-role" name="role">
+                <option value="">Choose one</option>
+                <option>Classroom teacher</option>
+                <option>Math coach or specialist</option>
+                <option>Tutor</option>
+                <option>School leader</option>
+                <option>Student or parent</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cf-grade">Grade level <span class="optional">(optional)</span></label>
+              <select class="form-control" id="cf-grade" name="grade">
+                <option value="">Choose one</option>
+                <option>Elementary (K–5)</option>
+                <option>Middle school (6–8)</option>
+                <option>High school (9–12)</option>
+                <option>College</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-topic">Your tool idea, in a few words</label>
+            <input class="form-control" id="cf-topic" name="topic" type="text" required maxlength="150" placeholder="e.g. Area model for multiplying polynomials" aria-describedby="cf-topic-error">
+            <p class="form-error" id="cf-topic-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="cf-message">Describe it</label>
+            <textarea class="form-control" id="cf-message" name="message" required minlength="20" maxlength="4000" rows="6" aria-describedby="cf-message-hint cf-message-error"></textarea>
+            <p class="form-hint" id="cf-message-hint">What should students see? What's hard to show on a whiteboard?</p>
+            <p class="form-error" id="cf-message-error" hidden></p>
+          </div>
+
+          <!-- Spam traps: a field people never see (bots fill it in) and the time the form was loaded -->
+          <div class="hp" aria-hidden="true">
+            <label for="cf-website">Leave this field empty</label>
+            <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <input type="hidden" name="started" value="">
+
+          <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit">Send my idea</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" tabindex="-1" hidden></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="./">
+            <img class="brand__mark" src="assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="./#about">About</a> · <a href="./#contact">Suggest a tool</a> · <a href="./privacy.html">Privacy</a> <!-- · <a href="style-guide.html">Style guide</a>--></p> 
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

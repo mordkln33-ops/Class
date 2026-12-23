@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Bell Curve Simulator: Normal Distribution Demo | MathVisuals</title>
+  <meta name="description" content="Simulate coin flips or build a perfect bell curve, then explore mean, median, standard deviation, margin of error and the 68-95-99.7 rule.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/bell-curve-simulator/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Bell Curve Simulator: Normal Distribution Demo | MathVisuals">
+  <meta property="og:description" content="Simulate coin flips or build a perfect bell curve, then explore mean, median, standard deviation, margin of error and the 68-95-99.7 rule.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/bell-curve-simulator/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/bell-curve-simulator.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dots piled into a bell shape near 25 heads, beside the mean, median and standard deviation">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/bell-curve-simulator.css?v=b68ed4c1">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/bell-curve-simulator.js?v=aff5351d" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Bell Curve Simulator",
+    "url": "https://mathvisuals.online/tools/bell-curve-simulator/",
+    "description": "Simulate coin flips or build a perfect bell curve, then explore mean, median, standard deviation, margin of error and the 68-95-99.7 rule.",
+    "image": "https://mathvisuals.online/assets/img/og/bell-curve-simulator.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 6–12 (Statistics)",
+    "teaches": [
+      "Normal distribution",
+      "Mean and median",
+      "Standard deviation",
+      "Empirical rule (68-95-99.7)",
+      "Margin of error",
+      "Simulation"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Probability & Statistics",
+        "item": "https://mathvisuals.online/#statistics"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Bell Curve Simulator",
+        "item": "https://mathvisuals.online/tools/bell-curve-simulator/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#statistics">Probability & Statistics</a></li>
+          <li><span aria-current="page">Bell Curve Simulator</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Bell Curve Simulator
+       Left: the numbers and the Range Finder. Right: the pile of dots,
+       with one button per layer under it. Three <dialog> windows.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="bc-app">
+
+      <header class="bc-head">
+        <h1>Bell Curve Simulator</h1>
+        <button id="openSimBtn" class="btn btn-primary" type="button">Simulate</button>
+        <p id="setupLine"></p>
+      </header>
+
+      <!-- ===== the pile of dots ===== -->
+      <section class="bc-stage" aria-label="Graph">
+        <div class="stage-top">
+          <p id="say" role="status">Press Simulate to start.</p>
+          <div class="tool-actions">
+            <button id="helpBtn" class="btn btn-ghost" type="button">How it works</button>
+            <button id="undoBtn" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <span id="meanSize" aria-hidden="true"></span>
+          <svg id="chart" role="img" aria-labelledby="say"></svg>
+          <div class="empty-state" id="emptyState" aria-hidden="true">
+            <svg viewBox="0 0 200 80"><path d="M5 75 C 60 75, 70 8, 100 8 S 140 75, 195 75" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="tooltip" id="tooltip" role="status" hidden></div>
+        </div>
+        <div class="layer-bar" id="layerBar" role="group" aria-label="Show on the graph" hidden>
+          <button class="btn layer-btn" type="button" data-layer="mean" aria-pressed="false">Mean</button>
+          <button class="btn layer-btn" type="button" data-layer="median" aria-pressed="false">Median</button>
+          <button class="btn layer-btn" type="button" data-layer="curve" aria-pressed="false">Bell curve</button>
+          <button class="btn layer-btn" type="button" data-layer="sd" aria-pressed="false">SD lines</button>
+          <button id="skipBtn" class="btn btn-ghost" type="button" hidden>Skip</button>
+          <button id="againBtn" class="btn btn-ghost" type="button" hidden>Run again</button>
+        </div>
+      </section>
+
+      <!-- ===== numbers and ranges ===== -->
+      <section class="bc-panel" aria-label="Numbers">
+        <dl class="numbers">
+          <div class="num-row"><dt><span class="key key-mean" aria-hidden="true"></span>Mean</dt><dd id="stMean">—</dd><dd><button class="btn btn-sm how-btn" type="button" data-explain="mean" aria-label="How the mean was found" aria-disabled="true">How?</button></dd></div>
+          <div class="num-row"><dt><span class="key key-median" aria-hidden="true"></span>Median</dt><dd id="stMedian">—</dd><dd><button class="btn btn-sm how-btn" type="button" data-explain="median" aria-label="How the median was found" aria-disabled="true">How?</button></dd></div>
+          <div class="num-row"><dt><span class="key key-sd" aria-hidden="true"></span><abbr title="Standard deviation">SD</abbr></dt><dd id="stSD">—</dd><dd><button class="btn btn-sm how-btn" type="button" data-explain="sd" aria-label="How the standard deviation was found" aria-disabled="true">How?</button></dd></div>
+          <div class="num-row"><dt>Range</dt><dd id="stRange">—</dd></div>
+          <div class="num-row"><dt class="has-note">Margin of error<small id="moeNote"></small></dt><dd id="stMOE">—</dd></div>
+        </dl>
+        <section class="range" aria-labelledby="rangeTitle">
+          <div class="range-top">
+            <h2 id="rangeTitle">Range Finder</h2>
+            <div class="quick-btns" role="group" aria-label="Within how many SDs of the mean">
+              <button class="btn btn-sm quick-btn" type="button" data-sd="1">±1 SD</button>
+              <button class="btn btn-sm quick-btn" type="button" data-sd="2">±2 SD</button>
+              <button class="btn btn-sm quick-btn" type="button" data-sd="3">±3 SD</button>
+            </div>
+          </div>
+          <div class="range-inputs">
+            <label for="rgFrom">From</label>
+            <input type="number" id="rgFrom" step="any" placeholder="lowest" disabled>
+            <label for="rgTo">to</label>
+            <input type="number" id="rgTo" step="any" placeholder="highest" disabled>
+            <button class="btn btn-sm" id="rgClear" type="button" hidden>Clear</button>
+          </div>
+          <div class="range-out">
+            <p id="rgHint"></p>
+            <div id="rgResults" aria-live="polite" hidden>
+              <p class="rg-line"><b id="rgPct"></b><span id="rgWhat"></span></p>
+              <p class="rg-line rg-dots"><span id="rgDots"></span><button class="btn btn-sm how-btn" id="rgHow" type="button" data-explain="range" hidden>z-scores</button></p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- ===== new simulation ===== -->
+    <dialog class="sim-dialog" id="simModal" aria-labelledby="simModalTitle">
+      <header>
+        <h2 id="simModalTitle">New simulation</h2>
+        <button class="btn btn-ghost btn-icon" type="button" data-close aria-label="Close">✕</button>
+      </header>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" type="button" data-tab="single" aria-selected="true">Repeat an experiment</button>
+        <button class="tab" role="tab" type="button" data-tab="bell" aria-selected="false">Draw a perfect bell</button>
+      </div>
+      <div class="sim-body">
+
+        <form class="tab-panel" id="formSingle" data-panel="single" novalidate>
+          <p class="sim-intro">List the outcomes of one try and their chances. Tick the one to count. One dot = one run.</p>
+          <div class="groups" id="groups"></div>
+          <div class="groups-foot">
+            <button type="button" class="btn btn-ghost btn-sm" id="addGroupBtn">+ Add an outcome</button>
+            <p class="prob-status" id="probStatus" role="status"></p>
+          </div>
+          <div class="field-grid">
+            <label class="field">
+              <span>Sample size <small>(tries in one run)</small></span>
+              <input type="number" id="sSample" min="1" max="10000" step="1" value="50">
+            </label>
+            <label class="field">
+              <span>Number of runs <small>(dots)</small></span>
+              <input type="number" id="sRuns" min="1" max="5000" step="1" value="200">
+            </label>
+            <div class="field">
+              <span id="showAs">Show results as</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="showAs">
+                <label><input type="radio" name="sDisplay" value="count" checked><span>Count</span></label>
+                <label><input type="radio" name="sDisplay" value="percent"><span>Percentage</span></label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <form class="tab-panel" id="formBell" data-panel="bell" novalidate hidden>
+          <p class="sim-intro">Each dot is one person or thing. Almost all of them (99.7%) are between the low end and the high end.</p>
+          <div class="field-grid">
+            <label class="field field-wide">
+              <span>What is measured</span>
+              <input type="text" id="bTitle" maxlength="60" value="Height of Adult Men in America">
+            </label>
+            <label class="field">
+              <span>Low end <small>(3 SDs below the mean)</small></span>
+              <input type="number" id="bLow" step="any" value="60">
+            </label>
+            <label class="field">
+              <span>High end <small>(3 SDs above)</small></span>
+              <input type="number" id="bHigh" step="any" value="78">
+            </label>
+            <label class="field">
+              <span>Units</span>
+              <input type="text" id="bUnit" maxlength="30" value="inches">
+            </label>
+            <label class="field">
+              <span>How many dots</span>
+              <input type="number" id="bSample" min="2" max="10000" step="1" value="1000">
+            </label>
+            <label class="field">
+              <span>Who or what is counted <small>(plural)</small></span>
+              <input type="text" id="bCounted" maxlength="30" value="men">
+            </label>
+          </div>
+          <p class="bell-preview" id="bellPreview" aria-live="polite"></p>
+        </form>
+      </div>
+      <footer>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-lg" id="simGo" form="formSingle">Simulate</button>
+      </footer>
+    </dialog>
+
+    <!-- ===== "How?" ===== -->
+    <dialog class="help-dialog explain" id="explainModal" aria-labelledby="explainTitle">
+      <h2 id="explainTitle"></h2>
+      <div id="explainBody"></div>
+      <button class="btn btn-primary" type="button" data-close>Close</button>
+    </dialog>
+
+    <!-- ===== help ===== -->
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How it works</h2>
+      <ol>
+        <li><strong>Press Simulate.</strong> Repeat an experiment, such as 50 coin flips, 200 times. One dot is one whole run of 50 flips. Or draw a perfect bell from a low end and a high end.</li>
+        <li><strong>Add one layer at a time</strong> with the buttons under the graph: the mean, the median, the bell curve, the SD lines. Each number shows up with its layer.</li>
+        <li><strong>Find a percent.</strong> Press ±1 SD, type two numbers, or drag across the graph.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">Watching a normal distribution build itself</h2>
+        <p class="lead">The Bell Curve Simulator drops one dot at a time until the familiar bell shape
+          appears, then labels the mean, median and standard deviation on the same picture. Students
+          see where the 68-95-99.7 rule comes from instead of memorizing it.</p>
+
+        <h3>Two ways to simulate</h3>
+        <p>Press <strong>Simulate</strong> and choose a tab:</p>
+        <ul>
+          <li><strong>Repeat an experiment:</strong> list the outcomes of one try, such as <em>Heads</em> 1/2 and <em>Tails</em> 1/2, and tick the one to count. The sample size is the number of tries in one run. Each dot is one whole run, for example “how many heads in 50 flips.” Show results as a count or a percentage.</li>
+          <li><strong>Draw a perfect bell:</strong> type what is measured, such as <em>Height of Adult Men</em>, with a low end and a high end. Those are three standard deviations below and above the mean. The tool draws an ideal normal distribution with one dot per person, so a few dots land past the two ends.</li>
+        </ul>
+
+        <h3>In class</h3>
+        <ol>
+          <li><strong>Ask first:</strong> “50 flips. Where will the pile be tallest, and would 35 heads surprise you?” Then press Simulate.</li>
+          <li><strong>Point at one dot</strong> and ask what was done to get it. It is 50 flips, not one.</li>
+          <li><strong>Add one layer at a time</strong> with the buttons under the graph: the mean, the bell curve, the SD lines. A number shows “?” until its layer is on.</li>
+          <li><strong>Press ±1 SD.</strong> The bell curve’s share is 68.27% every time. The share of your dots beside it changes from run to run. Press <em>Run again</em> and compare.</li>
+        </ol>
+
+        <h3>Find the percent in any range</h3>
+        <p>In the <strong>Range Finder</strong>, press ±1, ±2 or ±3 SD, type two numbers, or drag across the graph. With the
+          bell curve on, you get the curve’s share and the share of the dots. With it off, only the dots are counted.
+          A range such as 22 to 28 includes both 22 and 28. Press <em>z-scores</em> for the working.</p>
+
+        <h3>Margin of error</h3>
+        <p>For a repeated experiment it is 2 SDs: about 95% of runs land that close to the mean. For a perfect bell each
+          dot is one person, so it is the margin for the <em>mean</em> of the whole group, which is much smaller.</p>
+
+        <div class="callout">
+          <p><strong>Teaching tip:</strong> Keep 200 runs and choose Percentage. Change the sample size: 20, then 200, then 2,000.
+            The margin of error drops from about ±23% to ±7% to ±2%. More runs only make the pile smoother.</p>
+        </div>
+
+        <h3>When the bell doesn’t fit</h3>
+        <p>Roll a die 10 times and count sixes. The pile leans against 0, and the bell curve drawn from its mean and SD is a
+          poor match. The tool says so when you turn the curve on.</p>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>How many dots can it draw?</summary>
+            <div><p>Up to 5,000 runs of an experiment, or 10,000 dots in a perfect bell. Press <em>Skip</em> to jump to the finished pile.</p></div>
+          </details>
+          <details>
+            <summary>Is the simulation random?</summary>
+            <div><p>Repeating an experiment is random, so <em>Run again</em> gives a slightly different pile each time. The perfect bell is not random. Only the order the dots fall in changes.</p></div>
+          </details>
+          <details>
+            <summary>What grade levels is it for?</summary>
+            <div><p>Middle school statistics (center and spread) through high school and AP Statistics (normal distributions, z-scores, simulation and margin of error).</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 6–12, Statistics, AP Statistics</dd></div>
+            <div><dt>Topics</dt><dd>Normal distribution, mean, median, standard deviation, empirical rule, z-scores, margin of error</dd></div>
+            <div><dt>Common Core</dt><dd>6.SP.B.5c, HSS-ID.A.2, HSS-ID.A.4, HSS-IC.B.4</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../probability-manipulator/">Probability Manipulator<small>Compound probability grids</small></a></li>
+            <li><a href="../real-life-graphs/">Graphs in Real Life<small>Scatter plots and best-fit lines</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

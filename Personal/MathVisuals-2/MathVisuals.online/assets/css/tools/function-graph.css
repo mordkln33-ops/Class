@@ -1,0 +1,646 @@
+/* =====================================================================
+   Function graph — styles shared by Linear Functions and Exponential
+   Growth (each also has its own file for its colors and its form)
+   ---------------------------------------------------------------------
+   First screen (div.tool-frame), side by side when wider than 950px:
+     left  .fg-panel  title, examples (until there is a graph), the
+                      equation, the table of values, the work
+     right .fg-stage  one message, Undo and Start over, the graph, and
+                      a strip with the switches and the zoom buttons
+   The set-up form (section.setup) sits below, one scroll down.
+
+   Sizes: what a class reads is --fs-board (the main line) or
+   --fs-board-label (axis numbers, the table, the work); see site.css.
+   The graph is drawn by the script from the graph box's own font size;
+   stroke widths use --u, set by the script.
+
+   Colors: --fg-arc (average rates of change), --fg-grid, --fg-halo are
+   the same in both tools; --fc is the color of one function.
+   ===================================================================== */
+
+.tool-frame {
+  --fg-arc: var(--data-1);
+  --fg-grid: color-mix(in srgb, var(--color-ink) 20%, var(--color-surface));
+  --fg-halo: var(--color-surface);
+}
+
+.tool-frame h1, .tool-frame h2, .tool-frame p { margin: 0; }
+
+/* ---------- Layout ---------- */
+
+/* the panel is as wide as the table, up to 46% (--fg-panel is measured
+   once per graph by the script, so the graph never changes size while it moves) */
+.fg-app {
+  display: grid;
+  grid-template-columns: var(--fg-panel, fit-content(46%)) minmax(0, 1fr);
+  height: 100%;
+}
+
+.fg-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 34vw;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+  background: var(--color-bg);
+  border-right: var(--border-width) solid var(--color-border-soft);
+}
+
+/* only the table decides how wide the panel is */
+.fg-panel > :not(.pairs-scroll) { width: 0; min-width: 100%; }
+
+.fg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fg-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+.fg-head .btn { flex: none; }
+
+.fg-start { display: grid; gap: var(--space-3); }
+.fg-start[hidden] { display: none; }
+.fg-start > p { font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.fg-start .examples { display: grid; margin: 0; }
+
+.fg-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+}
+
+.stage-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--fs-xl) * 2.4 + var(--space-2));   /* two lines, so a longer message moves nothing */
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.fg-say { flex: 1; min-width: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: 1.2; }
+.fg-say .for-class { font-size: var(--fs-board-label); color: var(--fg-arc); }
+
+/* ---------- Graph ---------- */
+
+.graph-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-inline: var(--space-2);
+  font-size: var(--fs-board-label);
+}
+
+#graph {
+  --u: 1px;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#graph.is-panning { cursor: grabbing; }
+#graph.is-over-point { cursor: pointer; }
+
+.grid-line { stroke: var(--fg-grid); stroke-width: calc(1.5 * var(--u)); }
+.axis-line { stroke: var(--color-ink); stroke-width: calc(3.5 * var(--u)); stroke-linecap: square; }
+.frame-line { fill: none; stroke: var(--color-border-strong); stroke-width: calc(2 * var(--u)); }
+.tick-label { fill: var(--color-ink); font-weight: var(--fw-bold); }
+.axis-title { fill: var(--color-ink-soft); font-weight: var(--fw-bold); }
+
+/* outline behind text so it reads over grid lines */
+.halo {
+  paint-order: stroke;
+  stroke: var(--fg-halo);
+  stroke-width: calc(6 * var(--u));
+  stroke-linejoin: round;
+}
+
+/* the line (or curve) of a function, in its own color */
+.fn-line {
+  fill: none;
+  stroke: var(--fc);
+  stroke-width: calc(5 * var(--u));
+  stroke-linejoin: round;
+  stroke-linecap: butt;
+}
+
+.fn-line.is-drawing { animation: fg-draw 1s var(--ease-out) both; }
+
+@keyframes fg-draw {
+  from { stroke-dashoffset: var(--len); }
+  to { stroke-dashoffset: 0; }
+}
+
+.pt-mark { fill: var(--fc); stroke: var(--fg-halo); stroke-width: calc(2 * var(--u)); }
+
+/* the change each step: a dashed run, then a rise in the function's color */
+.step-run { stroke: var(--color-ink-muted); stroke-width: calc(2 * var(--u)); stroke-dasharray: calc(6 * var(--u)) calc(5 * var(--u)); }
+.step-rise { stroke: var(--fc); stroke-width: calc(5 * var(--u)); stroke-linecap: butt; opacity: .55; }
+.step-label { fill: var(--fc); font-weight: var(--fw-bold); }
+
+/* average rate of change: a blue dotted line with nothing behind it (the
+   line shows between the dots), open end rings, a leader to the bubble */
+.arc-line {
+  stroke: var(--fg-arc);
+  stroke-width: calc(5 * var(--u));
+  stroke-dasharray: calc(1 * var(--u)) calc(10 * var(--u));
+  stroke-linecap: round;
+}
+
+.arc-end { fill: none; stroke: var(--fg-arc); stroke-width: calc(4 * var(--u)); }
+.arc-leader { stroke: var(--fg-arc); stroke-width: calc(2 * var(--u)); stroke-dasharray: calc(4 * var(--u)) calc(4 * var(--u)); opacity: .8; }
+
+/* hover dot + coordinates, and the chosen point */
+.hover-dot { fill: var(--fc); stroke: var(--fg-halo); stroke-width: calc(3.5 * var(--u)); }
+.hover-dot.is-trace { fill: var(--fg-halo); stroke: var(--fc); }
+.hover-box { fill: var(--fg-halo); stroke: var(--fc); stroke-width: calc(2.5 * var(--u)); }
+.hover-text { fill: var(--color-ink); font-weight: var(--fw-bold); }
+.sel-ring { fill: none; stroke: var(--color-ink); stroke-width: calc(4 * var(--u)); }
+
+/* ---------- Bubbles (average rates of change on the graph) ---------- */
+
+.bubbles { position: absolute; inset: 0; pointer-events: none; }
+
+.bubble {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  padding: 0 0 0 .4em;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--fg-arc);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bubble.is-dragging { cursor: grabbing; box-shadow: var(--shadow-lg); }
+
+.bubble-x {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--color-ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.bubble-x:hover { color: var(--color-ink); background: var(--color-surface-2); }
+
+.toast {
+  position: absolute;
+  top: .4em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(94%, 34em);
+  padding: .5em 1em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  color: var(--color-ink-inverse);
+  background: var(--color-ink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.toast[hidden] { display: none; }
+
+/* ---------- The strip under the graph: switches, window, zoom ---------- */
+
+.graph-tools {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--fs-sm);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: var(--tap-target);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.check[hidden] { display: none; }
+
+.check input {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.swatch { display: inline-block; width: 1.5em; height: .3em; border-radius: 99px; }
+.swatch-step { background: var(--color-ink-soft); }
+
+.swatch-arc {
+  height: .35em;
+  background: radial-gradient(circle, var(--fg-arc) 45%, transparent 50%) 0 50% / .42em .42em repeat-x;
+}
+
+.zoom-btns { display: inline-flex; gap: var(--space-1); margin-left: auto; }
+.zoom-btns .btn { min-height: var(--tap-target); padding-inline: .7em; }
+.zoom-btns .btn-icon { min-width: var(--tap-target); padding-inline: 0; font-size: var(--fs-lg); line-height: 1; }
+
+/* the smallest and largest numbers of each axis, opened by the Axes button */
+.axes-box {
+  position: absolute;
+  right: var(--space-4);
+  bottom: calc(100% - var(--space-1));
+  z-index: 6;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.axes-box[hidden] { display: none; }
+
+.win { display: flex; align-items: center; gap: .5em; font-size: var(--fs-md); }
+.win-label { min-width: 1.2em; font-weight: var(--fw-bold); }
+.win-to { color: var(--color-ink-muted); }
+
+.win-input {
+  width: 6.5em;
+  min-height: var(--tap-target);
+  padding: .15em .45em;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.win-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--focus-width) var(--color-focus);
+}
+
+.win-input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+.box-size { color: var(--color-ink-soft); }
+.box-size b { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- Table of values ----------
+   One line per row of x. --cols (set by the script) is the number of
+   columns; the boxes line up through nested subgrids. */
+
+.pairs-scroll {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: calc(var(--fs-board-label) * 2 + var(--tap-target) * 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: var(--fs-board-label);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pairs-scroll[hidden] { display: none; }
+
+.pairs {
+  --cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), auto);
+  min-width: max-content;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.pair,
+.cell {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--color-ink);
+  text-align: right;
+  background: var(--color-surface);
+  border: 0;
+}
+
+button.pair { border-bottom: var(--border-width) solid var(--color-border-soft); }
+
+.cell { grid-column: span 2; grid-template-columns: subgrid; background: transparent; }
+
+button.pair,
+button.cell { cursor: pointer; }
+
+.pair > span,
+.cell > span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: max(1.3em, var(--tap-target));
+  padding: 0 .4em;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.pair .c-x { font-weight: var(--fw-bold); }
+.pair .c-y { font-weight: var(--fw-bold); }
+.pair .c-d { color: var(--fc); font-weight: var(--fw-bold); }
+.pair .none { color: var(--color-ink-muted); font-weight: var(--fw-regular, 400); }
+
+.pair--head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface-2);
+  border-bottom: var(--border-width-thick) solid var(--color-border);
+}
+
+.pair--head > span { padding-block: .1em; font-weight: var(--fw-bold); color: var(--color-ink); line-height: 1.05; }
+.pair--head .c-dh { white-space: pre-line; text-align: right; font-size: .82em; }
+
+/* rows off the screen don't widen the columns (set by the script) */
+.is-far > span,
+.is-far > .cell > span { width: 0; min-width: 100%; }
+
+button.pair:hover,
+button.cell:hover,
+.pair.is-hot > .c-x,
+button.pair.is-hot,
+.cell.is-hot { background: var(--color-accent-soft); }
+
+button.pair.is-hot > .c-x { background: transparent; }
+
+button.pair.is-selected,
+.cell.is-selected {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 var(--border-width-thick) var(--color-accent);
+}
+
+button.pair:focus-visible,
+.cell:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--focus-width) var(--color-focus);
+}
+
+/* ---------- The equation ---------- */
+
+.eq-display { flex: none; line-height: 1.25; font-weight: var(--fw-bold); }
+.eq-display:empty { display: none; }
+
+/* math typesetting shared by the equation and the working */
+.math { white-space: nowrap; }
+.math sup { font-size: .7em; line-height: 0; vertical-align: .6em; }
+.math .stacked { font-size: .72em; }
+.w-line .stacked { font-size: .86em; line-height: 1.15; }
+
+/* ---------- The work: a point, or a rate of change ---------- */
+
+.work {
+  --work-c: var(--color-ink-soft);
+  flex: none;
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--work-c);
+  border-radius: var(--radius-lg);
+}
+
+.work[hidden] { display: none; }
+.work.is-arc { --work-c: var(--fg-arc) !important; }
+
+.work-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 2px 2px 2px var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.work-title { min-width: 0; font-size: var(--fs-md); font-weight: var(--fw-bold); line-height: 1.2; color: var(--work-c); }
+.work-head-btns { display: flex; flex: none; }
+
+.work-btn {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.work-btn[hidden] { display: none; }
+.work-btn:hover { background: var(--color-surface-2); }
+.work-btn[aria-pressed="true"] { background: var(--color-accent-soft); }
+
+.work-body { padding: var(--space-1) var(--space-3) var(--space-2); }
+
+.w-lab { display: block; font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-ink-soft); }
+.w-lab:not(:first-child) { margin-top: var(--space-1); }
+
+/* one line of math; a long one wraps only between its pieces */
+.w-line { font-size: var(--fs-board-label); font-weight: var(--fw-bold); line-height: 1.25; white-space: normal; }
+.w-piece { display: inline-block; max-width: 100%; white-space: nowrap; }
+
+/* a number put in for a letter: boxed in the color of the line */
+.w-sub {
+  display: inline-block;
+  margin: 0 .08em;
+  padding: 0 .14em;
+  line-height: 1.1;
+  color: var(--work-c);
+  background: color-mix(in srgb, var(--work-c) 10%, var(--color-surface));
+  border-radius: .22em;
+  box-shadow: 0 0 0 .06em var(--work-c);
+}
+
+.w-result { color: var(--work-c); white-space: normal; }
+
+/* ---------- Examples ---------- */
+
+.examples { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+.example-btn {
+  min-height: var(--tap-target);
+  padding: .35em .9em;
+  font: inherit;
+  font-weight: var(--fw-bold);
+  text-align: left;
+  color: var(--color-accent-strong);
+  background: var(--color-accent-soft);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.example-btn:hover { background: var(--color-surface); }
+
+/* ---------- Set-up form (below the first screen) ---------- */
+
+.setup {
+  padding: var(--space-6) clamp(1rem, 3vw, 2.5rem) var(--space-5);
+  background: var(--color-bg);
+  border-top: var(--border-width-thick) solid var(--color-border-strong);
+}
+
+.setup-form { max-width: 80rem; margin: 0 auto; }
+.setup-title { margin: 0 0 var(--space-4); font-size: var(--fs-2xl); line-height: var(--lh-tight); }
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.setup-card {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.card-title { display: flex; align-items: center; gap: .5em; margin: 0 0 var(--space-3); font-size: var(--fs-lg); }
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: .85em;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+.formula {
+  margin: var(--space-3) 0;
+  padding: .5em .8em;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  text-align: center;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+}
+
+.fld { display: grid; gap: .3em; min-width: 0; }
+.fld-wide { grid-column: 1 / -1; }
+.fld-label { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--color-ink-soft); }
+.fld-note { margin: 0; font-size: var(--fs-sm); color: var(--color-ink-muted); }
+
+.setup-table { margin-top: var(--space-4); }
+
+.table-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.table-note { margin-top: var(--space-3); }
+
+/* Graph it stays in reach at the bottom of the screen while the form is on it */
+.submit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  padding: var(--space-3) 0;
+  background: var(--color-bg);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.form-msg { margin: 0; font-weight: var(--fw-bold); color: var(--color-danger); }
+.form-msg:empty { display: none; }
+.pending { margin: 0; font-weight: var(--fw-bold); color: var(--color-ink-soft); }
+.form-msg:not(:empty) ~ .pending { display: none; }
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 1100px) {
+  .setup-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* one column: the graph first, then the equation and the table; the
+   work slides up from the bottom of the screen */
+@media (max-width: 950px) {
+  .tool-frame { height: auto; }
+  .fg-app { display: flex; flex-direction: column; height: auto; }
+  .fg-panel, .fg-stage { display: contents; }
+  .fg-panel > *, .fg-stage > * { margin-inline: var(--space-4); }
+  .fg-panel > :not(.pairs-scroll) { width: auto; min-width: 0; }
+  .fg-head { order: -6; margin-top: var(--space-3); }
+  .stage-top { order: -5; min-height: 0; padding-inline: 0; flex-wrap: wrap; }
+  .fg-start { order: -4; margin-block: var(--space-2) var(--space-3); }
+  .graph-wrap { order: -3; flex: none; height: 52dvh; min-height: 17rem; margin-inline: var(--space-1); }
+  .graph-tools { order: -2; padding-inline: 0; }
+  .eq-display { margin-block: var(--space-2) var(--space-3); font-size: var(--fs-lg); }
+  .pairs-scroll { flex: none; max-height: calc(var(--tap-target) * 6.6); margin-bottom: var(--space-5); }
+  .fg-say { font-size: var(--fs-lg); flex-basis: 12em; }
+  .axes-box { right: auto; left: 0; }
+
+  .work {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    max-height: 46dvh;
+    margin: 0;
+    overflow-y: auto;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .setup-card { padding-inline: var(--space-4); }
+}

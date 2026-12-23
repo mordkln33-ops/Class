@@ -1,0 +1,316 @@
+/* =====================================================================
+   Probability Manipulator — tool styles
+   ---------------------------------------------------------------------
+   Two views in one frame, chosen by the script:
+     #pairView   two separate experiments, A and B, each with a set-up
+                 row and its own grid
+     #comboView  one big grid that pairs them; the question, the answer
+                 and the count on the left
+   Outcome colors are pale and set by the script; they always carry
+   near-black text (--pm-cell-ink), which reads in both themes.
+   ===================================================================== */
+
+.tool-frame {
+  --pm-cell-ink: #0d1020;
+  --pm-lines: var(--color-border);
+
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+html[data-theme="dark"] .tool-frame { --pm-lines: #050813; }
+
+.tool-frame h1, .tool-frame h2, .tool-frame p { margin: 0; }
+.tool-frame [hidden] { display: none; }
+
+.pm-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+}
+
+.pm-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+#backBtn { font-size: var(--fs-sm); }
+
+/* ---------- Two experiments ---------- */
+
+.pair {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: "title go" auto "halves halves" minmax(0, 1fr) / minmax(0, 1fr) auto;
+}
+
+.pair-title {
+  grid-area: title;
+  align-self: center;
+  padding-left: var(--space-4);
+  font-size: var(--fs-board-label);
+  line-height: 1.15;
+}
+
+.pair-go {
+  grid-area: go;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.pair-go p { font-size: var(--fs-md); font-weight: var(--fw-bold); color: var(--color-ink-soft); }
+
+.pair-go p:empty { display: none; }
+
+.halves {
+  grid-area: halves;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.half {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.half + .half { border-left: var(--border-width-thick) solid var(--color-border-soft); }
+
+/* one height for the form and for what replaces it, so building a grid moves nothing */
+.half-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-height: calc(var(--tap-target) * 2 + var(--space-3));
+}
+
+.half-letter { flex: none; font-size: var(--fs-board); line-height: 1; }
+
+.setup, .summary { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2) var(--space-3); }
+
+.outcome { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); }
+
+.frac-boxes { flex: none; display: grid; gap: 3px; }
+.frac-boxes > span { height: 3px; border-radius: 2px; background: var(--color-ink); }
+
+.setup input {
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  min-height: var(--tap-target);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.f-num, .f-den { width: 3em; min-width: var(--tap-target); padding: 0; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.f-num::-webkit-outer-spin-button, .f-num::-webkit-inner-spin-button,
+.f-den::-webkit-outer-spin-button, .f-den::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.f-label { width: 100%; min-width: 4em; padding: .1em .5em; }
+.f-label::placeholder { color: var(--color-ink-muted); font-weight: var(--fw-regular); }
+
+.setup input:focus-visible, .picks select:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.setup input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+.btn-build { flex: none; padding-inline: .8em; }
+
+.form-error { flex: 1 0 100%; color: var(--color-danger); font-weight: var(--fw-bold); font-size: var(--fs-md); }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
+.summary .btn-edit { flex: none; margin-left: auto; }
+
+.chip {
+  display: inline-block;
+  padding: .1em .55em;
+  border: var(--border-width) solid rgba(0, 0, 0, .3);
+  border-radius: var(--radius-md);
+  color: var(--pm-cell-ink);
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  line-height: 1.15;
+}
+
+.summary.is-long .chip { font-size: var(--fs-md); }
+
+/* ---------- Grids ---------- */
+
+/* the type size here is the most a name can have; the script lowers it to fit */
+.grid-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--fs-board);
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+}
+
+.grid-area.is-old { opacity: .35; }
+
+.grid-empty {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: var(--space-5);
+  text-align: center;
+  font-size: var(--fs-lg);
+  color: var(--color-ink-soft);
+  border: var(--border-width-thick) dashed var(--color-border);
+  border-radius: inherit;
+}
+
+.grid { display: grid; width: 100%; height: 100%; gap: 3px; padding: 3px; background: var(--pm-lines); }
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  color: var(--pm-cell-ink);
+  font-weight: var(--fw-bold);
+  line-height: 1.12;
+  animation: pop .28s ease both;
+}
+
+.is-still .cell { animation: none; }
+
+@keyframes pop { from { transform: scale(.86); opacity: 0; } }
+
+/* squares that don't count: grey, and a line through the name.
+   Too small for names? Then the line goes through the square. */
+.cell.is-out { background: var(--color-surface-3); color: var(--color-ink-muted); }
+.cell.is-out, .why-row.is-out .chip {
+  text-decoration: line-through;
+  text-decoration-thickness: .1em;
+  text-decoration-skip-ink: none;
+}
+.no-names .cell.is-out {
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--color-ink-muted) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)) var(--color-surface-3);
+}
+
+/* ---------- One big grid ---------- */
+
+.combo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: "ask grid" auto "tell grid" minmax(0, 1fr) "go grid" auto / minmax(0, 38%) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.ask { grid-area: ask; min-width: 0; }
+.tell { grid-area: tell; min-height: 0; overflow-y: auto; }
+.go { grid-area: go; justify-self: start; }
+.combo .grid-area { grid-area: grid; }
+
+.picks { display: flex; align-items: stretch; gap: var(--space-2); margin-bottom: var(--space-1); }
+
+.picks select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: .3em .5em;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.ops { flex: none; display: flex; }
+
+.op-btn {
+  min-width: calc(var(--tap-target) * 1.25);
+  min-height: var(--tap-target);
+  padding: 0 .7em;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  cursor: pointer;
+}
+
+.op-btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.op-btn:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; border-left: 0; }
+.op-btn:hover { background: var(--color-surface-2); }
+.op-btn[aria-pressed="true"] { background: var(--color-accent-soft); color: var(--color-accent-strong); box-shadow: inset 0 -4px 0 var(--color-accent); }
+
+/* room for the stacked fraction from the start, so "?" turning into 5/8 moves nothing */
+.answer {
+  min-height: 1.6em;
+  font-size: var(--fs-board);
+  font-weight: var(--fw-bold);
+  line-height: 1.6;
+}
+
+.answer.is-long { font-size: var(--fs-board-label); line-height: 1.25; min-height: calc(var(--fs-board) * 1.6); }
+
+.answer-more { min-height: 1.5em; font-size: var(--fs-board-label); line-height: 1.5; color: var(--color-ink-soft); }
+
+.count-note { font-size: var(--fs-board-label); line-height: 1.2; }
+
+.why {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+}
+
+.why-row { display: contents; }
+.why-sign { min-width: .7em; text-align: center; }
+.why .chip { justify-self: start; }
+.why-row.is-out .chip { background: var(--color-surface-3); color: var(--color-ink-muted); }
+.why-line { grid-column: 1 / -1; border-top: var(--border-width-thick) solid var(--color-ink); }
+.why.is-long { font-size: var(--fs-lg); }
+.why.is-long .chip { font-size: inherit; }
+
+/* ---------- Tablets held upright, and phones ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame { height: auto; }
+  .pm-head { flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+
+  .pair { grid-template: "title" auto "halves" auto "go" auto / minmax(0, 1fr); }
+  .pair-title { padding-top: var(--space-3); font-size: var(--fs-xl); }
+  .pair-go { flex-wrap: wrap; padding-block: 0 var(--space-4); }
+  .halves { display: block; }
+  .half + .half { border-left: 0; border-top: var(--border-width-thick) solid var(--color-border-soft); }
+  .half .grid-area { flex: none; height: min(42vh, 60vw); min-height: 11rem; }
+
+  .combo { grid-template: "ask" auto "go" auto "grid" auto "tell" auto / minmax(0, 1fr); }
+  .combo .grid-area { height: min(56vh, 92vw); min-height: 14rem; }
+  .tell { overflow: visible; }
+  .answer, .answer.is-long { min-height: 1.8em; }
+}
+
+@media (max-width: 620px) {
+  .tool-frame .tool-actions { width: 100%; }
+  .tool-actions .btn { flex: 1; padding-inline: .3em; }
+  .setup { flex-wrap: wrap; }
+  .outcome { flex: 1 0 100%; }
+}

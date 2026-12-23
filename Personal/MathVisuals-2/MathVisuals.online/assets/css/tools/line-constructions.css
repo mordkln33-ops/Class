@@ -1,0 +1,450 @@
+/* =====================================================================
+   Line Constructions — tool styles
+   ---------------------------------------------------------------------
+   Side by side when wider than 950px:
+     left   .lc-head   title
+            .lc-panel  the five buttons, then the open form, the chosen
+                       line's options, or the measures
+     right  .lc-bar    grid and size, How it works / Undo / Start over
+            .lc-canvas the figure
+   Narrower: one column, and the canvas stays in view while you scroll.
+
+   Everything on the canvas is sized from the canvas box's own type size
+   (--fs-board-label); the script reads it. In the list, the newest
+   measure uses the board size (--fs-board).
+
+   Color roles:
+     lines ........... --c, set on each element by the script
+     points, letters . ink, so they read the same on any line's color
+     angles .......... --lc-angle (orange)
+   ===================================================================== */
+
+.tool-frame {
+  --lc-angle: var(--data-3);
+  --lc-halo: var(--color-surface);
+  --lc-grid: #b4c1d3;
+  --lc-grid-five: #7d8da5;
+}
+
+html[data-theme="dark"] .tool-frame {
+  --lc-grid: #2c3a55;
+  --lc-grid-five: #50617f;
+}
+
+.tool-frame h1, .tool-frame h2, .tool-frame p, .tool-frame ul { margin: 0; }
+.tool-frame ul { padding: 0; list-style: none; }
+.tool-frame [hidden] { display: none; }
+
+/* Segment notation: the name with a bar over it (AB with a bar = segment AB). */
+.seg {
+  text-decoration-line: overline;
+  text-decoration-thickness: max(2px, .085em);
+  text-decoration-skip-ink: none;
+  white-space: nowrap;
+}
+
+/* ---------- Layout ---------- */
+
+.lc-app {
+  display: grid;
+  grid-template: "head bar" auto "panel canvas" minmax(0, 1fr) / 36% minmax(0, 1fr);
+  height: 100%;
+}
+
+.lc-head { grid-area: head; align-self: center; padding: var(--space-2) var(--space-4) 0; }
+.lc-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
+
+.lc-bar {
+  grid-area: bar;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) 0;
+  background: var(--color-surface);
+  border-left: var(--border-width) solid var(--color-border-soft);
+}
+
+.lc-view { display: flex; gap: var(--space-1); }
+.lc-view .btn-icon { font-size: var(--fs-lg); }
+.lc-view [aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 -4px 0 var(--color-accent); }
+
+.lc-canvas {
+  grid-area: canvas;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  font-size: var(--fs-board-label);
+  background: var(--color-surface);
+  border-left: var(--border-width) solid var(--color-border-soft);
+}
+
+.lc-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-1) var(--space-4) var(--space-2);
+  overflow-y: auto;
+}
+
+/* ---------- The five buttons ---------- */
+
+.lc-tools { display: grid; grid-template-columns: 3.5fr 2fr; gap: var(--space-3); flex: none; }
+.lc-tools > div { display: grid; grid-template-rows: auto 1fr; }
+.group-name { font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.tool-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-1); }
+
+.tool-btn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 3.9rem;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tool-btn svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-btn .fill { fill: var(--color-surface); }
+.tool-btn:hover { background: var(--color-surface-2); }
+.tool-btn[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.tool-btn[aria-disabled="true"] { color: var(--color-ink-muted); background: var(--color-surface-2); border-color: var(--color-border); cursor: not-allowed; }
+.tool-btn[aria-disabled="true"] svg { stroke: currentColor; }
+
+/* nothing drawn yet: this is the button to press */
+.tool-btn.is-next { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); }
+.tool-btn.is-next svg { stroke: currentColor; }
+
+/* ---------- Forms and a line's options ---------- */
+
+.lc-side { flex: 1 0 auto; }
+.lc-form { display: grid; gap: var(--space-2); align-content: start; }
+.lead { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.3; }
+.say { font-size: var(--fs-lg); line-height: 1.4; color: var(--color-ink-soft); }
+.form-label { display: block; margin: 0 0 2px; font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.stepper { display: flex; gap: var(--space-1); max-width: 14rem; }
+
+.num-input,
+.letter-box {
+  min-height: var(--tap-target);
+  padding: .1em .3em;
+  font: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.num-input { flex: 1; width: 100%; min-width: 0; text-align: center; }
+.letter-box { min-width: 4.2rem; }
+
+.msg { min-height: 1.4em; font-size: var(--fs-md); line-height: 1.4; color: var(--color-ink-soft); }
+.msg.is-error { font-weight: var(--fw-bold); color: var(--color-danger); }
+.msg:empty { display: none; }
+.form-actions { display: flex; gap: var(--space-2); }
+
+.opts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0 .55em;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.opt:hover { background: var(--color-surface-2); }
+.opt[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.opt[aria-disabled="true"] { color: var(--color-ink-muted); background: var(--color-surface-2); border-color: var(--color-border); cursor: not-allowed; }
+.opt-sw { flex: none; width: 1em; height: 5px; background: var(--c); border-radius: 3px; }
+
+/* Connect: the two picks, side by side */
+.slots { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-md); }
+
+.slot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  min-height: 1.35em;
+  padding: 0 .3em;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  color: var(--color-ink-muted);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.slot.is-on { color: var(--color-ink); background: var(--color-accent-soft); border: var(--border-width) solid var(--color-accent); }
+.slot small { font-size: var(--fs-sm); font-weight: var(--fw-regular); }
+
+.pick-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.pick-head h2 { flex: 1 1 auto; font-size: var(--fs-xl); line-height: var(--lh-tight); }
+
+.swatches { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.swatch {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  background: var(--c);
+  border: 5px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 var(--border-width) var(--color-border);
+  cursor: pointer;
+}
+
+.swatch:hover { box-shadow: 0 0 0 var(--border-width) var(--color-ink-soft); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 var(--border-width-thick) var(--color-ink); }
+
+/* ---------- The measures, newest first and largest ---------- */
+
+.m-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-target);
+  padding-left: .15em;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  border-bottom: var(--border-width) solid var(--color-border-soft);
+  cursor: pointer;
+}
+
+.m-list li:first-child { font-size: var(--fs-board); }
+.m-list li:hover, .m-list li.is-hl { background: var(--color-surface-2); }
+.m-list li.is-hl { box-shadow: inset 5px 0 0 var(--lc-angle); }
+
+.m-x {
+  flex: none;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  font: inherit;
+  font-size: var(--fs-xl);
+  line-height: 1;
+  color: var(--color-ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.m-x:hover { color: var(--color-danger); background: var(--color-surface); }
+
+/* ---------- The canvas ---------- */
+
+#canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#canvas:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+
+/* Cursors say what a drag (or click) will do */
+#canvas.cur-move   { cursor: move; }
+#canvas.cur-pick   { cursor: pointer; }
+#canvas.cur-no     { cursor: not-allowed; }
+#canvas.cur-rotate { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 14a8 8 0 1 1-2.4-5.7' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M21 3.5v5.2h-5.2' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M22 14a8 8 0 1 1-2.4-5.7' stroke='%230b1220' stroke-width='2.6'/%3E%3Cpath d='M21 3.5v5.2h-5.2' stroke='%230b1220' stroke-width='2.6'/%3E%3C/g%3E%3C/svg%3E") 14 14, grab; }
+#canvas.is-dragging { cursor: grabbing; }
+
+.canvas-bg { fill: var(--color-surface); }
+.grid-line { stroke: var(--lc-grid); stroke-width: var(--sw-grid); }
+.grid-line.five { stroke: var(--lc-grid-five); stroke-width: var(--sw-grid-five); }
+
+/* Lines. A line a form is about to make is dotted until it is created. */
+.ln { fill: none; stroke: var(--c); stroke-width: var(--sw-line); stroke-linecap: round; }
+.ln.is-preview { stroke-dasharray: .01 calc(var(--sw-line) * 2.2); }
+.ln.is-new { animation: lineIn .7s var(--ease-out); }
+@keyframes lineIn { from { stroke-width: calc(var(--sw-line) * 2.4); opacity: .4; } }
+
+/* A line continued past its end, or out to a perpendicular's foot */
+.ln-ext { fill: none; stroke: var(--c); stroke-width: calc(var(--sw-line) * .72); stroke-dasharray: .01 calc(var(--sw-line) * 1.9); stroke-linecap: round; }
+.ln-glow { stroke: var(--c); stroke-opacity: .28; stroke-width: calc(var(--sw-line) * 3.6); stroke-linecap: round; }
+.is-dim { opacity: .3; }
+
+/* Points and their letters */
+.dot { fill: var(--color-ink); stroke: var(--lc-halo); stroke-width: var(--sw-halo); }
+.dot.is-picked { fill: var(--color-accent); }
+.dot.is-ghost { fill: var(--lc-halo); stroke: var(--color-ink-soft); stroke-width: calc(var(--sw-halo) * .8); stroke-dasharray: calc(var(--sw-halo) * 1.2) calc(var(--sw-halo) * .9); }
+.dot-ring { fill: var(--color-accent); fill-opacity: .14; stroke: var(--color-accent); stroke-width: var(--sw-halo); }
+.dot-ring.is-faint { fill-opacity: .08; stroke-opacity: .6; stroke-dasharray: calc(var(--sw-halo) * 1.6) calc(var(--sw-halo) * 1.1); }
+.dot-ring.is-picked { fill-opacity: .22; stroke-width: calc(var(--sw-halo) * 1.4); }
+
+.dot-label {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: var(--fw-bold);
+  fill: var(--color-ink);
+  paint-order: stroke;
+  stroke: var(--lc-halo);
+  stroke-width: .24em;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.dot-label.is-ghost, .dot-label.is-faint { fill: var(--color-ink-muted); font-style: italic; }
+
+/* A crossing that holds a measured angle has a name too */
+.cross-pt { fill: var(--lc-halo); stroke: var(--color-ink); stroke-width: calc(var(--sw-halo) * .9); }
+.cross-pt.is-faint { stroke: var(--color-ink-muted); stroke-dasharray: calc(var(--sw-halo) * 1.1) calc(var(--sw-halo) * .9); }
+
+/* Textbook marks: right angles, parallel arrows, ticks on equal halves */
+.ra-mark { fill: none; stroke: var(--color-ink-soft); stroke-width: var(--sw-mark); stroke-linejoin: miter; }
+.par-mark, .mid-mark { fill: none; stroke: var(--c); stroke-width: calc(var(--sw-mark) * 1.3); stroke-linecap: round; stroke-linejoin: round; }
+.mid-mark.is-preview { stroke-opacity: .55; }
+
+/* A measured angle: a shaded wedge with one arc, or two or three for the next sizes, or a square for 90° */
+.ang-arc { fill: var(--lc-angle); fill-opacity: .16; stroke: var(--lc-angle); stroke-width: var(--sw-mark); stroke-linejoin: round; }
+.ang-line { fill: none; stroke: var(--lc-angle); stroke-width: var(--sw-mark); }
+.ang-arc.is-hl { fill-opacity: .42; stroke-width: calc(var(--sw-mark) * 1.7); }
+.ang-arc.is-preview { fill-opacity: .1; stroke-dasharray: calc(var(--sw-mark) * 2.2) calc(var(--sw-mark) * 1.6); }
+.tag-lead { stroke: var(--lc-angle); stroke-width: calc(var(--sw-mark) * .8); stroke-dasharray: 1 calc(var(--sw-mark) * 2); stroke-linecap: round; }
+
+/* While turning: the pivot, and the circle the end travels on */
+.pivot-ring { fill: none; stroke: var(--color-ink); stroke-width: calc(var(--sw-halo) * .9); stroke-dasharray: calc(var(--sw-halo) * 1.4) var(--sw-halo); }
+.turn-path { fill: none; stroke: var(--color-ink-muted); stroke-width: var(--sw-grid-five); stroke-dasharray: 1 calc(var(--sw-grid-five) * 3.2); stroke-linecap: round; opacity: .8; }
+
+/* The number of a measure, on the figure */
+.tags { position: absolute; inset: 0; pointer-events: none; }
+
+.m-tag {
+  --c: var(--color-ink);
+  position: absolute;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--c);
+  transform: translate(-50%, -50%);
+  text-shadow: 2px 0 var(--lc-halo), -2px 0 var(--lc-halo), 0 2px var(--lc-halo), 0 -2px var(--lc-halo), 1.5px 1.5px var(--lc-halo), -1.5px 1.5px var(--lc-halo), 1.5px -1.5px var(--lc-halo), -1.5px -1.5px var(--lc-halo);
+}
+
+.m-tag.is-ang { --c: var(--lc-angle); }
+.m-tag.is-hl { text-decoration: underline; text-decoration-thickness: .1em; }
+
+/* The empty canvas says how to start */
+.empty-msg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* A message about the figure, on the canvas */
+.canvas-note {
+  position: absolute;
+  z-index: 3;
+  top: var(--space-3);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: .35em .8em;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width-thick) solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* Read-out next to the pointer */
+.canvas-tip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 18em;
+  padding: .3em .7em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.35;
+  color: var(--color-ink-inverse);
+  background: var(--color-ink);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  transform: translate(18px, -125%);
+}
+
+.canvas-tip.flip { transform: translate(calc(-100% - 18px), -125%); }
+.canvas-tip.below { transform: translate(18px, 60%); }
+.canvas-tip.flip.below { transform: translate(calc(-100% - 18px), 60%); }
+
+/* ---------- Tablets held upright, and phones: one column ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame { height: auto; overflow: visible; }
+  .lc-app { display: flex; flex-direction: column; height: auto; }
+  .lc-bar, .lc-canvas { border-left: 0; }
+  .lc-bar { padding-bottom: var(--space-2); }
+  .lc-canvas { flex: none; height: min(88vw, max(20rem, 62vh)); }
+  .lc-panel { padding-block: var(--space-3) var(--space-5); overflow: visible; background: var(--color-bg); }
+}
+
+/* the canvas stays in view while the buttons under it change it */
+@media (max-width: 950px) and (min-height: 700px) {
+  .lc-canvas { position: sticky; top: 0; z-index: 4; border-bottom: var(--border-width-thick) solid var(--color-border-soft); }
+}
+
+@media (max-width: 1100px) {
+  .tool-btn { white-space: normal; }
+}
+
+@media (max-width: 620px) {
+  .lc-bar .lc-view, .lc-bar .tool-actions { width: 100%; }
+  .tool-actions .btn { flex: 1; padding-inline: .3em; }
+  .lc-tools { gap: var(--space-2); }
+  .tool-btn { font-size: var(--fs-xs); }
+  .tool-btn svg { width: 1.5rem; height: 1.5rem; }
+}
+
+@media (prefers-contrast: more) {
+  .tool-frame { --lc-grid: #7d8da5; --lc-grid-five: #50617f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ln.is-new { animation: none; }
+}

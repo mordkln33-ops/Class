@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Exponential Growth &amp; Decay, Compound Interest | MathVisuals</title>
+  <meta name="description" content="Graph exponential growth and decay, compound and continuous interest. See the table grow, the change each period, and the math behind every value.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/exponential-growth/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Exponential Growth &amp; Decay, Compound Interest | MathVisuals">
+  <meta property="og:description" content="Graph exponential growth and decay, compound and continuous interest. See the table grow, the change each period, and the math behind every value.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/exponential-growth/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/exponential-growth.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Growth of 10% a step from 100: a curve pulling away from a straight line, beside a table of each change">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/function-graph.css?v=5b1b1fc7">
+  <link rel="stylesheet" href="../../assets/css/tools/exponential-growth.css?v=35e4376a">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/exponential-growth.js?v=f1c25a2f" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Exponential Growth",
+    "url": "https://mathvisuals.online/tools/exponential-growth/",
+    "description": "Graph exponential growth and decay, compound and continuous interest. See the table grow, the change each period, and the math behind every value.",
+    "image": "https://mathvisuals.online/assets/img/og/exponential-growth.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 8–12 (Algebra 1 and Algebra 2)",
+    "teaches": [
+      "Exponential growth and decay",
+      "Compound interest",
+      "Continuous growth and the number e",
+      "Linear versus exponential change",
+      "Average rate of change",
+      "Rational exponents"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Algebra & Graphing",
+        "item": "https://mathvisuals.online/#algebra"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Exponential Growth",
+        "item": "https://mathvisuals.online/tools/exponential-growth/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#algebra">Algebra &amp; Graphing</a></li>
+          <li><span aria-current="page">Exponential Growth</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Exponential Growth
+       Left: the examples, then the equation, the table and the work.
+       Right: one message, the shared buttons, the graph and its switches.
+       The set-up form is below, one scroll down.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="fg-app" id="stage">
+
+      <section class="fg-panel" id="fgPanel" aria-label="Equation and table">
+        <div class="fg-head">
+          <h1>Exponential Growth</h1>
+          <a class="btn btn-ghost" href="#setup" title="Set up the equation, below the graph">Set up <span aria-hidden="true">↓</span></a>
+        </div>
+
+        <div class="fg-start" id="startBox">
+          <p>Start with an example</p>
+          <div class="examples" data-examples></div>
+        </div>
+
+        <div class="eq-display" id="eqDisplay" aria-live="polite"></div>
+
+        <div class="pairs-scroll" id="pairsScroll" hidden>
+          <div class="pairs" id="pairs" role="group" aria-label="Table of values"></div>
+        </div>
+
+        <!-- the work for one point or a rate of change -->
+        <div id="work" class="work" role="group" aria-labelledby="workTitle" hidden>
+          <div class="work-head">
+            <span id="workTitle" class="work-title">Point</span>
+            <div class="work-head-btns">
+              <button type="button" id="workPrev" class="work-btn" aria-label="Previous row">‹</button>
+              <button type="button" id="workPlay" class="work-btn" aria-label="Play through the rows" title="Play through the rows">▶</button>
+              <button type="button" id="workNext" class="work-btn" aria-label="Next row">›</button>
+              <button type="button" id="workClose" class="work-btn" aria-label="Close" title="Close">✕</button>
+            </div>
+          </div>
+          <div class="work-body" id="workBody" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="fg-stage" aria-label="Graph">
+        <div class="stage-top">
+          <p id="fgSay" class="fg-say" role="status"></p>
+          <div class="tool-actions">
+            <button type="button" id="undoBtn" class="btn btn-ghost" aria-disabled="true">Undo</button>
+            <button type="button" id="overBtn" class="btn btn-ghost" aria-disabled="true">Start over</button>
+          </div>
+        </div>
+
+        <div class="graph-wrap" id="graphWrap">
+          <svg id="graph" role="img" aria-label="Empty graph from 0 to 100 on both axes">
+            <g id="scene"></g>
+            <g id="hoverLayer" pointer-events="none"></g>
+          </svg>
+          <div id="bubbles" class="bubbles"></div>
+          <div id="graphToast" class="toast" role="status" hidden></div>
+        </div>
+
+        <div class="graph-tools" role="group" aria-label="Graph options">
+          <label class="check"><input type="checkbox" id="showSteps" checked><span class="swatch swatch-step" aria-hidden="true"></span>Change each step</label>
+          <label class="check"><input type="checkbox" id="showLinear"><span class="swatch swatch-linear" aria-hidden="true"></span>Compare with linear</label>
+          <div class="zoom-btns">
+            <button type="button" class="btn" id="axesBtn" aria-expanded="false" aria-controls="axesBox">Axes</button>
+            <button type="button" class="btn btn-icon" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" class="btn btn-icon" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" class="btn" id="recenter" title="Back to the first view of this graph">Recenter</button>
+          </div>
+          <div class="axes-box" id="axesBox" role="group" aria-label="Smallest and largest numbers on each axis" hidden>
+            <div class="win">
+              <span class="win-label"><i>x</i></span>
+              <label class="sr-only" for="xMin">Smallest x</label>
+              <input id="xMin" class="win-input" type="text" inputmode="decimal" value="0" autocomplete="off">
+              <span class="win-to">to</span>
+              <label class="sr-only" for="xMax">Largest x</label>
+              <input id="xMax" class="win-input" type="text" inputmode="decimal" value="100" autocomplete="off">
+            </div>
+            <div class="win">
+              <span class="win-label"><i>y</i></span>
+              <label class="sr-only" for="yMin">Smallest y</label>
+              <input id="yMin" class="win-input" type="text" inputmode="decimal" value="0" autocomplete="off">
+              <span class="win-to">to</span>
+              <label class="sr-only" for="yMax">Largest y</label>
+              <input id="yMax" class="win-input" type="text" inputmode="decimal" value="100" autocomplete="off">
+            </div>
+            <p class="box-size" id="boxSize">Each box: <b>1</b> across, <b>1</b> up</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =============================================================
+       SET UP: situation, fields, or a typed equation (one scroll down)
+       ============================================================= -->
+  <section class="setup" id="setup" aria-labelledby="setupTitle">
+    <form id="setupForm" class="setup-form" autocomplete="off" novalidate>
+      <h2 id="setupTitle" class="setup-title">Set up the equation</h2>
+
+      <div class="setup-grid">
+        <!-- Left: choose a situation and fill in its numbers -->
+        <div class="setup-card">
+          <h3 class="card-title"><span class="step-num">1</span> Choose a situation</h3>
+          <label class="sr-only" for="mode">Situation</label>
+          <select id="mode" class="form-control mode-select">
+            <option value="simple">Simple growth or decay</option>
+            <option value="compound">Compound interest (or a decrease)</option>
+            <option value="continuous">Continuous growth or decay</option>
+          </select>
+          <p class="formula" id="formula" aria-live="polite"></p>
+
+          <div class="fields" data-mode="simple">
+            <label class="fld"><span class="fld-label">Starting amount <i>a</i></span>
+              <input id="sA" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 100"></label>
+            <div class="fld fld-dir" role="radiogroup" aria-label="Growth or decay">
+              <label class="pill"><input type="radio" name="sDir" value="1" checked> Growth</label>
+              <label class="pill"><input type="radio" name="sDir" value="-1"> Decay</label>
+            </div>
+            <label class="fld"><span class="fld-label">Rate <i>r</i> (%)</span>
+              <input id="sR" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 5"></label>
+            <label class="fld"><span class="fld-label">Growth factor <i>b</i></span>
+              <input id="sB" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 1.05"></label>
+            <label class="fld fld-wide"><span class="fld-label">The rate applies every <i>k</i> units of <i>x</i></span>
+              <input id="sK" class="form-control" type="text" inputmode="decimal" value="1" placeholder="e.g. 1, 3 or 1/2"></label>
+            <p class="fld-note fld-wide">Use <i>k</i> = 3 for “doubles every 3 hours”: the exponent becomes <i>x</i>/3. Fractions like 1/2 are fine.</p>
+          </div>
+
+          <div class="fields" data-mode="compound" hidden>
+            <label class="fld"><span class="fld-label">Principal <i>P</i></span>
+              <input id="cP" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 1000"></label>
+            <div class="fld fld-dir" role="radiogroup" aria-label="Increase or decrease">
+              <label class="pill"><input type="radio" name="cDir" value="1" checked> Increase</label>
+              <label class="pill"><input type="radio" name="cDir" value="-1"> Decrease</label>
+            </div>
+            <label class="fld"><span class="fld-label">Yearly rate <i>r</i> (%)</span>
+              <input id="cR" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 6"></label>
+            <label class="fld"><span class="fld-label">Compounded <i>n</i> times a year</span>
+              <select id="cN" class="form-control">
+                <option value="1">Yearly (n = 1)</option>
+                <option value="2">Twice a year (n = 2)</option>
+                <option value="4">Quarterly (n = 4)</option>
+                <option value="12" selected>Monthly (n = 12)</option>
+                <option value="52">Weekly (n = 52)</option>
+                <option value="365">Daily (n = 365)</option>
+                <option value="custom">Other…</option>
+              </select></label>
+            <label class="fld" id="cNCustomWrap" hidden><span class="fld-label">Other <i>n</i></span>
+              <input id="cNCustom" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 6"></label>
+          </div>
+
+          <div class="fields" data-mode="continuous" hidden>
+            <label class="fld"><span class="fld-label">Starting amount <i>P</i></span>
+              <input id="kP" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 500"></label>
+            <div class="fld fld-dir" role="radiogroup" aria-label="Growth or decay">
+              <label class="pill"><input type="radio" name="kDir" value="1" checked> Growth</label>
+              <label class="pill"><input type="radio" name="kDir" value="-1"> Decay</label>
+            </div>
+            <label class="fld"><span class="fld-label">Rate <i>r</i> (%)</span>
+              <input id="kR" class="form-control" type="text" inputmode="decimal" placeholder="e.g. 4"></label>
+          </div>
+        </div>
+
+        <!-- Right: or type the whole equation -->
+        <div class="setup-card">
+          <h3 class="card-title"><span class="step-num">2</span> Or type an equation</h3>
+          <label class="fld-label" for="eqInput">Equation</label>
+          <div class="eq-entry">
+            <input id="eqInput" class="form-control eq-input" type="text" spellcheck="false" placeholder="y = 100(1.05)^x" aria-describedby="eqMsg">
+            <button type="button" id="eqFill" class="btn btn-ghost">Fill in the fields</button>
+          </div>
+          <p id="eqMsg" class="eq-msg" role="status"></p>
+          <p class="fld-note">The fields fill in when you press the button or click away. Some ways to type one:</p>
+          <ul class="eq-samples">
+            <li><code>y = 100(1.05)^x</code></li>
+            <li><code>y = 50(2)^(x/3)</code></li>
+            <li><code>A = 1000(1 + 0.06/12)^(12t)</code></li>
+            <li><code>A = 500e^(0.04t)</code></li>
+            <li><code>y = 100(0.5)^(t/5730)</code></li>
+          </ul>
+          <p class="fld-note">Examples:</p>
+          <div class="examples" data-examples></div>
+        </div>
+      </div>
+
+      <!-- Table and units, shared by every situation -->
+      <div class="setup-card setup-table">
+        <h3 class="card-title"><span class="step-num">3</span> Table and units</h3>
+        <div class="table-fields">
+          <label class="fld"><span class="fld-label">Start by showing <i>x</i> from</span>
+            <input id="tFrom" class="form-control" type="text" inputmode="decimal" value="0"></label>
+          <label class="fld"><span class="fld-label">to</span>
+            <input id="tTo" class="form-control" type="text" inputmode="decimal" value="10"></label>
+          <label class="fld"><span class="fld-label">in steps of</span>
+            <input id="tStep" class="form-control" type="text" inputmode="decimal" value="1"></label>
+          <label class="fld"><span class="fld-label">Round <i>y</i> to</span>
+            <select id="tDec" class="form-control">
+              <option value="0">0 decimal places</option>
+              <option value="1">1 decimal place</option>
+              <option value="2" selected>2 decimal places</option>
+              <option value="3">3 decimal places</option>
+              <option value="4">4 decimal places</option>
+            </select></label>
+          <label class="fld"><span class="fld-label"><i>x</i> is in (optional)</span>
+            <input id="xUnits" class="form-control" type="text" placeholder="e.g. years"></label>
+          <label class="fld"><span class="fld-label"><i>y</i> is in (optional)</span>
+            <input id="yUnits" class="form-control" type="text" placeholder="e.g. dollars or $"></label>
+        </div>
+        <p class="fld-note table-note">This sets the first view. Drag the graph to see more rows.</p>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Graph it <span aria-hidden="true">↑</span></button>
+        <p id="formMsg" class="form-msg" role="alert"></p>
+        <p class="pending" id="pendingNote" hidden>You changed something. Press Graph it to update the graph.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">Exponential growth and decay, one period at a time</h2>
+        <p class="lead">Students often see exponential growth as “fast linear.” This tool shows the
+          difference: every row of the table is the row before it times the same factor, so the amount added
+          each period keeps getting bigger, and the curve pulls away from any straight line.</p>
+
+        <h3>How to use it in class</h3>
+        <ol>
+          <li><strong>Start with an example,</strong> or press <em>Set up</em> to scroll down to the form. Choose a
+            situation (simple growth or decay, compound interest, or continuous growth) and fill in its numbers, or
+            type an equation such as <em>y = 100(1.05)^x</em>. Then press <em>Graph it</em>.</li>
+          <li><strong>Ask before you show.</strong> $100 grows 10% a year, and the first year adds $10. Will the second
+            year add $10 again, more, or less? How much?</li>
+          <li><strong>Read the table across.</strong> The change each step keeps growing while the ratio stays the
+            same.</li>
+          <li><strong>Click a point or a row</strong> to see how its value comes from the equation, and how it comes
+            from the row before it (one more multiplication by the growth factor). The arrows step through the rows,
+            and ▶ plays through them.</li>
+          <li><strong>Click a second point</strong> for the average rate of change. The answer stays on the graph with
+            a dotted line between the two points. Drag it out of the way, or press its ✕.</li>
+        </ol>
+
+        <h3>The three kinds</h3>
+        <ul>
+          <li><strong>Simple growth or decay:</strong> <em>y = a(b)<sup>x/k</sup></em>. The amount is multiplied by
+            <em>b</em> every <em>k</em> units. For “doubles every 3 hours”, <em>b</em> = 2 and <em>k</em> = 3.</li>
+          <li><strong>Compound interest:</strong> <em>A = P(1 + r/n)<sup>nt</sup></em>, compounded <em>n</em> times a
+            year.</li>
+          <li><strong>Continuous growth:</strong> <em>A = Pe<sup>rt</sup></em>.</li>
+        </ul>
+        <p>When the exponent isn’t just <em>x</em>, the equation is also written with one factor per unit:
+          <em>A = 1,000(1.005)<sup>12t</sup> ≈ 1,000(1.0617)<sup>t</sup></em>. The sign ≈ means “about equal”: the
+          number after it has been rounded.</p>
+
+        <h3>Zooming and moving the graph</h3>
+        <p>Drag the graph to move it. Press + and −, pinch on a touch screen, or hold <kbd>Ctrl</kbd> (or
+          <kbd>⌘</kbd>) and scroll to zoom. <em>Axes</em> sets the smallest and largest numbers exactly, and
+          <em>Recenter</em> goes back to the first view. The table follows the graph. Clicking a row whose point is
+          off the graph moves the graph to it.</p>
+        <p>Growth is green and decay is red, for the curve, the change each step and the table. Average rates of change
+          are blue dotted lines, and the linear comparison is a dashed gray line.</p>
+        <p><em>Undo</em> brings back the graph before this one, or takes off the last average. <em>Start over</em>
+          clears the graph and the form, and <em>Undo</em> brings them back.</p>
+
+        <h3>Ideas for the lesson</h3>
+        <ul>
+          <li>Turn on <em>Compare with linear</em>: the dashed line adds the first period’s increase every
+            period. Ask the class when the curve passes it, and why it can never fall behind again.</li>
+          <li>Pick two different pairs of points and compare their average rates of change. For a line they
+            would match; here they never do.</li>
+          <li>Graph $1,000 at 6% compounded yearly, then monthly, then continuously, and compare the table values
+            after 10 years.</li>
+          <li>For half-life, choose Decay, a rate of 50%, and set <em>k</em> to the half-life:
+            <em>y = 100(0.5)<sup>t/5730</sup></em>.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>What kinds of equations can I type?</summary>
+            <div><p>Anything of the form <em>y = a · b<sup>exponent</sup></em> where the exponent is a number
+              times x, such as <em>x</em>, <em>x/3</em>, <em>2x/3</em> or <em>12t</em>; compound interest written as
+              <em>A = P(1 + r/n)<sup>nt</sup></em> with numbers in place of the letters; and continuous growth
+              written with <em>e</em>, like <em>A = 500e<sup>0.04t</sup></em>. Use <em>^</em> for powers and
+              parentheses around an exponent with a fraction in it: <em>(2)^(x/3)</em>.</p></div>
+          </details>
+          <details>
+            <summary>Why does the change get bigger each period if the rate stays the same?</summary>
+            <div><p>The rate is a percent of the current amount, and the amount keeps growing. 5% of 100 is 5,
+              but 5% of 110.25 is 5.51. The <em>Ratio</em> column of the table stays the same (× 1.05) while the
+              <em>Change each step</em> column grows. That constant ratio is what makes a function exponential, the same way a
+              constant change makes it linear.</p></div>
+          </details>
+          <details>
+            <summary>Why do some answers show ≈?</summary>
+            <div><p>Values are rounded to the number of decimal places you choose. The curve and the table always use
+              the exact amount, so rounding never builds up from one row to the next. The change is the difference
+              between the two rounded values you see, so students who subtract get the same number. When a rounded
+              number is shown, the equals sign becomes ≈.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 8–12, Algebra 1 and Algebra 2</dd></div>
+            <div><dt>Topics</dt><dd>Exponential growth and decay, compound and continuous interest, linear vs. exponential, average rate of change, rational exponents</dd></div>
+            <div><dt>Common Core</dt><dd>F-LE.A.1, F-LE.A.2, F-LE.A.3, F-LE.B.5, F-IF.B.6, F-IF.C.8b, A-SSE.B.3c</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../real-life-graphs/">Graphs in Real Life<small>Rate of change with real units</small></a></li>
+            <li><a href="../graphing-explorer/">Graphing Explorer<small>Lines in slope-intercept form</small></a></li>
+            <li><a href="../linear-functions/">Linear Functions<small>Real-life lines, rates and average speed</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

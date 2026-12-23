@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Equation Balance: Solving Equations &amp; Literal Equations | MathVisuals</title>
+  <meta name="description" content="A balance scale for the whole class: solve for x by undoing each operation on both sides, then do the same with literal equations and formulas like ax + b = c and A = lw.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/equation-balance/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Equation Balance: Solving Equations &amp; Literal Equations | MathVisuals">
+  <meta property="og:description" content="A balance scale for the whole class: solve for x by undoing each operation on both sides, then do the same with literal equations and formulas like ax + b = c and A = lw.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/equation-balance/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/equation-balance.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Balance scale tipped after 4 is taken from the left pan only, with 19 still on the right">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → the balance scale → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/balance-core.css?v=dd979e4d">
+  <link rel="stylesheet" href="../../assets/css/tools/equation-balance.css?v=4a0e5ccf">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed, in this order) ===== -->
+  <script src="../../assets/js/tools/balance-core.js?v=042f1261" defer></script>
+  <script src="../../assets/js/tools/equation-balance.js?v=024fd185" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Equation Balance",
+    "url": "https://mathvisuals.online/tools/equation-balance/",
+    "description": "A balance scale for the whole class: solve for x by undoing each operation on both sides, then do the same with literal equations and formulas like ax + b = c and A = lw.",
+    "image": "https://mathvisuals.online/assets/img/og/equation-balance.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 6–9 (Pre-Algebra and Algebra 1)",
+    "teaches": [
+      "Solving one-step equations",
+      "Solving two-step equations",
+      "Solving multi-step equations with variables on both sides",
+      "Solving literal equations and formulas for a variable",
+      "Inverse operations",
+      "Properties of equality"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Algebra & Graphing",
+        "item": "https://mathvisuals.online/#algebra"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Equation Balance",
+        "item": "https://mathvisuals.online/tools/equation-balance/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#algebra">Algebra &amp; Graphing</a></li>
+          <li><span aria-current="page">Equation Balance</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Equation Balance
+       Left: set-up (one card, shared by both tabs) and the lines of
+       work. Right: the balance scale, with the moves under it. Every input is filtered in equation-balance.js:
+       digits (and, on the Literal tab, letters) come from the
+       keyboard or the optional number pad; everything else comes
+       from the buttons. Elements with data-tab show on one tab only.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="eb-app">
+
+      <!-- ============ LEFT: controls ============ -->
+      <section class="eb-panel" aria-labelledby="eb-title">
+        <header class="panel-header">
+          <h1 id="eb-title">Equation Balance</h1>
+        </header>
+
+        <div class="eb-tabs" role="tablist" aria-label="Kind of equation">
+          <button class="eb-tab" type="button" role="tab" id="tab-x" aria-controls="panel-alg" aria-selected="true" data-mode="x">Solve for x</button>
+          <button class="eb-tab" type="button" role="tab" id="tab-lit" aria-controls="panel-alg" aria-selected="false" tabindex="-1" data-mode="lit">Literal equations</button>
+        </div>
+
+        <div class="eb-tabpanel" id="panel-alg" role="tabpanel" aria-labelledby="tab-x">
+
+          <button id="algNew" class="btn btn-block" type="button">New equation</button>
+
+          <!-- Folds away by itself at the first move; press it to open it again -->
+          <details class="card fold" id="algSetup" open>
+            <summary>Set up an equation</summary>
+
+            <div class="segmented segmented-full" role="radiogroup" aria-label="Where the equation comes from">
+              <label><input type="radio" name="algSource" value="random" checked><span>Random</span></label>
+              <label><input type="radio" name="algSource" value="build"><span>Build my own</span></label>
+            </div>
+
+            <div class="field-row">
+              <span class="field-label" id="divLabel">Show division as</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="divLabel">
+                <label><input type="radio" name="algDiv" value="frac" checked><span class="seg-frac"><span>a</span><span>b</span></span></label>
+                <label><input type="radio" name="algDiv" value="sym"><span>a ÷ b</span></label>
+              </div>
+            </div>
+
+            <!-- Random equation -->
+            <div id="algRandom">
+              <div class="segmented segmented-full" role="radiogroup" aria-label="Kind of literal equation" data-tab="lit" hidden>
+                <label><input type="radio" name="litKind" value="letters" checked><span>Letters</span></label>
+                <label><input type="radio" name="litKind" value="formula"><span>Formulas</span></label>
+              </div>
+              <div class="field-row" data-kind="letters">
+                <span class="field-label" id="stepsLabel">Steps</span>
+                <div class="segmented" role="radiogroup" aria-labelledby="stepsLabel">
+                  <label><input type="radio" name="algSteps" value="1"><span>1</span></label>
+                  <label><input type="radio" name="algSteps" value="2" checked><span>2</span></label>
+                  <label><input type="radio" name="algSteps" value="3"><span>3</span></label>
+                </div>
+              </div>
+              <label class="check" data-tab="x"><input type="checkbox" id="algNeg"><span>Include negative numbers</span></label>
+              <label class="check" data-kind="letters"><input type="checkbox" id="algPow"><span>Include exponents (<i>x</i><sup>2</sup>, <i>x</i><sup>3</sup>), solved with roots</span></label>
+              <label class="check" data-tab="lit" data-kind="letters" hidden><input type="checkbox" id="litMix"><span>Mix in numbers (2<i>x</i> + <i>a</i> = <i>b</i>)</span></label>
+              <p class="hint" data-tab="lit" data-kind="formula" hidden>Area, perimeter, distance, interest and more.</p>
+            </div>
+
+            <!-- Build my own -->
+            <div id="algBuild" hidden>
+              <div class="field-row" data-tab="x">
+                <span class="field-label" id="xFieldLabel">Value of x</span>
+                <div class="keyfield is-masked" id="xField" tabindex="0" role="textbox" aria-labelledby="xFieldLabel"></div>
+                <button id="xFieldEye" class="btn btn-sm" type="button" aria-pressed="false">Show</button>
+              </div>
+              <div class="field-row" data-tab="lit" hidden>
+                <span class="field-label" id="solveLabel">Solve for</span>
+                <div class="keyfield" id="solveField" tabindex="0" role="textbox" aria-labelledby="solveLabel"></div>
+                <span class="fn-note">a letter</span>
+              </div>
+              <div class="builder" id="algBuilder" tabindex="0" role="textbox"
+                   aria-label="Equation" aria-describedby="algBuilderHint"></div>
+              <p class="hint" id="algBuilderHint" data-tab="x">Type the left side, or the whole equation with =.</p>
+              <p class="hint" data-tab="lit" hidden>Type the whole equation. Letters come from the keyboard.</p>
+              <div class="keys" data-target="algBuilder">
+                <button class="btn key key-op" type="button" data-key="+" aria-label="Plus">+</button>
+                <button class="btn key key-op" type="button" data-key="−" aria-label="Minus">−</button>
+                <button class="btn key key-op" type="button" data-key="×" aria-label="Times">×</button>
+                <button class="btn key key-op" type="button" data-key="÷" aria-label="Divided by">÷</button>
+                <button class="btn key key-exp" type="button" data-key="^" aria-label="Exponent" aria-pressed="false" title="Exponent: press, type the power, press again (or any operation) to come back down">a<sup>n</sup></button>
+                <button class="btn key" type="button" data-key="(" aria-label="Open parenthesis">(</button>
+                <button class="btn key" type="button" data-key=")" aria-label="Close parenthesis">)</button>
+                <button class="btn key key-x" type="button" data-key="x" aria-label="x"><i>x</i></button>
+                <button class="btn key key-op" type="button" data-key="=" aria-label="Equals">=</button>
+                <button class="btn key" type="button" data-key="back" aria-label="Backspace" title="Backspace">⌫</button>
+                <button class="btn key" type="button" data-key="left" aria-label="Move the caret left" title="Move the caret left">◀</button>
+                <button class="btn key" type="button" data-key="right" aria-label="Move the caret right" title="Move the caret right">▶</button>
+                <button class="btn key key-span3" type="button" data-key="clear">Clear</button>
+              </div>
+              <button id="algPlace" class="btn btn-block" type="button">Put it on the scale</button>
+            </div>
+            <p class="eb-message" role="status" aria-live="polite"></p>
+          </details>
+
+          <p class="inverse-pairs" aria-label="Inverse operations">
+            <span class="pair"><b>+</b> undoes <b>−</b></span>
+            <span class="pair"><b>×</b> undoes <b>÷</b></span>
+            <span class="pair"><b>√</b> undoes <b><i>x</i>²</b></span>
+          </p>
+
+          <ol class="lines log-work" id="algLog" tabindex="0" aria-label="Lines of work"></ol>
+
+          <div class="pace-row">
+            <label class="field-label" for="pace">Pace</label>
+            <output class="pace-out" id="paceOut" for="pace">1.5 s</output>
+            <input class="pace-range" type="range" id="pace" min="0.3" max="4.1" step="0.1" value="1.5">
+          </div>
+        </div>
+
+        <!-- Optional on-screen digits for touch screens and smartboards -->
+        <details class="card fold" id="numpadCard">
+          <summary>Number pad <small>for touch screens</small></summary>
+          <div class="numpad" id="numpad">
+            <button class="btn key" type="button" data-num="7">7</button>
+            <button class="btn key" type="button" data-num="8">8</button>
+            <button class="btn key" type="button" data-num="9">9</button>
+            <button class="btn key" type="button" data-num="4">4</button>
+            <button class="btn key" type="button" data-num="5">5</button>
+            <button class="btn key" type="button" data-num="6">6</button>
+            <button class="btn key" type="button" data-num="1">1</button>
+            <button class="btn key" type="button" data-num="2">2</button>
+            <button class="btn key" type="button" data-num="3">3</button>
+            <button class="btn key" type="button" data-num="-" aria-label="Negative sign" title="Negative sign (value of x and the number to use only)">(−)</button>
+            <button class="btn key" type="button" data-num="0">0</button>
+            <button class="btn key" type="button" data-num="back" aria-label="Backspace">⌫</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- ============ RIGHT: the balance scale ============ -->
+      <section class="eb-stage" aria-label="Balance scale">
+        <div class="stage-top">
+          <div class="banner" id="banner" aria-live="polite"></div>
+          <div class="tool-actions">
+            <button id="algUndo" class="btn btn-sm" type="button">Take back last move</button>
+            <button id="algRestart" class="btn btn-sm" type="button">Start over</button>
+          </div>
+        </div>
+
+        <div class="scale-area" id="scaleArea">
+          <div class="pace-bar" id="paceBar" hidden aria-hidden="true"><span></span></div>
+          <div class="x-box">
+            <div class="x-chip" id="xChip" hidden><i id="xChipVar">x</i> = <span id="xChipVal">?</span></div>
+            <div class="x-vals" id="xVals" hidden aria-label="The hidden value of each letter"></div>
+          </div>
+          <div class="scale-box" id="scaleBox">
+            <!-- SVG frame, beam and pans are drawn by balance-core.js -->
+            <div class="pan-card pan-card--left" id="cardL" aria-label="Left side">
+              <div class="pan-card__cap"></div>
+              <div class="pan-card__body"></div>
+            </div>
+            <div class="pan-card pan-card--right" id="cardR" aria-label="Right side">
+              <div class="pan-card__cap"></div>
+              <div class="pan-card__body"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shown when the letter is found: the way it was built, and the way it was undone -->
+        <div class="chain" id="chain" hidden></div>
+
+        <!-- The moves: operation, number, which side, Apply -->
+        <div class="stage-tools">
+          <p id="ebMessage" class="eb-message" role="status" aria-live="polite"></p>
+
+          <div class="stage-row" id="movesRow">
+            <div class="segmented segmented-ops" role="radiogroup" aria-label="Operation">
+              <label><input type="radio" name="algOp" value="+"><span aria-label="Add">+</span></label>
+              <label><input type="radio" name="algOp" value="−" checked><span aria-label="Subtract">−</span></label>
+              <label><input type="radio" name="algOp" value="×"><span aria-label="Multiply by">×</span></label>
+              <label><input type="radio" name="algOp" value="÷"><span aria-label="Divide by">÷</span></label>
+              <label><input type="radio" name="algOp" value="root"><span aria-label="Take a root">√</span></label>
+            </div>
+            <div class="keyfield keyfield-amt" id="amtField" tabindex="0" role="textbox" aria-label="Number or letters to use"></div>
+            <button id="amtX" class="btn key-x amt-x" type="button" aria-pressed="false" aria-label="Make it an x term" title="Make it an x term, like 2x (for + and − only)" data-tab="x"><i>x</i></button>
+            <div class="segmented" role="radiogroup" aria-label="Which side of the scale">
+              <label><input type="radio" name="algSide" value="left"><span>Left</span></label>
+              <label><input type="radio" name="algSide" value="both" checked><span>Both sides</span></label>
+              <label><input type="radio" name="algSide" value="right"><span>Right</span></label>
+            </div>
+            <button id="algApply" class="btn btn-primary" type="button">Apply</button>
+          </div>
+
+          <div class="stage-row" id="tidyRow">
+            <!-- √: which root (or type another in the number field) -->
+            <span class="fn-row" id="fnRow" hidden>
+              <button class="btn" type="button" data-fn-k="2">Square √</button>
+              <button class="btn" type="button" data-fn-k="3">Cube ∛</button>
+            </span>
+            <button id="algSimplify" class="btn" type="button">Simplify</button>
+            <button id="algCombine" class="btn" type="button" aria-pressed="false">Combine like terms</button>
+            <button id="algCombineCancel" class="btn" type="button" hidden>Cancel picking</button>
+            <button id="algHint" class="btn" type="button">Hint</button>
+            <button id="algReveal" class="btn" type="button" aria-pressed="false">Peek at x</button>
+          </div>
+
+          <!-- Takes the moves' place once the letter is alone and the scale is level -->
+          <div class="stage-row" id="solvedRow" hidden>
+            <button id="algPlug" class="btn" type="button" aria-pressed="false">Show the original with x</button>
+            <button id="algCheck" class="btn btn-primary" type="button">Check the answer step by step</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">A balance scale that keeps both sides honest</h2>
+        <p class="lead">Equation Balance puts an equation on a two-pan scale. Students undo it one inverse operation
+          at a time, and the scale tips the moment they change only one side. The <strong>Solve for x</strong> tab
+          works with numbers; the <strong>Literal equations</strong> tab does exactly the same with letters, so
+          solving <i>A</i> = <i>lw</i> for <i>w</i> looks and feels like solving 12 = 3<i>w</i>.</p>
+        <p>Order of operations has its own tool now: <a href="../pemdas-balance/">PEMDAS Balance</a>.</p>
+
+        <h3>Solve for x: undo what was done to x</h3>
+        <p>Choose <strong>Random</strong> for a 1-, 2- or 3-step equation. A one-step equation can use any of the
+          four operations. Two-step equations always mix one of + and − with one of × and ÷, in either order
+          (3<i>x</i> + 4 or 3(<i>x</i> + 4)). You can show division as a fraction or with the ÷ sign. The value of
+          x is never shown unless you press <strong>Peek at x</strong>.</p>
+        <p>Choose <strong>Build my own</strong> to type in a value for x (it shows as dots) and build the left
+          side with the buttons, plus an <i>x</i> button. The right side is worked out for you.
+          Or press <strong>=</strong> and type the right side too, with x on one side or both
+          (5<i>x</i> + 3 = 2<i>x</i> + 12). Then the value of x is optional: leave it blank and it’s worked out.</p>
+        <p>To solve, pick an operation and a number, choose <strong>Left</strong>, <strong>Both sides</strong>
+          or <strong>Right</strong>, and press <strong>Apply</strong>. Turn on the <i>x</i> button next to the
+          number to add or subtract an x term (like 2<i>x</i>) instead. The operation is written onto the pan and
+          stays there, marked, and the lines of work on the left write the move the way it would look on paper.</p>
+        <p>Turn on <strong>Include exponents</strong> for equations like <i>x</i>² = 49, 3<i>x</i>² = 75 or
+          (<i>x</i> + 2)² − 4 = 45. Undo a power with <strong>√</strong> (choose square, cube, or type the root).
+          The power goes away at once (√(<i>x</i>²) becomes <i>x</i>), and the number side shows the root written
+          out for a moment before it is worked out, to the nearest thousandth if it isn’t whole. Even roots give
+          the positive answer, because the scale can hold only one value of x. The other one is written above the scale:
+          “−7 works too: (−7)² = 49.”</p>
+
+        <h3>Literal equations: the same moves, with letters</h3>
+        <p>On the <strong>Literal equations</strong> tab, <strong>Random</strong> offers two kinds:</p>
+        <ul>
+          <li><strong>Letters</strong>: the same 1-, 2- and 3-step equations as Solve for x, with letters where the
+            numbers were (<i>ax</i> + <i>b</i> = <i>c</i>, <i>a</i>(<i>x</i> + <i>b</i>) = <i>c</i>,
+            <i>ax</i>² = <i>b</i>). <strong>Mix in numbers</strong> keeps some numbers (2<i>x</i> + <i>a</i> = <i>b</i>).</li>
+          <li><strong>Formulas</strong>: real ones, with the letter to solve for picked for you: <i>A</i> = <i>lw</i>,
+            <i>P</i> = 2<i>l</i> + 2<i>w</i>, <i>d</i> = <i>rt</i>, <i>I</i> = <i>Prt</i>, <i>y</i> = <i>mx</i> + <i>b</i>,
+            <i>ax</i> + <i>by</i> = <i>c</i>, <i>E</i> = <i>mc</i>², <i>C</i> = 5(<i>F</i> − 32)/9 and more.</li>
+        </ul>
+        <p><strong>Build my own</strong> takes letters straight from the keyboard: any letter, capital or small, as
+          many as you like. Type the whole equation with an = sign, and type the letter to solve for in
+          <strong>Solve for</strong> (it defaults to <i>x</i>, or the only letter there is).</p>
+        <p>The amount box takes letters too: type <strong>b</strong> and press − to subtract <i>b</i> from both
+          sides, or <strong>2a</strong> and press ÷ to divide by 2<i>a</i>. <strong>Simplify</strong> clears away
+          what cancels exactly as it does with numbers: + <i>b</i> − <i>b</i> goes, and so does × <i>a</i> ÷ <i>a</i>
+          (so <i>ax</i> ÷ <i>a</i> becomes <i>x</i>). <strong>Combine like terms</strong> puts together terms with
+          exactly the same letters (3<i>a</i> + 2<i>a</i> = 5<i>a</i>, but not 3<i>a</i> + 2<i>b</i>).</p>
+        <p>How does a scale weigh letters? Each letter gets a hidden value, and the scale weighs both sides with
+          those values. That is why it still tips when only one side changes. <strong>Peek at the values</strong>
+          shows them. The letter being solved for keeps x’s color; the other letters are teal.</p>
+
+        <ul>
+          <li><strong>Simplify</strong> looks through both sides, marks what can go (operations that cancel out, like
+            + 4 − 4, or × 3 ÷ 3, and ones that change nothing, like × 1), pauses, then clears them away. It works
+            out any arithmetic the same way, one stage at a time, until nothing is left to tidy.</li>
+          <li><strong>Combine like terms</strong>: press it, click the terms on the scale (each one is picked
+            together with its + or − sign), then press it again. Numbers go with numbers and letter terms with
+            letter terms, on the same side.</li>
+          <li><strong>Pace</strong> sets how long each animated step waits (Simplify, roots, and the
+            step-by-step check). A bar at the top of the scale fills up while it waits. Slide it all the way to
+            <strong>Wait for my click</strong> and each step stays until you press <strong>Next step</strong>.</li>
+        </ul>
+
+        <div class="callout">
+          <p><strong>Teaching tip:</strong> on purpose, change only one side. The scale tips and the line of work
+            shows a ≠ sign. Ask the class what you have to do to the other side to make it level again. That’s the
+            idea behind “whatever you do to one side, do to the other,” and it holds for letters just as it does
+            for numbers.</p>
+        </div>
+
+        <h3>Extras that help the idea land</h3>
+        <ul>
+          <li><strong>Hint</strong> first asks “What was done to x last?” Press it again and it names that operation and
+            sets up its opposite in the controls. When the letter is on both sides, it sets up moving its term off the
+            right side.</li>
+          <li><strong>Take back last move</strong> and <strong>Start over</strong> make wrong turns cheap to try.</li>
+          <li>When the letter is alone, a <strong>build-up and undo</strong> diagram appears under the scale: the same
+            amounts, with the arrows going forward when it was built and backward when it was undone.</li>
+          <li><strong>Show the original with x = …</strong> puts the original equation back on the scale with each x
+            replaced by what it equals, in parentheses, marked with a small tag so students can see where it was.
+            Press it again to go back to the solved equation.</li>
+          <li><strong>Check the answer step by step</strong> does the same, then works out the left side one
+            operation at a time. In a literal equation it first gives each letter its hidden value. The scale stays
+            level the whole way.</li>
+          <li>The <strong>Number pad</strong> at the bottom of the panel types digits on touch screens and smartboards
+            with no keyboard.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Why can’t I type + or ( on the keyboard?</summary>
+            <div><p>Only numbers (and, on the Literal equations tab, letters) come from the keyboard; every symbol
+              comes from a button. That way students see which operation is chosen, and nothing they can’t see
+              sneaks into the equation. Backspace, Delete and the arrow keys work, and Enter presses the main button
+              (Put it on the scale, or Apply).</p></div>
+          </details>
+          <details>
+            <summary>How does it decide how far the scale tips?</summary>
+            <div><p>The side worth more always goes down. The size of the tilt grows with the difference between
+              the two sides compared to their size, so 10 against 9 is a small lean and 10 against 1 is a big one.
+              An empty pan counts as lighter than anything.</p></div>
+          </details>
+          <details>
+            <summary>What happens with fractions, decimals and negative numbers?</summary>
+            <div><p>Everything is worked out with exact fractions, so rounding never builds up from step to step.
+              Values stay as exact fractions or short decimals. To type a negative number in an equation, press −
+              at the start, after an operation or after an open parenthesis.</p></div>
+          </details>
+          <details>
+            <summary>Can a literal equation have x on both sides, or a letter squared?</summary>
+            <div><p>Yes. With the same letters on both sides (<i>ax</i> + <i>b</i> = <i>cx</i>…), Hint sets up moving
+              the term off the right side; with exponents, √ undoes the power just as it does with numbers
+              (<i>E</i> = <i>mc</i>² solved for <i>c</i> gives <i>c</i> = √(<i>E</i>/<i>m</i>)). Factoring a letter
+              out of two different terms (<i>ax</i> − <i>bx</i> = <i>x</i>(<i>a</i> − <i>b</i>)) isn’t one of the
+              moves.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 6–9, Algebra 1</dd></div>
+            <div><dt>Topics</dt><dd>One-, two- and multi-step equations, literal equations and formulas, inverse operations, properties of equality</dd></div>
+            <div><dt>Common Core</dt><dd>6.EE.B.7, 7.EE.B.4a, 8.EE.C.7, A-CED.A.4, A-REI.B.3</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets, phones</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../pemdas-balance/">PEMDAS Balance<small>Order of operations, one step at a time</small></a></li>
+            <li><a href="../polynomial-playground/">Polynomial Playground<small>Distribute and combine like terms</small></a></li>
+            <li><a href="../graphing-explorer/">Graphing Explorer<small>Plot points and graph y = mx + b</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

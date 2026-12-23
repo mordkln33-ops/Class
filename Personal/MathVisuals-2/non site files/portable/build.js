@@ -44,7 +44,8 @@ var TOOLS = [
   ['probability-manipulator', 'Probability Manipulator'],
   ['bell-curve-simulator', 'Bell Curve Simulator'],
   ['shape-transformations', 'Shape Transformations'],
-  ['line-constructions', 'Line Constructions']
+  ['line-constructions', 'Line Constructions'],
+  ['trig-ratio-explorer', 'Trig Ratio Explorer']
 ];
 
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }

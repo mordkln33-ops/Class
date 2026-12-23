@@ -12,7 +12,7 @@ Items marked **[blocker]** will break something or cause a real problem if skipp
 - [ ] Optional: delete the old `assets/img/tools/` folder from the server. Nothing uses it now.
 - [ ] Open these and check they say the page isn't here: `/README.md`, `/TODO.md`, `/data/submissions.csv`.
 - [ ] Open `http://mathvisuals.online` and check that it still becomes `https://mathvisuals.online`.
-- [ ] Open all 13 tools from the homepage.
+- [ ] Open all 14 tools from the homepage.
 
 ## In your classroom (nobody else can check these)
 

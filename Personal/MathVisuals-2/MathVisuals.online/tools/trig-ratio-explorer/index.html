@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Trig Ratio Explorer: Why Trig Ratios Work | MathVisuals</title>
+  <meta name="description" content="Make a right triangle any size, change its angle, and see which side ratios stay the same and why. Show or hide sin, cos and tan at any time.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/trig-ratio-explorer/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Trig Ratio Explorer: Why Trig Ratios Work | MathVisuals">
+  <meta property="og:description" content="Make a right triangle any size, change its angle, and see which side ratios stay the same and why. Show or hide sin, cos and tan at any time.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/trig-ratio-explorer/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/trig-ratio-explorer.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three right triangles with the same 30° angle, beside the fraction opposite over hypotenuse: 6 over 12 is 0.5">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=0ce5f13d">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/trig-ratio-explorer.js?v=baf2924b" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Trig Ratio Explorer",
+    "url": "https://mathvisuals.online/tools/trig-ratio-explorer/",
+    "description": "Make a right triangle any size, change its angle, and see which side ratios stay the same and why. Show or hide sin, cos and tan at any time.",
+    "image": "https://mathvisuals.online/assets/img/og/trig-ratio-explorer.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 8–11 (Geometry)",
+    "teaches": [
+      "Similar right triangles and constant side ratios",
+      "Opposite, adjacent and hypotenuse",
+      "Definitions of sine, cosine and tangent",
+      "Sine and cosine of complementary angles"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Geometry",
+        "item": "https://mathvisuals.online/#geometry"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Trig Ratio Explorer",
+        "item": "https://mathvisuals.online/tools/trig-ratio-explorer/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#geometry">Geometry</a></li>
+          <li><span aria-current="page">Trig Ratio Explorer</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Trig Ratio Explorer
+       Left: what changes, then the fractions or the saved triangles.
+       Right: the triangle, as big as the screen allows.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="tr-app">
+
+      <header class="tr-head">
+        <h1>Trig Ratio Explorer</h1>
+      </header>
+
+      <div class="tr-bar">
+        <label class="names"><input type="checkbox" id="namesToggle">Show sin, cos, tan</label>
+        <button id="freezeBtn" class="btn btn-ghost" type="button">Freeze</button>
+        <button id="savedBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="savedBox"></button>
+        <div class="tool-actions">
+          <button id="helpBtn" class="btn btn-ghost" type="button">How it works</button>
+          <button id="undoBtn" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+        </div>
+      </div>
+
+      <!-- ===== the triangle ===== -->
+      <div class="tr-stage" id="stage">
+        <svg id="fig" role="application" tabindex="0" aria-label="Right triangle ABC with the right angle at C. The arrow keys move it."></svg>
+        <p id="scale" class="tr-scale" hidden></p>
+        <p id="note" class="tr-note" role="status" hidden></p>
+      </div>
+
+      <!-- ===== beside it: change, read ===== -->
+      <div class="tr-panel">
+        <div class="change">
+          <div class="pick">
+            <p id="changeName">Change</p>
+            <div class="seg" role="group" aria-labelledby="changeName">
+              <button type="button" data-change="size" aria-pressed="true">Size</button>
+              <button type="button" data-change="angle" aria-pressed="false">Angle</button>
+            </div>
+          </div>
+          <div class="pick">
+            <p id="cornerName">Look from</p>
+            <div class="seg" role="group" aria-labelledby="cornerName">
+              <button type="button" data-corner="A" aria-pressed="true" aria-label="Angle A">∠A</button>
+              <button type="button" data-corner="B" aria-pressed="false" aria-label="Angle B">∠B</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- both sets share one place, so the fractions under them never jump -->
+        <div class="ctl">
+          <div id="sizeCtl" class="ctl-set">
+            <p class="ctl-line is-soft"><span><span class="lock-icon"></span>All three angles are locked.</span></p>
+            <div class="ctl-row">
+              <span id="sizeSign" class="size-sign" aria-hidden="true">AB =</span>
+              <button class="btn btn-ghost btn-icon" type="button" data-by="-1" aria-label="Shorter">−</button>
+              <input id="sizeBox" class="size-box" type="text" inputmode="decimal" autocomplete="off" value="10" aria-label="Length of AB">
+              <button class="btn btn-ghost btn-icon" type="button" data-by="1" aria-label="Longer">+</button>
+            </div>
+            <div class="ctl-row">
+              <button class="btn btn-ghost" type="button" data-times="0.5" aria-label="Half as long">÷ 2</button>
+              <button class="btn btn-ghost" type="button" data-times="2" aria-label="Twice as long">× 2</button>
+              <b id="times" class="times"></b>
+            </div>
+          </div>
+
+          <div id="angleCtl" class="ctl-set is-empty">
+            <p class="ctl-line"><b id="angleName"></b></p>
+            <div class="ctl-row">
+              <input id="slider" type="range" min="15" max="75" step="1" value="30">
+              <div class="quick">
+                <button type="button" data-deg="30">30°</button>
+                <button type="button" data-deg="45">45°</button>
+                <button type="button" data-deg="60">60°</button>
+              </div>
+            </div>
+            <div class="ctl-row">
+              <label class="names"><input type="checkbox" id="hypLock" checked>Lock hypotenuse</label>
+              <p id="hypNote" class="hyp-note"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="ratios" class="ratios" role="group" aria-label="Ratios of the sides"></div>
+        <div id="savedBox" class="saved" role="region" aria-label="Saved triangles" hidden></div>
+        <p id="live" class="sr-only" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- ===== help ===== -->
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How it works</h2>
+      <ol>
+        <li><strong>Pick Size or Angle</strong>, then drag the blue dot at B or use the controls. To move the whole triangle, drag any other part of it.</li>
+        <li><strong>Press corner A or B.</strong> The triangle stays still, and the sides change their names.</li>
+        <li><strong>Freeze</strong> keeps an outline and the numbers of this triangle while you change it.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">Why sine, cosine and tangent depend only on the angle</h2>
+        <p class="lead">One question runs through the tool: if the angles of a right triangle stay the same, do the side
+          ratios have to stay the same? They do, at any size.</p>
+
+        <h3>A question to ask first</h3>
+        <p>The tool opens with A = 30° and AB = 10. Before you touch it, ask: “The opposite side is 5 and the hypotenuse is
+          10. If I make this triangle bigger, what happens to 5/10?” Take answers, then press + twice. The fraction
+          becomes 6/12. The value is still 0.5.</p>
+
+        <h3>Size</h3>
+        <p>The angles are locked. Drag the blue dot, type any length for AB, or use −, +, ÷ 2 and × 2. The triangle
+          always fits: when AB gets longer than 12 squares, the drawing zooms out and a corner says what one square is
+          worth, for example “1 square = 2”. To keep going in one drag, hold the dot near the edge.</p>
+        <p>× 2 from AB = 10 gives a picture that looks almost the same as before, because the drawing zoomed out. Press
+          <em>Freeze</em> first, and the old triangle stays inside the new one at the same scale, half as long.</p>
+
+        <h3>Angle, with or without the lock</h3>
+        <p>With <em>Lock hypotenuse</em> on, AB keeps its length while the angle changes. As the chosen angle grows, the
+          opposite side grows and the adjacent side shrinks, so all three ratios change.</p>
+        <p>Turn the lock off, in the panel or on the padlock beside the hypotenuse, and you can drag B anywhere. The size and
+          the angle now change together. The slider keeps the bottom side, AC, as it is. Set the same angle with two different
+          hypotenuses and ask which numbers match: the ratios do, the lengths don’t.</p>
+
+        <h3>Switch corners</h3>
+        <p>Press A or B. The triangle stays still. Only the names opposite and adjacent trade places, so sine and cosine trade
+          values and tangent turns over: sin A = cos B, cos A = sin B and tan A = 1/tan B. C is never a choice, because the
+          side across from the right angle is always the hypotenuse.</p>
+
+        <h3>Why the ratios stay the same</h3>
+        <p>A right angle and one acute angle fix all three angles: 90°, 30°, and the 60° that is left. By AA similarity,
+          every right triangle with a 30° angle is a scaled copy of every other one. Scaling multiplies all three sides
+          by the same number, and that number cancels in every ratio. So the ratio belongs to the angle, not to the
+          triangle, and it can have a name: sin(30°).</p>
+        <p>To let students find the pattern before they learn what it is called, turn off <em>Show sin, cos, tan</em> before
+          class. Your choice stays until you close or reload the page, and only the labels change.</p>
+
+        <h3>Freeze and compare</h3>
+        <p><em>Freeze</em> leaves a dashed outline of the triangle and keeps its numbers, up to five. The outline stays where it
+          is, so you can drag the live triangle beside it, or lay one on the other corner to corner. Press <em>Saved</em> to
+          open the table: the live triangle is the row called Now, and each cell has a ratio with its two lengths under it.
+          Point at a row to find its outline.</p>
+
+        <div class="callout">
+          <p><strong>Try this:</strong> set AB = 6, press Freeze, then × 2. Ask, “Every side doubled. What happened to the
+            three ratios?”</p>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Why do some numbers have ≈?</summary>
+            <div><p>They are rounded, most of them to three decimal places. The tool divides the unrounded lengths and rounds only
+              what it prints, so a ratio never drifts while you resize. If students divide the printed lengths, their
+              last digit may differ.</p></div>
+          </details>
+          <details>
+            <summary>Why do the angles stop at 15° and 75°?</summary>
+            <div><p>Past those, the triangle is too thin to label at a size the class can read. The ratios still work the
+              same way.</p></div>
+          </details>
+          <details>
+            <summary>Can AB be any length?</summary>
+            <div><p>Any length from 0.001 to 1,000,000. Past those, the numbers no longer fit on the screen. The ratios
+              would still be the same.</p></div>
+          </details>
+          <details>
+            <summary>Can I use it without a mouse?</summary>
+            <div><p>Yes. Tab to the drawing and use the arrow keys to move the triangle. The angle has a slider, AB has a box
+              and buttons, and every other control is a button.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 8–11, Geometry</dd></div>
+            <div><dt>Topics</dt><dd>Similar triangles, side ratios in right triangles, opposite, adjacent and hypotenuse, sine, cosine and tangent, complementary angles</dd></div>
+            <div><dt>Common Core</dt><dd>8.G.A.5, HSG-SRT.A.2, HSG-SRT.A.3, HSG-SRT.C.6, HSG-SRT.C.7</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../shape-transformations/">Shape Transformations<small>Dilate a triangle and compare its sides</small></a></li>
+            <li><a href="../line-constructions/">Line Constructions<small>Build triangles and measure their angles</small></a></li>
+            <li><a href="../fraction-visualizer/">Fraction Visualizer<small>What a fraction of a whole looks like</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+            <li><a href="../../tools/trig-ratio-explorer/">Trig Ratio Explorer</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

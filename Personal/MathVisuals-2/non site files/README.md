@@ -45,7 +45,8 @@ MathVisuals.online/
 │   ├── probability-manipulator/
 │   ├── bell-curve-simulator/
 │   ├── shape-transformations/
-│   └── line-constructions/
+│   ├── line-constructions/
+│   └── trig-ratio-explorer/   Why sine, cosine and tangent depend only on the angle
 ├── assets/
 │   ├── css/
 │   │   ├── site.css           THE style guide in code: tokens + shared components

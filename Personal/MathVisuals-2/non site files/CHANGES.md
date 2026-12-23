@@ -48,6 +48,22 @@ stick swings aside. Three sticks of 6 close into a triangle with exactly 60° at
 - **Colored math labels** (the orange +2.25, the green +11) have a contrast between 4.5 and 7 to 1. The plan aimed for 7. All text is above 4.5.
 - **Line Constructions:** in a small triangle an angle's number can sit outside its angle, tied to it by a dotted line, when it doesn't fit inside.
 
+## Added on 2026-12-23: Trig Ratio Explorer
+
+A new Geometry tool: in a right triangle, if the angles stay the same, do the side ratios have to stay the same?
+
+- **Size** keeps all three angles locked. AB can be typed, stepped (− +), halved, doubled or dragged.
+  The triangle always fits: the drawing zooms and says what one square is worth. The page stops at 0.001 and 1,000,000 because longer numbers don't fit.
+- **Angle** has a lock on the hypotenuse, in the panel and on the drawing. Unlocked, B can be dragged anywhere, and the slider keeps AC the same.
+- The whole triangle can be dragged, or moved with the arrow keys.
+- **Freeze** keeps up to five triangles as dashed outlines and in a table. Nothing on the drawing is dashed or dotted before that.
+  An outline stays where it was frozen.
+- **Show sin, cos, tan** starts on and keeps your choice until the page closes.
+- When a side is too short for its label, the label sits nearby on a thin line, always on the outside of its own side.
+- It is listed on the homepage, in every page's footer, in the site map, and under "Related tools" in Shape Transformations and Line Constructions.
+  Its test is `tests/trig.js`; it checks about 1,800 settings on each of four screen sizes for labels that cover each other.
+- The first version also had guided steps and a Shape mode with a second triangle. Both were taken out the same day, to keep this a simple right triangle tool.
+
 ## For the site itself
 
 - `README.md` and `TODO.md` are out of the upload folder, and `.htaccess` blocks any `.md` or `.csv` file.

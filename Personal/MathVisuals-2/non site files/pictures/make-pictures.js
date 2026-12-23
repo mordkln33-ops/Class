@@ -35,6 +35,7 @@ const PICS = {
     const c = Math.cos(Math.PI / 3), s = Math.sin(Math.PI / 3);
     await drag(f, [e[0] + 8 * c, e[1] + 8 * s]); await drag([e[0] + 2 * c, e[1] + 2 * s], [2 * c - 2, 1.5 - 2 * s]);
     await p.click('[data-tool=mang]'); for (let i = 0; i < 8; i++) await p.locator('.opt[data-kind=a]').nth(i).click(); await p.click('[data-act=cancel]'); await p.mouse.move(5, 5); await wait(p, 900); }, clip: [570, 125, 740] },
+  'trig-ratio-explorer': { go: async (p) => { const size = async (n) => { await p.fill('#sizeBox', String(n)); await p.press('#sizeBox', 'Enter'); await wait(p, 600); }; for (const n of [6, 9]) { await size(n); await p.click('#freezeBtn'); } await size(12); await p.evaluate(() => document.activeElement.blur()); }, clip: [576, 268, 776] },
   'probability-manipulator': { go: async (p) => { await p.click('#exampleBtn'); await p.click('#combineBtn'); await wait(p, 300); for (let i = 0; i < 3 && !(await p.locator('#bigGrid .is-out').count()); i++) await p.click('#nextBtn'); await wait(p, 700); }, view: 'low', clip: [545, 122, 810] },
   'bell-curve-simulator': { go: async (p) => { await p.click('#openSimBtn'); await p.click('#simGo'); await p.click('#skipBtn'); await wait(p, 700); }, clip: [510, 176, 842] },
 };

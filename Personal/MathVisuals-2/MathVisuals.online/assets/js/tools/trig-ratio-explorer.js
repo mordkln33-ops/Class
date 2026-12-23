@@ -3,8 +3,10 @@
    One right triangle ABC (C is the right angle) and one question:
    if the angles stay the same, do the side ratios stay the same?
 
-   Size    changes AB, every angle locked. There is no largest size:
-           the drawing zooms out, and the corner says what a square is.
+   Size    changes AB, every angle locked. One square is 1, so twice as
+           long looks twice as long, and a big triangle runs off the
+           screen. With Auto zoom on, the drawing zooms until it fits,
+           and a corner says what a square is worth.
    Angle   changes the two acute angles. The hypotenuse is locked,
            or unlocked with the padlock.
    The whole triangle can be dragged to another place.
@@ -22,7 +24,7 @@
    ------------------------------------------------------------ */
 
 const LIMIT = { min: 0.001, max: 1000000 };       // AB; only so the numbers still fit on the screen
-const FIT = { min: 4.8, max: 12 };                // AB in grid squares; outside this the drawing zooms
+const FIT = { min: 4.8, max: 12 };                // AB in grid squares; outside this Auto zoom steps in
 const ANGLE = { min: 15, max: 75 };               // whole degrees, the same range for A and for B
 const SPAN = FIT.max * Math.cos(ANGLE.min * Math.PI / 180);   // the longest leg there can be, in squares
 const MAX_SAVED = 5;
@@ -103,6 +105,7 @@ function fresh() {
 /* What is on screen; Undo leaves these alone. */
 const ui = {
   names: true,          // Show sin, cos, tan; kept until the page closes
+  zoom: false,          // Auto zoom; kept until the page closes
   table: false,         // the saved examples are open in the panel
   before: null,         // AB just before the last change of size, for "every side × 2"
   at: null,             // what to draw while something is on its way: some of AB, A, x, y, step, vx, vy
@@ -183,24 +186,32 @@ function measureStage() {
   geo = { W, H, fs, base, ox: left + Math.max(0, W - left - right - SPAN * base) * 0.3, oy: H - bottom };
 }
 
-/** Where A may be on screen so that the whole triangle can be seen, and each side has room for its name on its own side. */
+/**
+ * Where A may be on screen so that the whole triangle can be seen, and each side has room for its name on its own side.
+ * A triangle bigger than the stage may go as far as it takes to see either end of it.
+ */
 function room(s, u) {
   const { W, H, fs } = geo, m = solve(s), ac = m.AC * u, bc = m.BC * u, onA = s.corner === 'A';
   const under = ROLE[onA ? 'adj' : 'opp'] + ' ' + lengthText(m.AC), beside = [ROLE[onA ? 'opp' : 'adj'], lengthText(m.BC)];
   const bottom = H - 1.45 * fs, left = Math.max(1.95 * fs, 4.8 * fs - ac / 2);
   const right = Math.min(W - ac - 0.6 * fs - (isLow(bc) ? textWidth(beside.join(' ')) : Math.max(...beside.map(textWidth))), W + 0.3 * fs - textWidth(under));
-  return { left, right: Math.max(left, right), top: Math.min(bottom, Math.max(1.55 * fs + bc, 3.7 * fs + bc / 2, 9.8 * fs * Math.sin(rad(s.A)))), bottom };
+  const top = Math.max(1.55 * fs + bc, 3.7 * fs + bc / 2, 9.8 * fs * Math.sin(rad(s.A)));
+  if (ui.zoom) return { left, right: Math.max(left, right), top: Math.min(bottom, top), bottom };
+  const x = Math.max(left, geo.ox), y = Math.min(bottom, geo.oy);
+  return { ...(right < x ? { left: right, right: x } : { left, right }), ...(top > y ? { top: y, bottom: top } : { top, bottom }) };
 }
 
 /* an upright side this short gets its name on one line */
 const isLow = px => px < 2.6 * geo.fs;
 
-/** The scale and place that show all of the triangle. Zooming keeps A where it is; then the drawing moves only as far as it must. */
+/** The scale and place for a triangle. Zooming keeps A where it is; then the drawing moves only as far as it must. */
 function fit(s) {
   const u0 = geo.base / s.step, ax = geo.ox + (s.x - s.vx) * u0, ay = geo.oy - (s.y - s.vy) * u0;
-  let step = s.step;
-  while (s.AB / step > FIT.max * (1 + 1e-9)) step = coarser(step);
-  while (s.AB / step < FIT.min && s.AB / finer(step) <= FIT.max) step = finer(step);
+  let step = ui.zoom ? s.step : 1;
+  if (ui.zoom) {
+    while (s.AB / step > FIT.max * (1 + 1e-9)) step = coarser(step);
+    while (s.AB / step < FIT.min && s.AB / finer(step) <= FIT.max) step = finer(step);
+  }
   const u = geo.base / step, r = room(s, u), x = clamp(ax, r.left, r.right), y = clamp(ay, r.top, r.bottom);
   if (step === s.step && Math.abs(x - ax) + Math.abs(y - ay) < 0.01) return {};
   return { step, vx: s.x - (x - geo.ox) / u, vy: s.y - (geo.oy - y) / u, ...(step === s.step ? {} : { gx: s.x, gy: s.y }) };
@@ -292,10 +303,19 @@ function go(change) {
   const from = shown(), AB = state.AB, A = state.A;
   commit(() => { change(); Object.assign(state, fit(state)); });
   ui.before = state.A === A && state.AB !== AB ? AB : null;
+  remind();
   travel(from);
 }
 
-/** After a slide or a drag: bring all of the triangle back into view. */
+/** Without Auto zoom a triangle can be too big or too small to see. Say what to do about it. */
+function remind() {
+  if (ui.zoom || ui.note) return;
+  const { ax, ay } = viewOf(state), m = solve(state), u = geo.base / state.step;
+  if (ax < 0 || ax + m.AC * u > geo.W || ay > geo.H || ay - m.BC * u < 0) ui.note = 'Part of the triangle is off the screen. Drag it, or turn on Auto zoom.';
+  else if (m.AB * u < 1.5 * geo.fs) ui.note = 'This triangle is tiny. Turn on Auto zoom to see it better.';
+}
+
+/** After a slide or a drag: bring the triangle back into view. */
 function refit() {
   const from = shown();
   Object.assign(state, fit(state));
@@ -321,8 +341,8 @@ function textWidth(text) {
 let placed = [];     // labels and handles; lines are in here too, with a higher price for being covered
 
 /** A drawn line, as something labels should stay off. */
-function wall(P, Q, price = 4) {
-  const L = Math.hypot(Q.x - P.x, Q.y - P.y);
+function wall(from, to, price = 4) {
+  const [P, Q] = visible(from, to) || [from, from], L = Math.hypot(Q.x - P.x, Q.y - P.y);
   if (L > 1) placed.push({ ...box((P.x + Q.x) / 2, (P.y + Q.y) / 2, L, 0.16 * geo.fs, Math.atan2(Q.y - P.y, Q.x - P.x) * 180 / Math.PI), price });
 }
 
@@ -378,7 +398,7 @@ function arrange(want) {
     placed = base.slice();
     for (const key of order) {
       if (!want[key]) continue;
-      got[key] = put(want[key].places, want[key].spare);
+      got[key] = { ...put(want[key].places, want[key].spare), cost: covered };
       cost += (covered < 1 ? 0 : 10 + covered) + (got[key].lead ? 3 : 0);
     }
     if (cost < least) { best = got; least = cost; kept = placed; }
@@ -427,17 +447,17 @@ function along(P, Q, off, lines, lock) {
   });
 }
 
-/* level text under a level side */
-function level(P, Q, lines, lock) {
-  const fs = geo.fs, { w, h } = sizeOf(lines, lock), y = P.y + (h / 2 + 0.38 * fs);
+/* level text under a level side, or over it */
+function level(P, Q, lines, up) {
+  const fs = geo.fs, { w, h } = sizeOf(lines), y = P.y + (up ? -1 : 1) * (h / 2 + 0.38 * fs);
   const mid = (P.x + Q.x) / 2, fit = x => clamp(x, w / 2 + 3, geo.W - w / 2 - 3);
   return [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2, -2.5, 2.5, -3, 3, 3.5].map(s => box(fit(mid + s * fs), y, w, h));
 }
 
-/* level text to the right of an upright side */
-function beside(P, Q, lines, lock) {
-  const fs = geo.fs, { w, h } = sizeOf(lines, lock), mid = (P.y + Q.y) / 2;
-  return [0, -0.4, 0.4, -0.8, 0.8, -1.3, 1.3, -1.9, 1.9].map(s => box(P.x + w / 2 + 0.42 * fs, mid + s * fs, w, h));
+/* level text to the right of an upright side, or to the left */
+function beside(P, Q, lines, left) {
+  const fs = geo.fs, { w, h } = sizeOf(lines), mid = (P.y + Q.y) / 2;
+  return [0, -0.4, 0.4, -0.8, 0.8, -1.3, 1.3, -1.9, 1.9].map(s => box(P.x + (left ? -1 : 1) * (w / 2 + 0.42 * fs), mid + s * fs, w, h));
 }
 
 /**
@@ -505,15 +525,26 @@ function grid(v) {
   return `<path class="grid" d="${d}"/>`;
 }
 
-/** The part of PQ on the stage, or null. A saved outline can be thousands of times wider than the screen. */
-function visible(P, Q) {
-  const m = 40, dx = Q.x - P.x, dy = Q.y - P.y;
+/** The part of PQ on the stage and m pixels around it, or null. A triangle can be thousands of times wider than the screen. */
+function visible(P, Q, m = 40) {
+  const dx = Q.x - P.x, dy = Q.y - P.y;
   let a = 0, b = 1;
   for (const [d, room] of [[-dx, P.x + m], [dx, geo.W + m - P.x], [-dy, P.y + m], [dy, geo.H + m - P.y]]) {
     if (!d) { if (room < 0) return null; } else if (d < 0) a = Math.max(a, room / d); else b = Math.min(b, room / d);
   }
   return a < b ? [{ x: P.x + a * dx, y: P.y + a * dy }, { x: P.x + b * dx, y: P.y + b * dy }] : null;
 }
+
+/** The same for a closed shape. */
+function clip(pts) {
+  const m = 40, inside = [p => p.x + m, p => geo.W + m - p.x, p => p.y + m, p => geo.H + m - p.y];
+  return inside.reduce((shape, d) => shape.flatMap((p, i) => {
+    const q = shape[(i + 1) % shape.length], a = d(p), b = d(q), t = a / (a - b);
+    return [...(a >= 0 ? [p] : []), ...((a >= 0) !== (b >= 0) ? [{ x: lerp(p.x, q.x, t), y: lerp(p.y, q.y, t) }] : [])];
+  }), pts);
+}
+
+const onStage = p => p.x >= 0 && p.x <= geo.W && p.y >= 0 && p.y <= geo.H;
 
 let spots = {};    // where things are, for the pointer
 
@@ -535,7 +566,8 @@ function draw(v, m) {
     if (sides.length && r.AB * cam.u > 0.6 * fs) tags.push({ r, on, sides });
   });
 
-  back.push(`<path class="tri" d="${path([A, B, C], true)}"/>`);
+  const shape = clip([A, B, C]);
+  if (shape.length) back.push(`<path class="tri" d="${path(shape, true)}"/>`);
 
   /* angles */
   const chip = 0.7 * fs, chipA = { x: A.x - 1.18 * fs, y: A.y - 0.1 * fs }, chipB = { x: B.x + 1.15 * fs, y: B.y - 0.72 * fs };
@@ -554,36 +586,42 @@ function draw(v, m) {
 
   /* sides, each in the color of its place in the fraction */
   const role = seg => Object.keys(ROLE).find(r => SIDES[v.corner][r] === seg), ac = role('AC'), bc = role('BC');
-  const side = (r, P, Q) => line(`side c-${r}${mainHas(r) ? ' is-main' : ''}`, P, Q);
+  const side = (r, P, Q) => { const s = visible(P, Q); return s ? line(`side c-${r}${mainHas(r) ? ' is-main' : ''}`, ...s) : ''; };
   front.push(side(ac, A, C), side(bc, B, C), side('hyp', A, B));
 
   /* corners, and the handle at B */
   const dot = p => `<circle class="dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(0.15 * fs).toFixed(1)}"/>`;
   front.push(dot(A), dot(C), `<circle class="handle-ring" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="${0.52 * fs}"/><circle class="handle" cx="${B.x.toFixed(1)}" cy="${B.y.toFixed(1)}" r="${0.32 * fs}"/>`, square(C, A, B));
 
-  /* Every label is a list of places, best first. arrange() then finds an order in which they all fit. */
+  /*
+   * Every label is a list of places, best first. arrange() then finds an order in which they all fit.
+   * A side that runs off the stage has its name on the part you can see; the last places, inside the triangle, are for that.
+   */
+  const part = (P, Q) => { const s = visible(P, Q, 0); return s && (onStage(P) && onStage(Q) || Math.hypot(s[1].x - s[0].x, s[1].y - s[0].y) > 2 * fs) ? s : null; };
+  const AB = part(A, B), AC = part(A, C), BC = part(B, C), over = { x: A.x + B.x - C.x, y: A.y + B.y - C.y };
   const as = lines => b => ({ ...b, lines });
   const one = (r, len) => [ROLE[r] + ' ' + lengthText(len)], two = (r, len) => [ROLE[r], lengthText(len)];
   const abLock = turning ? 'press ' + (state.hyp ? 'shut' : 'open') : '', ab1 = one('hyp', m.AB), ab2 = two('hyp', m.AB);
   const ac1 = one(ac, m.AC), ac2 = two(ac, m.AC), bc2 = two(bc, m.BC), bcFirst = isLow(C.y - B.y) ? one(bc, m.BC) : bc2;
   const want = {
-    hyp: {
+    hyp: AB && {
       lines: ab1, role: 'hyp', lock: abLock,
-      places: along(A, B, C, ab1, abLock),
-      spare: function* () { yield* along(A, B, C, ab2, abLock).map(as(ab2)); yield* around(A, B, 270 - v.A, ab2, abLock); }
+      places: along(...AB, C, ab1, abLock),
+      spare: function* () { yield* along(...AB, C, ab2, abLock).map(as(ab2)); yield* around(...AB, 270 - v.A, ab2, abLock); yield* along(...AB, over, ab1, abLock); }
     },
-    ac: { lines: ac1, role: ac, places: level(A, C, ac1), spare: () => around(A, C, 90, ac1) },
-    bc: {
+    ac: AC && { lines: ac1, role: ac, places: level(...AC, ac1), spare: function* () { yield* around(...AC, 90, ac1); yield* level(...AC, ac1, true); } },
+    bc: BC && {
       lines: bcFirst, role: bc,
-      places: [...beside(B, C, bcFirst), ...beside(B, C, bc2).map(as(bc2))],
-      spare: () => around(B, C, 0, bc2)
+      places: [...beside(...BC, bcFirst), ...beside(...BC, bc2).map(as(bc2))],
+      spare: function* () { yield* around(...BC, 0, bc2); yield* beside(...BC, bc2, true).map(as(bc2)); }
     }
   };
   const w = textWidth('C') + 0.12 * fs, dx = 0.26 * fs + w / 2, dy = 0.8 * fs;
-  want.C = { lines: ['C'], places: [[dx, -0.06 * fs], [dx * 0.8, dy * 0.8], [dx * 0.8, -dy * 0.8], [0, dy]].map(([x, y]) => box(C.x + x, C.y + y, w, 0.82 * fs)) };
+  if (onStage(C)) want.C = { lines: ['C'], places: [[dx, -0.06 * fs], [dx * 0.8, dy * 0.8], [dx * 0.8, -dy * 0.8], [0, dy]].map(([x, y]) => box(C.x + x, C.y + y, w, 0.82 * fs)) };
 
   for (const [key, b] of Object.entries(arrange(want))) {
     const t = want[key];
+    if (b.cost > 4 && !ui.zoom && v.AB > FIT.max) continue;       // so little of the side can be seen that its name has no place
     if (b.lead) front.push(line('lead c-' + t.role, b.lead.from, b.lead.to));
     labels.push(textAt(b, t.lines, key === 'C' ? 'pt-name' : 'side-name c-' + t.role, t.lock));
   }
@@ -708,6 +746,7 @@ function renderControls(v, m) {
   press('[data-corner]', d => d.corner === state.corner);
   press('[data-deg]', d => +d.deg === m.angle);
   $('namesToggle').checked = ui.names;
+  $('zoomToggle').checked = ui.zoom;
   /* both sets of controls keep their room, so nothing below them jumps */
   $('sizeCtl').classList.toggle('is-empty', !size);
   $('angleCtl').classList.toggle('is-empty', size);
@@ -844,6 +883,7 @@ slider.addEventListener('change', () => {
   if (sliding) endGesture();
   sliding = false;
   ui.live = false;
+  remind();
   render();
 });
 
@@ -922,15 +962,18 @@ function follow() {
   const x = (drag.p.x + drag.off.x - cam.ax) / cam.u, y = (cam.ay - drag.p.y - drag.off.y) / cam.u, q = cam.square;
   if (drag.kind === 'angle') state.A = clamp(Math.round(Math.atan2(y, x) * 180 / Math.PI), ANGLE.min, ANGLE.max);
   if (drag.kind === 'angle' && state.hyp) return;
-  let n = Math.max(0.5, Math.round((x * Math.cos(rad(state.A)) + y * Math.sin(rad(state.A))) / q * 10) / 10);     // in tenths of a square
+  const c = Math.cos(rad(state.A)), s = Math.sin(rad(state.A)), edge = 0.6 * geo.fs;
+  let n = Math.round((x * c + y * s) / q * 10) / 10;     // in tenths of a square
   if (Math.abs(n - Math.round(n)) < 0.11) n = Math.round(n);
+  if (!ui.zoom) n = Math.min(n, Math.floor(Math.min((geo.W - edge - cam.ax) / c, (cam.ay - edge) / s) / cam.u / q * 10) / 10);     // B stays where you can get hold of it again
+  n = Math.max(0.5, n);
   state.AB = tidy(clamp(n * q, LIMIT.min, LIMIT.max));
   ui.note = state.AB === LIMIT.max || state.AB === LIMIT.min ? `AB can go ${state.AB === LIMIT.max ? 'up' : 'down'} to ${fmt(state.AB).t} here.` : '';
 }
 
 /** How fast the drawing should zoom while B is held: out past 12 squares or at the edge of the stage, in when B is close to A. */
 function urge() {
-  if (!drag || !drag.moved || drag.kind === 'move' || (drag.kind === 'angle' && state.hyp)) return 0;
+  if (!ui.zoom || !drag || !drag.moved || drag.kind === 'move' || (drag.kind === 'angle' && state.hyp)) return 0;
   const m = solve(state), B = pt(m.AC, m.BC), size = state.AB * cam.u / geo.base, edge = 0.6 * geo.fs;
   const out = Math.max((size - FIT.max - 0.5) / 3, (B.x - geo.W + edge) / (2 * geo.fs), (edge - B.y) / (2 * geo.fs)), inward = (2.4 - size) / 2.4;
   if (out > 0) return state.AB < LIMIT.max ? Math.min(1.5, 0.35 + out) : 0;
@@ -961,6 +1004,7 @@ function drop(ev) {
     if (motion) { cancelAnimationFrame(motion); motion = 0; }
     refit();
     endGesture();
+    if (d.kind !== 'move') remind();
     render();
   } else if (ev.type !== 'pointercancel') pressed(d.hit);
 }
@@ -998,6 +1042,17 @@ svg.addEventListener('keydown', ev => {
 /* Labels only. The drawing, the angle and the saved triangles stay as they are. */
 $('namesToggle').addEventListener('change', ev => { ui.names = ev.target.checked; render(); });
 
+/* The same triangle at another scale. */
+$('zoomToggle').addEventListener('change', ev => {
+  endGesture();
+  ui.zoom = ev.target.checked;
+  ui.note = '';
+  const from = shown();
+  Object.assign(state, fit(state));
+  remind();
+  travel(from, false);
+});
+
 ratiosEl.addEventListener('click', ev => {
   const b = ev.target.closest('[data-main]');
   if (!b || +b.dataset.main === state.main) return;
@@ -1018,7 +1073,7 @@ undoBtn.addEventListener('click', () => {
   travel(from);
 });
 
-/* The choice to show or hide the names stays; everything else goes back, and Undo brings it back. */
+/* The two check boxes at the top stay as they are; everything else goes back, and Undo brings it back. */
 $('resetBtn').addEventListener('click', () => { ui.table = false; ui.hl = null; go(() => { state = fresh(); }); ui.before = null; render(); });
 
 const help = $('helpDialog');

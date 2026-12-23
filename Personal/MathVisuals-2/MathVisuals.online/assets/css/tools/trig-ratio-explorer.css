@@ -2,7 +2,7 @@
    Trig Ratio Explorer — tool styles
    ---------------------------------------------------------------------
    Side by side when wider than 950px:
-     left   .tr-head   title
+     left   .tr-head   title, Auto zoom
             .tr-panel  what changes → the fractions, or the saved
                        triangles in place of the fractions
      right  .tr-bar    Show sin, cos, tan · Freeze · Saved, then
@@ -52,6 +52,8 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   grid-area: head;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3) 0;
 }
 
@@ -94,7 +96,7 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   overflow-y: auto;
 }
 
-/* ---------- Show sin, cos, tan ---------- */
+/* ---------- Check boxes: Show sin, cos, tan; Auto zoom; Lock hypotenuse ---------- */
 
 .names {
   display: flex;

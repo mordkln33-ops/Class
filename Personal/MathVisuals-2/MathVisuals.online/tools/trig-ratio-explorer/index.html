@@ -41,10 +41,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
   <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
-  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=0ce5f13d">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=71484bbe">
 
   <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
-  <script src="../../assets/js/tools/trig-ratio-explorer.js?v=baf2924b" defer></script>
+  <script src="../../assets/js/tools/trig-ratio-explorer.js?v=11424fc1" defer></script>
   <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
 
   <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
@@ -176,6 +176,7 @@
 
       <header class="tr-head">
         <h1>Trig Ratio Explorer</h1>
+        <label class="names"><input type="checkbox" id="zoomToggle">Auto zoom</label>
       </header>
 
       <div class="tr-bar">
@@ -284,11 +285,13 @@
           becomes 6/12. The value is still 0.5.</p>
 
         <h3>Size</h3>
-        <p>The angles are locked. Drag the blue dot, type any length for AB, or use −, +, ÷ 2 and × 2. The triangle
-          always fits: when AB gets longer than 12 squares, the drawing zooms out and a corner says what one square is
-          worth, for example “1 square = 2”. To keep going in one drag, hold the dot near the edge.</p>
-        <p>× 2 from AB = 10 gives a picture that looks almost the same as before, because the drawing zoomed out. Press
-          <em>Freeze</em> first, and the old triangle stays inside the new one at the same scale, half as long.</p>
+        <p>The angles are locked. Drag the blue dot, type any length for AB, or use −, +, ÷ 2 and × 2. One square is always 1,
+          so a side twice as long looks twice as long. When the triangle gets too big for the screen, drag it to
+          see the other end, or turn on <em>Auto zoom</em>.</p>
+        <p>With <em>Auto zoom</em> on, the whole triangle always fits, and a corner says what one square is worth, for example
+          “1 square = 2”. Now × 2 from AB = 10 gives a picture that looks almost the same as before, because the drawing
+          zoomed out. Press <em>Freeze</em> first, and the old triangle stays inside the new one at the same scale, half as
+          long. To keep growing it in one drag, hold the dot near the edge.</p>
 
         <h3>Angle, with or without the lock</h3>
         <p>With <em>Lock hypotenuse</em> on, AB keeps its length while the angle changes. As the chosen angle grows, the

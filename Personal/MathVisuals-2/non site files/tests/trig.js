@@ -1,11 +1,11 @@
-/* Trig Ratio Explorer: the math, the two locks, any size, moving the triangle, saved triangles, keyboard, touch, layout.
+/* Trig Ratio Explorer: the math, the two locks, any size, Auto zoom on and off, moving the triangle, saved triangles, keyboard, touch, layout.
    node trig.js            everything
    node trig.js math,sweep any part of the names at the bottom
    Every job returns how many checks ran and the ones that failed; "bad": [] means it passed. */
 const { open, shot, run, VP } = require('./lib');
 const U = '/tools/trig-ratio-explorer/';
 
-/* one page, with helpers and a list of failed checks */
+/* one page, with helpers and a list of failed checks; { zoom: true } turns Auto zoom on first */
 async function lab(b, o = {}, go) {
   const { page: p, ctx, problems } = await open(b, o.url || U, o);
   const bad = []; let checks = 0;
@@ -36,6 +36,7 @@ async function lab(b, o = {}, go) {
     /* the whole triangle and its letters are on the stage */
     inside: () => p.evaluate(() => { const [A, B, C] = spots.tri, a = spots.A[1], b = spots.B[0]; return [A, B, C, a, b].every((q) => q.x > 0 && q.y > 0 && q.x < geo.W && q.y < geo.H); }),
   };
+  if (o.zoom) { await p.click('#zoomToggle'); await t.rest(); }
   await go(t);
   t.ok('no script problems', !problems.length, problems);
   await ctx.close();
@@ -75,14 +76,14 @@ const simple = job({}, async (t) => {
   const { p } = t, words = () => p.evaluate(() => document.querySelector('.tr-app').innerText + document.querySelector('#helpDialog').textContent);
   t.ok('no modes, no Shape, no triangle ABD', !/Guided|Free\b|Shape|ABD|height/i.test(await words())); t.is('two things to change', await t.read('[data-change]'), ['Size', 'Angle']);
   t.ok('nor in the page', !/ABD|Guided|<em>Free<\/em>|step [1-5]|bend its shape/i.test(await p.content()));
-  t.is('nothing dashed at first', await t.dashes(), []);
+  t.is('nothing dashed at first', await t.dashes(), []); await t.type(6);
   await t.click('[data-times="2"]'); t.is('nor after × 2', await t.dashes(), []); await t.click('[data-change=angle]'); await t.click('[data-deg="60"]'); t.is('nor after a new angle', await t.dashes(), []);
   let up = await t.grab('handle', 40, 40); t.is('nor during a turn', await t.dashes(), []); await up(); up = await t.grab('body', 60, -60); t.is('nor during a move', await t.dashes(), []); await up();
   await t.click('[data-change=size]'); up = await t.grab('handle', -60, 20); t.is('nor during a resize', await t.dashes(), []); await up();
   await p.click('#freezeBtn'); t.is('one dashed outline after Freeze', await t.dashes(), ['saved-line']); await p.click('#undoBtn'); await t.rest(); t.is('Undo takes it away', await t.dashes(), []);
 });
 
-const lock = job({}, async (t) => {
+const lock = job({ zoom: true }, async (t) => {
   const { p } = t; const u = await t.square();
   t.is('in Size the angles are locked', await t.read('.is-soft'), ['All three angles are locked.']); await t.tap('lock'); t.ok('the angle’s padlock explains itself', /Press Angle/.test(await t.note()), await t.note());
   await t.click('[data-change=angle]'); t.is('locked to begin with', [await p.isChecked('#hypLock'), await t.read('#hypNote')], [true, ['AB stays 10.']]);
@@ -104,7 +105,7 @@ const lock = job({}, async (t) => {
   await t.click('#resetBtn'); s = await t.state(); t.is('Start over', [s.hyp, s.change, s.AB, s.A], [true, 'size', 10, 30]); await t.click('#undoBtn'); t.is('and Undo', [(await t.state()).AB, (await t.state()).A], [held, 30]); await shot(p, 'trig-lock');
 });
 
-const size = job({}, async (t) => {
+const size = job({ zoom: true }, async (t) => {
   const { p } = t; const scale = () => t.read('#scale'); let s;
   /* typed */
   for (const [text, AB, square] of [['12', 12, []], ['12.5', 12.5, ['1 square = 2']], ['100', 100, ['1 square = 10']], ['1,000', 1000, ['1 square = 100']], ['250000', 250000, ['1 square = 50,000']], ['1000000', 1000000, ['1 square = 100,000']], ['7', 7, []], ['0.4', 0.4, ['1 square = 0.05']], ['.001', 0.001, ['1 square = 0.0002']]]) {
@@ -127,6 +128,25 @@ const size = job({}, async (t) => {
   await t.click('#resetBtn'); let up = await t.grab('handle', 330, -190); await p.waitForFunction(() => state.AB > 500, null, { timeout: 15000 }); t.ok('held at the edge, AB passes 500', true); t.is('the angle never moved', (await t.state()).A, 30); await shot(p, 'trig-zoomed'); await up(); s = await t.state(); t.ok('settles at a round scale', await t.inside() && s.AB / s.step <= 12, [s.AB, s.step]); t.is('one Undo for all of it', await t.undos(), await p.evaluate(() => past.length)); await t.click('#undoBtn'); t.is('back to 10', [(await t.state()).AB, await scale()], [10, []]);
   const [ax, ay] = await t.xy('A'), [bx, by] = await t.xy('handle'); up = await t.grab('handle', (ax - bx) * 0.9, (ay - by) * 0.9); await p.waitForFunction(() => state.AB < 0.1, null, { timeout: 15000 }); t.ok('held near A, AB goes under 0.1', true); await up(); t.ok('in view again', await t.inside()); await t.click('#undoBtn');
   up = await t.grab('handle', -70, 40); s = await t.state(); t.ok('a short drag: no zoom, tenths, 30°', s.AB < 10 && s.step === 1 && s.A === 30 && Math.abs(s.AB * 10 - Math.round(s.AB * 10)) < 1e-9, [s.AB, s.step]); await up();
+});
+
+/* Auto zoom: off to begin with, and then the scale never changes */
+const zoom = job({}, async (t) => {
+  const { p } = t, u = await t.square(), look = () => p.evaluate(() => ({ step: state.step, scale: scaleEl.hidden, grid: document.querySelector('.grid').getAttribute('d'), len: Math.hypot(spots.tri[1].x - spots.tri[0].x, spots.tri[1].y - spots.tri[0].y), names: [...svg.querySelectorAll('.side-name')].map((e) => e.textContent) })); let s;
+  t.is('off to begin with', await p.isChecked('#zoomToggle'), false); const a = await look();
+  await t.click('[data-times="2"]'); const b = await look(); t.near('× 2 is twice as long on the screen', b.len / a.len, 2, 1e-6); t.is('the grid holds still', [b.step, b.scale, b.grid], [1, true, a.grid]); t.ok('says part of it is off the screen', /off the screen.*Auto zoom/.test(await t.note()), await t.note()); t.is('and names what you can see', b.names, ['hypotenuse 20', 'adjacent ≈ 17.321']);
+  /* drag to see the other end, and back */
+  await t.drag('A', -400, 0).catch(() => {}); s = await p.evaluate(() => spots.tri.map((q) => q.x > 0 && q.x < geo.W && q.y > 0 && q.y < geo.H)); t.is('dragged: B and C in view, A not', s, [false, true, true]); t.is('the note is gone', await t.note(), ''); await shot(p, 'trig-off-screen');
+  await t.drag('body', 3000, 0); t.ok('and A comes back', await p.evaluate(() => onStage(spots.tri[0]))); 
+  /* on: it fits. off: the old scale */
+  const n = await t.undos(), v = await t.values(); await t.click('#zoomToggle'); t.is('on: all of it, 1 square = 2', [await t.inside(), await t.read('#scale'), (await t.state()).AB, await t.values()], [true, ['1 square = 2'], 20, v]); await t.click('#zoomToggle'); t.is('off: one square is 1 again', [(await look()).step, (await look()).scale, (await t.state()).AB], [1, true, 20]); t.is('it is a view, not a change', await t.undos(), n);
+  await t.click('#zoomToggle'); await t.type(1000); await t.click('#zoomToggle'); await t.click('#undoBtn'); t.is('Undo after switching', [(await t.state()).AB, (await look()).step], [20, 1]); await t.click('#zoomToggle'); await t.click('#resetBtn'); t.is('Start over keeps the choice', await p.isChecked('#zoomToggle'), true); await t.click('#zoomToggle');
+  /* any size can still be typed */
+  for (const AB of [100, 1000000, 0.4, 0.001]) { await t.type(AB); s = await look(); t.is('type ' + AB, [(await t.state()).AB, s.step, await t.values()], [AB, 1, ['0.5', '0.866', '0.577']]); t.ok(AB + ': a note', (AB > 1 ? /off the screen/ : /tiny/).test(await t.note()), await t.note()); }
+  await t.type(1000000); t.ok('lines are drawn only where they show', await p.evaluate(() => Math.max(...[...svg.querySelectorAll('.side, .tri')].flatMap((e) => e.getAttribute('d').match(/-?[\d.]+/g).map((x) => Math.abs(x)))) < 2000));
+  /* dragging B: no zoom, and B can always be reached again */
+  await t.click('#resetBtn'); await t.drag('handle', 3000, -3000); s = await t.state(); t.ok('B stops at the edge of the drawing', s.AB > 14 && s.step === 1 && await p.evaluate(() => onStage(spots.handle)), s.AB); await t.drag('handle', -3 * u, 2 * u); t.ok('and comes back', (await t.state()).AB < s.AB); await t.drag('handle', -3000, 3000); t.is('smallest by dragging', [(await t.state()).AB, (await t.state()).step], [0.5, 1]);
+  await t.click('#resetBtn'); await t.click('[data-change=angle]'); await p.click('#hypLock'); await t.drag('handle', 100, -3000); s = await t.state(); t.ok('unlocked: the same', s.step === 1 && await p.evaluate(() => onStage(spots.handle)), [s.A, s.AB]); await t.click('#resetBtn'); await t.click('[data-change=angle]'); await p.click('#hypLock'); await p.focus('#slider'); await p.keyboard.press('End'); await t.rest(); t.ok('the slider says so too', /off the screen/.test(await t.note()), await t.note());
 });
 
 const move = job({}, async (t) => {
@@ -164,7 +184,7 @@ const saved = job({}, async (t) => {
 
 const keyboard = job({}, async (t) => {
   const { p } = t, on = () => p.evaluate(() => document.activeElement.id || document.activeElement.dataset.key || Object.entries(document.activeElement.dataset).flat().join('-'));
-  await p.focus('#namesToggle'); const order = [await on()]; for (let i = 0; i < 20; i++) { await p.keyboard.press('Tab'); order.push(await on()); if (order.at(-1) === 'r2') break; }
+  await p.focus('#namesToggle'); const order = [await on()]; t.is('Auto zoom comes just before', await p.evaluate(() => { const f = [...document.querySelectorAll('.tr-app input, .tr-app button')]; return f[f.indexOf(document.activeElement) - 1].id; }), 'zoomToggle'); for (let i = 0; i < 20; i++) { await p.keyboard.press('Tab'); order.push(await on()); if (order.at(-1) === 'r2') break; }
   t.is('Tab order', order, ['namesToggle', 'freezeBtn', 'helpBtn', 'undoBtn', 'resetBtn', 'fig', 'change-size', 'change-angle', 'corner-A', 'corner-B', 'by--1', 'sizeBox', 'by-1', 'times-0.5', 'times-2', 'r0', 'r1', 'r2']);
   /* move with the arrow keys */
   await p.focus('#fig'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); let s = await t.state(); t.is('arrows move it a square', [s.x, s.y], [1, 2]); t.ok('and it is read out', /moved up/.test(await p.textContent('#live')), await p.textContent('#live')); t.ok('the keyboard sees where it is', await p.evaluate(() => { const c = getComputedStyle(svg); return svg.matches(':focus-visible') && parseFloat(c.outlineWidth) >= 3; }));
@@ -187,7 +207,7 @@ const touch = job({ vp: 'phone' }, async (t) => {
 });
 
 /* less motion: no in-between frames */
-const calmJob = job({}, async (t) => { const { p } = t;
+const calmJob = job({ zoom: true }, async (t) => { const { p } = t;
   await p.evaluate(() => { window.frames = 0; const d = draw; draw = (...a) => { frames++; return d(...a); }; }); await t.click('[data-times="2"]'); const many = await p.evaluate(() => frames); t.ok('otherwise it glides', many > 5, many);
   await p.emulateMedia({ reducedMotion: 'reduce' }); await p.evaluate(() => { frames = 0; }); await p.click('[data-times="2"]'); t.is('jumps straight there', [await p.evaluate(() => frames), (await t.state()).AB], [1, 40]);
   const up = await t.grab('handle', 420, -240); await p.waitForFunction(() => state.AB > 200, null, { timeout: 15000 }); t.ok('holding at the edge still works, in steps', await p.evaluate(() => frames) < 40, await p.evaluate(() => frames)); await up(); });
@@ -202,24 +222,26 @@ const sweep = (vp) => job({ vp }, async (t) => {
     const poly = (e) => { const b = e.getBBox(), m = e.getCTM(), h = b.height * 0.3, q = [[b.x, b.y + h * 0.75], [b.x + b.width, b.y + h * 0.75], [b.x + b.width, b.y + b.height - h * 0.6], [b.x, b.y + b.height - h * 0.6]]; return q.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]); };
     const sat = (P, Q) => { let d = Infinity; for (const K of [P, Q]) for (let i = 0; i < K.length; i++) { const [a, b] = [K[i], K[(i + 1) % K.length]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1e-6) continue; const n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], f = (S) => { const v = S.map((p) => p[0] * n[0] + p[1] * n[1]); return [Math.min(...v), Math.max(...v)]; }, [x, y] = [f(P), f(Q)]; d = Math.min(d, Math.min(x[1], y[1]) - Math.max(x[0], y[0])); if (d <= 0) return 0; } return d; };
     const kind = (e) => (e.getAttribute('class') || e.parentNode.getAttribute('class') || '').split(' ')[0], rect = (l, t, r, b) => [[l, t], [r, t], [r, b], [l, b]];
-    const check = (st, at) => {
+    let big = false; const check = (st, at) => {
       Object.assign(state, fresh(), st); Object.assign(state, fit(state)); ui.before = null; const u = geo.base / state.step; if (at) place(state.vx + (at[0] * geo.W - geo.ox) / u, state.vy + (geo.oy - at[1] * geo.H) / u); render(); out.states++;
       const tag = JSON.stringify([st, at]), texts = [...svg.querySelectorAll('text')].map((e) => ({ g: e.parentNode, P: poly(e), k: kind(e) })), lines = [...svg.querySelectorAll('.side')].map((s) => { const c = s.getAttribute('d').match(/-?[\d.]+/g).map(Number); return [[c[0], c[1]], [c[2], c[3]], [c[0], c[1]]]; });
       if (lockAt) { const q = (state.change === 'angle' ? 0.45 : 0.25) * geo.fs; texts.push({ g: null, k: 'padlock', P: rect(lockAt.x - q, lockAt.y - q, lockAt.x + q, lockAt.y + q) }); }
       if (!scaleEl.hidden) { const q = scaleEl.getBoundingClientRect(), z = svg.getBoundingClientRect(); texts.push({ g: scaleEl, k: 'scale', P: rect(q.left - z.left, q.top - z.top, q.right - z.left, q.bottom - z.top) }); }
-      texts.forEach((a, i) => { a.P.forEach(([x, y]) => { const o = Math.max(-x, -y, x - geo.W, y - geo.H); if (o > 0.5) note(out.edge, a.k, tag, o); }); texts.slice(i + 1).forEach((b) => { if (a.g !== b.g) { const d = sat(a.P, b.P); if (d > 1.5) note(out.clash, a.k + '/' + b.k, tag, d); } }); lines.forEach((L) => { const d = sat(L, a.P); if (d > 1.5) note(out.line, a.k, tag, d); }); });
+      texts.forEach((a, i) => { a.P.forEach(([x, y]) => { const o = Math.max(-x, -y, x - geo.W, y - geo.H); if (o > 0.5 && (!big || a.k === 'side-name')) note(out.edge, a.k, tag, o); }); texts.slice(i + 1).forEach((b) => { if (a.g !== b.g) { const d = sat(a.P, b.P); if (d > (big ? 4 : 1.5)) note(out.clash, a.k + '/' + b.k, tag, d); } }); lines.forEach((L) => { const d = sat(L, a.P); if (d > 1.5) note(out.line, a.k, tag, d); }); });
       /* a name's thin line never crosses the triangle */
       const [A, B, C] = spots.tri; svg.querySelectorAll('.lead').forEach((e) => { const p = e.getPointAtLength(e.getTotalLength()), c = e.classList; const inside = p.x < C.x - 1 && p.y < A.y - 1 && (p.x - A.x) * (A.y - B.y) > (A.y - p.y) * (B.x - A.x) + 1; if (inside) note(out.far, [...c].join(' '), tag, 9); });
       const q = document.querySelector('.tr-panel'), w = q.scrollWidth - q.clientWidth; if (w > 0) note(out.panel, 'sideways', tag, w); if (innerWidth > 950 && q.scrollHeight - q.clientHeight > 1) note(out.panel, 'down', tag, q.scrollHeight - q.clientHeight);
       ratiosEl.querySelectorAll('.ratio-line').forEach((l) => { const r = l.getBoundingClientRect(); [...l.children].forEach((c, i, all) => { const x = c.getBoundingClientRect(); if (x.right > r.right + 1) note(out.panel, 'ratio cut off', tag, x.right - r.right); const y = all[i + 1] && all[i + 1].getBoundingClientRect(); if (y && y.left < x.right - 0.5) note(out.panel, 'ratio parts touch', tag, x.right - y.left); }); });
     };
     const spotsOn = [null, [0, 0], [1, 0], [1, 1], [0.5, 0.5]];
-    for (const corner of ['A', 'B']) for (let A = 15; A <= 75; A += 5) for (const AB of [4.8, 6, 8.3, 12, 0.0067, 98765]) spotsOn.forEach((at, i) => { check({ change: 'size', corner, A, AB, main: i % 3 }, at); check({ change: 'angle', hyp: i % 2 === 0, corner, A, AB, main: (i + 1) % 3 }, at); });
+    /* Auto zoom off: small ones, and ones that run off the screen, where a name without a place is left out */
+    ui.zoom = false; for (const corner of ['A', 'B']) for (let A = 15; A <= 75; A += 5) for (const AB of [2, 3, 4, 5.5, 14, 20, 777]) { big = AB > 12; for (const at of [null, [-0.4, 1], [0.5, 1.5]]) for (const change of ['size', 'angle']) check({ change, corner, A, AB }, AB > 12 ? at : at && [0.5, 0.5]); } big = false;
+    ui.zoom = true; for (const corner of ['A', 'B']) for (let A = 15; A <= 75; A += 5) for (const AB of [4.8, 6, 8.3, 12, 0.0067, 98765]) spotsOn.forEach((at, i) => { check({ change: 'size', corner, A, AB, main: i % 3 }, at); check({ change: 'angle', hyp: i % 2 === 0, corner, A, AB, main: (i + 1) % 3 }, at); });
     /* the longest numbers there are */
     for (const corner of ['A', 'B']) for (const A of [15, 30, 37, 45, 62, 75]) for (const AB of [0.001, 0.00137, 43.217, 999.99, 1234.567, 99999, 1000000]) for (const main of [0, 1, 2]) check({ corner, A, AB, main }, null);
     return out;
   });
-  t.ok('words on words', !Object.keys(r.clash).length, r.clash); t.ok('words on lines', !Object.keys(r.line).length, r.line); t.ok('words past the edge', !Object.keys(r.edge).length, r.edge); t.ok('names on their own side', !Object.keys(r.far).length, r.far); t.ok('panel', !Object.keys(r.panel).length, r.panel); t.ok('states', r.states > 1500, r.states);
+  t.ok('words on words', !Object.keys(r.clash).length, r.clash); t.ok('words on lines', !Object.keys(r.line).length, r.line); t.ok('words past the edge', !Object.keys(r.edge).length, r.edge); t.ok('names on their own side', !Object.keys(r.far).length, r.far); t.ok('panel', !Object.keys(r.panel).length, r.panel); t.ok('states', r.states > 2500, r.states);
 });
 
 /* sizes, targets, sideways scrolling, what is in view */
@@ -247,6 +269,6 @@ const visit = job({ url: '/' }, async (t) => {
   await p.click('.breadcrumb a:has-text("Geometry")'); await p.waitForURL(/#geometry$/); t.ok('breadcrumb goes to Geometry', true);
 });
 
-run({ math, simple, lock, size, move, saved, keyboard, touch, calm: calmJob, window: windowSize, visit,
+run({ math, simple, lock, size, zoom, move, saved, keyboard, touch, calm: calmJob, window: windowSize, visit,
   'sweep-laptop': sweep('laptop'), 'sweep-wide': sweep('tabletWide'), 'sweep-phone': sweep('phone'), 'sweep-tablet': sweep('tablet'),
   'layout-laptop': layout('laptop'), 'layout-dark': layout('laptop', 'dark'), 'layout-hd': layout('hd'), 'layout-wide': layout('tabletWide'), 'layout-tablet': layout('tablet', 'dark'), 'layout-phone': layout('phone'), 'layout-phonedark': layout('phone', 'dark'), 'layout-zoom': layout('zoom200') });

@@ -1,0 +1,248 @@
+/* =====================================================================
+   Trig practice — the other half of the Trig Ratio Explorer page
+   ---------------------------------------------------------------------
+   Same grid as the explorer (.tr-app):
+     left   .tr-modes  Explore | Practice, Show sin, cos, tan
+            .tp-head   skill, Settings
+            .tp-panel  question → answer or steps → Hint, Back, Next step
+                       (or the settings, in the same place)
+     right  .tp-bar    ‹ 1 of 10 ›, Another like this, How it works …
+            .tp-stage  the drawing
+   Sides stay plain until a step names them. Then they get the colors
+   the explorer uses: opposite violet, adjacent teal, hypotenuse ink,
+   the angle orange.
+   ===================================================================== */
+
+.tp { display: contents; }
+
+.tp-names { grid-area: modes; align-self: start; justify-self: end; margin: var(--space-2) var(--space-3) 0 0; }
+
+.is-practice .tr-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+.tp-head { grid-area: head; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+.tp-head select { flex: 1 1 8rem; min-width: 0; padding-block: 0; font-weight: var(--fw-bold); border-color: var(--color-border-strong); }
+.tp-head .btn { flex: none; padding-inline: .8em; font-size: var(--fs-sm); }
+
+.tp-bar .btn-icon { min-width: var(--tap-target); font-size: var(--fs-xl); }
+.tp-count { min-width: 4.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+
+/* ---------- The panel ---------- */
+
+.tp-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.tp-work { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.tp-work > * { flex: none; }
+
+.tp-question { font-size: calc(var(--fs-board-label) * 1.12); font-weight: var(--fw-bold); line-height: 1.15; text-wrap: balance; }
+.tp-question.is-long { font-size: var(--fs-board-label); line-height: 1.2; text-wrap: pretty; }
+.tp-story { display: block; margin-bottom: .15em; font-size: .92em; font-weight: var(--fw-regular); }
+.tp-note { margin-top: var(--space-1); font-size: var(--fs-md); color: var(--color-ink-soft); }
+
+/* one row for the buttons that move a question along; it never changes place */
+.tp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-soft); }
+.tp-acts .btn { padding-inline: .9em; }
+
+/* ---------- Steps ---------- */
+
+.tp-steps li { scroll-margin: 1rem 0; }
+.tp-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.tp-step {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: .08em .35em .12em .5em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  line-height: 1.14;
+  text-align: left;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  border-left: var(--border-width-accent) solid transparent;
+  cursor: pointer;
+}
+
+.tp-step:hover { background: var(--color-surface-2); }
+.tp-step[aria-pressed="true"] { background: var(--color-surface); border-left-color: var(--color-accent); }
+.tp-step:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.tp-say, .tp-math { display: block; }
+/* the reason for a line of algebra, beside it */
+.tp-step:has(.tp-why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6em; }
+.tp-why { font-size: var(--fs-md); color: var(--color-ink-soft); }
+.tp-say { font-size: .82em; line-height: 1.2; }
+.tp-math { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.tp-math .stacked { font-size: .8em; margin-block: .06em; }
+.tp-step.is-end .tp-math { font-size: var(--fs-board); }
+.tp-panel sup { font-size: .6em; line-height: 0; }
+
+/* ---------- Answers ---------- */
+
+.tp-choices { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); padding: 3px; }
+.tp-choices.is-list { grid-template-columns: 1fr; }
+
+.tp-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: max(var(--tap-target), 1.7em);
+  padding: .15em .3em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.is-list .tp-choice { justify-content: flex-start; padding-inline: .6em; text-align: left; }
+.tp-choice:hover:not([aria-disabled="true"], .is-wrong) { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.tp-choice[aria-disabled="true"] { cursor: default; }
+.tp-choice i { font-style: normal; }
+.tp-choice.is-right { color: var(--color-success); background: var(--color-success-soft); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.tp-choice.is-wrong { color: var(--color-danger); background: var(--color-danger-soft); border-color: currentColor; }
+
+.tp-type { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: 3px; font-size: var(--fs-board); font-weight: var(--fw-bold); }
+.tp-type .size-box { flex: 0 1 4.6em; height: 1.45em; font-size: 1em; }
+.tp-type .btn { margin-left: .3em; font-size: var(--fs-lg); }
+
+/* building a fraction: a place for the top, a place for the bottom, and the three sides */
+.tp-build { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .4em; padding: 3px; font-size: var(--fs-board-label); font-weight: var(--fw-bold); }
+.tp-frac { position: relative; display: inline-flex; flex-direction: column; gap: 13px; }
+.tp-frac::after { content: ""; position: absolute; left: -3px; right: -3px; top: calc(50% - 1.5px); height: 3px; background: var(--color-ink); }
+.tp-slot { min-width: 2.6em; min-height: max(var(--tap-target), 1.4em); padding: 0 .3em; font: inherit; line-height: 1.1; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+.tp-slot[aria-pressed="true"] { background: var(--color-accent-soft); border: 3px solid var(--color-accent); }
+.tp-slot[aria-disabled="true"] { cursor: default; border-style: solid; }
+.tp-sides { display: inline-flex; gap: var(--space-2); }
+.tp-sides .tp-choice { min-width: 2.4em; }
+.tp-build .btn { font-size: var(--fs-lg); }
+
+.tp-msg { padding: .45em .7em; font-size: var(--fs-lg); line-height: 1.32; background: var(--color-surface); border-left: var(--border-width-accent) solid var(--color-accent); }
+.tp-msg:empty { display: none; }
+.tp-msg.is-wrong { border-color: var(--color-danger); }
+.tp-msg.is-form { border-color: var(--color-warning); }
+.tp-msg.is-right { font-size: var(--fs-board-label); font-weight: var(--fw-bold); border-color: var(--color-success); }
+
+/* ---------- Settings ---------- */
+
+.tp-settings fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.tp-settings legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.pill input:hover + span { background: var(--color-surface-2); }
+.pill input:checked + span { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.pill input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.pc-note { font-size: var(--fs-sm); color: var(--color-ink-soft); padding-top: var(--space-1); }
+.tp-settings summary { display: flex; align-items: center; min-height: var(--tap-target); padding: 3px; font-weight: var(--fw-bold); color: var(--color-accent); cursor: pointer; }
+.tp-settings summary::before { content: "+"; width: 1.1em; font-size: 1.3em; line-height: 1; }
+.tp-settings details[open] summary::before { content: "−"; }
+.tp-settings summary::-webkit-details-marker { display: none; }
+.tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) 3px 3px; border-top: var(--border-width) solid var(--color-border-soft); }
+.tp-code label { font-weight: var(--fw-bold); }
+.tp-code .size-box { flex: 1 1 11rem; font-size: var(--fs-lg); }
+.tp-code p { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-ink-soft); }
+
+#tpPrint { width: min(34rem, calc(100vw - 2rem)); }
+.tp-print { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- The drawing ---------- */
+
+.tp-stage { font-size: calc(var(--fs-board-label) * 1.2); }
+#tpFig { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.is-tap #tpFig { cursor: pointer; }
+/* the script keeps this strip free */
+#tpExplore { position: absolute; right: var(--space-4); bottom: var(--space-3); }
+
+/* also used on paper, so nothing here depends on the stage */
+.sheet { --tr-opp: #6d28d9; --tr-adj: #0f766e; --tr-hyp: #000; --tr-angle: #c2410c; }
+.sheet .tp-fig { --sw: 1.6px; }
+.sheet .tp-fig .right-mark, .sheet .tp-fig .arc { stroke-width: 1.2px; }
+.tp-fig { --sw: max(3px, .1em); }
+.tp-fig text {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: .2em;
+  stroke-linejoin: round;
+  fill: var(--color-ink);
+}
+
+.tp-fig path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tp-fig .tri { fill: var(--color-accent-soft); fill-opacity: .5; }
+.tp-fig .side { stroke: var(--color-ink); stroke-width: var(--sw); }
+.tp-fig .side.is-main { stroke-width: calc(var(--sw) * 2); }
+.tp-fig .side.is-picked { stroke: var(--color-accent); stroke-width: calc(var(--sw) * 2.4); }
+.tp-fig .side.c-opp { stroke: var(--tr-opp); }
+.tp-fig .side.c-adj { stroke: var(--tr-adj); }
+.tp-fig .thin { stroke: var(--color-ink-muted); stroke-width: max(2px, .05em); }
+.tp-fig .thin.is-main { stroke: var(--color-ink); stroke-width: max(4px, .13em); }
+.tp-fig .ghost { stroke: var(--color-ink-muted); stroke-width: max(2px, .06em); stroke-dasharray: .28em .24em; }
+.tp-fig .scene { stroke: var(--color-ink-muted); stroke-width: max(2px, .05em); }
+.tp-fig .scene.is-hatch { stroke-width: max(1px, .03em); }
+.tp-fig .side-name.c-opp { fill: var(--tr-opp); }
+.tp-fig .side-name.c-adj { fill: var(--tr-adj); }
+.tp-fig .letter { fill: var(--color-ink-muted); }
+.tp-fig .letter.is-hl { fill: var(--color-ink); }
+.tp-fig .dot { fill: var(--color-ink); }
+.tp-fig .wedge.is-on { fill: var(--tr-angle); fill-opacity: .22; }
+.tp-fig .arc { stroke: var(--color-ink-muted); stroke-width: max(2px, .06em); }
+.tp-fig .arc.is-on { stroke: var(--tr-angle); stroke-width: max(3px, .1em); }
+.tp-fig .arc.is-hl { stroke-width: max(5px, .19em); }
+.tp-fig .deg.is-on { fill: var(--tr-angle); }
+.tp-fig .right-mark { stroke: var(--color-ink); stroke-width: max(2px, .07em); }
+.tp-fig .right-mark.is-hl { stroke: var(--color-accent); stroke-width: max(4px, .15em); }
+
+/* ---------- A bar of two rows: it stands beside both rows on the left ---------- */
+
+@media (min-width: 951px) and (max-width: 1320px) {
+  .is-practice { grid-template-areas: "modes bar" "head bar" "panel stage"; }
+}
+
+/* ---------- Tablets held upright, and phones: one column ---------- */
+
+@media (max-width: 950px) {
+  .is-practice .tr-stage { height: clamp(15rem, 38vh, 30rem); }
+  .tr-app { position: relative; }
+  .tp-names { position: absolute; top: 0; right: 0; }
+  .tp-head { padding-bottom: var(--space-1); }
+  /* question, drawing, then the rest */
+  .tp-panel:not(.tp-settings) { display: contents; }
+  .tp-ask { padding: var(--space-3); order: 1; }
+  .tp-stage { order: 2; }
+  .tp-work { overflow: visible; }
+  .tp-steps li { scroll-margin-bottom: 5rem; }
+  .tp-panel:not(.tp-settings) > .tp-work { order: 3; padding: var(--space-3); }
+  .tp-panel:not(.tp-settings) > .tp-acts { order: 4; position: sticky; bottom: 0; z-index: 5; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
+  .tp-question { font-size: var(--fs-xl); }
+  .tp-question.is-long { font-size: var(--fs-lg); }
+  .tp-step, .tp-choice, .tp-msg.is-right { font-size: var(--fs-lg); }
+  .tp-step.is-end .tp-math, .tp-type { font-size: var(--fs-xl); }
+  .tp-say { font-size: 1em; }
+  .tp-msg { font-size: var(--fs-md); }
+}
+
+@media (max-width: 620px) {
+  .tp-names { padding: 0 .5em; }
+  .tp-bar .tool-actions { order: 2; }
+  .tp-acts .btn { flex: 1; padding-inline: .3em; font-size: var(--fs-sm); }
+}

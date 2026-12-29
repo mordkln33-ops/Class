@@ -1320,7 +1320,8 @@ html[data-theme="dark"] .tag {
    Trig Ratio Explorer — tool styles
    ---------------------------------------------------------------------
    Side by side when wider than 950px:
-     left   .tr-head   title, Auto zoom
+     left   .tr-modes  Explore | Practice, Auto zoom
+            .tr-head   title
             .tr-panel  what changes → the fractions, or the saved
                        triangles in place of the fractions
      right  .tr-bar    Show sin, cos, tan · Freeze · Saved, then
@@ -1362,18 +1363,23 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 
 .tr-app {
   display: grid;
-  grid-template: "head bar" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
+  grid-template: "modes bar" auto "head stage" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
   height: 100%;
 }
 
-.tr-head {
-  grid-area: head;
+.tr-modes {
+  grid-area: modes;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3) 0;
+  align-self: start;
 }
+
+.tr-modes .seg button { font-size: var(--fs-md); padding: 0 .8em; }
+
+.tr-head { grid-area: head; padding: var(--space-2) var(--space-3) 0; }
 
 .tr-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
 
@@ -1690,7 +1696,6 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   .tool-frame { height: auto; overflow: visible; }
   .tr-app { display: flex; flex-direction: column; height: auto; }
   .tr-bar, .tr-stage { border-left: 0; }
-  .tr-head { padding-bottom: var(--space-2); }
   .tr-bar { padding-block: var(--space-2); }
   .tr-stage { flex: none; height: min(92vw, max(19rem, 50vh)); font-size: clamp(1rem, 2.9vw, 1.5rem); }
   .tr-panel { padding-block: var(--space-3) var(--space-5); overflow: visible; }
@@ -1715,6 +1720,314 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 
 @media (prefers-contrast: more) {
   .tool-frame { --tr-grid: #7d8da5; }
+}
+
+/* =====================================================================
+   Practice sheet: the worksheet and the answer key (practice-sheet.js)
+   ---------------------------------------------------------------------
+   Never on the screen. While it prints, <html> has .is-printing and
+   everything else on the page is left out. The colors are the light
+   theme's, whatever theme is on.
+   ===================================================================== */
+
+.sheet { display: none; }
+
+@media print {
+  html.is-printing, html.is-printing body { height: auto; transition: none; margin: 0; padding: 0; overflow: visible; background: #fff; }
+  html.is-printing body > :not(.sheet) { display: none !important; }
+
+  html.is-printing .sheet {
+    --color-ink: #000;
+    --color-ink-soft: #333;
+    --color-ink-muted: #555;
+    --color-surface: #fff;
+    --color-accent: #000;
+    --color-accent-soft: #eef2f8;
+    display: block;
+    page: sheet;
+    font-family: var(--font-sans);
+    font-size: 11pt;
+    line-height: 1.35;
+    color: #000;
+    color-scheme: light;
+  }
+
+  .sheet :is(h1, p) { margin: 0; }
+  .sheet .stacked { font-size: .95em; }
+  .sheet .stacked > span + span { border-top-width: 1px; }
+  .sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: .3in; margin-bottom: .16in; padding-bottom: .08in; border-bottom: 1.5pt solid #000; }
+  .sheet-head h1 { font-size: 15pt; }
+  .sheet-key { font-size: 13pt; font-weight: 700; }
+  .sheet-line { display: inline-block; min-width: 1.1in; margin: 0 .04in; border-bottom: .75pt solid #000; }
+  .sheet-who .sheet-line:first-of-type { min-width: 2in; }
+  .sheet-who { white-space: nowrap; }
+
+  .sheet-row { display: grid; grid-template-columns: 1fr 1fr; gap: .4in; margin-bottom: .2in; break-inside: avoid; }
+  .sheet-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .1in; }
+  .sheet-no { min-width: .2in; font-size: 12pt; line-height: 1.24; }
+  .sheet-body { display: flex; flex-direction: column; min-width: 0; }
+  .sheet-ask { font-weight: 700; }
+  .sheet-ask .tp-story { font-size: 1em; font-weight: 400; }
+  .sheet-note { font-size: 9.5pt; color: #333; }
+  .sheet-body svg { display: block; max-width: 100%; margin: .06in 0; }
+  .sheet-choices { display: flex; flex-wrap: wrap; gap: .06in .2in; margin: .04in 0 0; padding: 0; list-style: none; }
+  .sheet .sheet-reply { margin-top: auto; }
+  .sheet-steps { margin: .04in 0; padding: 0; font-size: 10pt; list-style: none; }
+  .sheet-steps li { padding: .015in 0; }
+  .sheet-steps b { display: inline-block; font-weight: 700; }
+  .sheet-answer { font-size: 12pt; font-weight: 700; }
+  .sheet-foot { display: flex; justify-content: space-between; margin-top: .1in; padding-top: .06in; font-size: 9pt; color: #333; border-top: .75pt solid #888; }
+
+  @page sheet { margin: .5in; }
+}
+
+/* =====================================================================
+   Trig practice — the other half of the Trig Ratio Explorer page
+   ---------------------------------------------------------------------
+   Same grid as the explorer (.tr-app):
+     left   .tr-modes  Explore | Practice, Show sin, cos, tan
+            .tp-head   skill, Settings
+            .tp-panel  question → answer or steps → Hint, Back, Next step
+                       (or the settings, in the same place)
+     right  .tp-bar    ‹ 1 of 10 ›, Another like this, How it works …
+            .tp-stage  the drawing
+   Sides stay plain until a step names them. Then they get the colors
+   the explorer uses: opposite violet, adjacent teal, hypotenuse ink,
+   the angle orange.
+   ===================================================================== */
+
+.tp { display: contents; }
+
+.tp-names { grid-area: modes; align-self: start; justify-self: end; margin: var(--space-2) var(--space-3) 0 0; }
+
+.is-practice .tr-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+.tp-head { grid-area: head; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+.tp-head select { flex: 1 1 8rem; min-width: 0; padding-block: 0; font-weight: var(--fw-bold); border-color: var(--color-border-strong); }
+.tp-head .btn { flex: none; padding-inline: .8em; font-size: var(--fs-sm); }
+
+.tp-bar .btn-icon { min-width: var(--tap-target); font-size: var(--fs-xl); }
+.tp-count { min-width: 4.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+
+/* ---------- The panel ---------- */
+
+.tp-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.tp-work { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.tp-work > * { flex: none; }
+
+.tp-question { font-size: calc(var(--fs-board-label) * 1.12); font-weight: var(--fw-bold); line-height: 1.15; text-wrap: balance; }
+.tp-question.is-long { font-size: var(--fs-board-label); line-height: 1.2; text-wrap: pretty; }
+.tp-story { display: block; margin-bottom: .15em; font-size: .92em; font-weight: var(--fw-regular); }
+.tp-note { margin-top: var(--space-1); font-size: var(--fs-md); color: var(--color-ink-soft); }
+
+/* one row for the buttons that move a question along; it never changes place */
+.tp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-soft); }
+.tp-acts .btn { padding-inline: .9em; }
+
+/* ---------- Steps ---------- */
+
+.tp-steps li { scroll-margin: 1rem 0; }
+.tp-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.tp-step {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: .08em .35em .12em .5em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  line-height: 1.14;
+  text-align: left;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  border-left: var(--border-width-accent) solid transparent;
+  cursor: pointer;
+}
+
+.tp-step:hover { background: var(--color-surface-2); }
+.tp-step[aria-pressed="true"] { background: var(--color-surface); border-left-color: var(--color-accent); }
+.tp-step:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.tp-say, .tp-math { display: block; }
+/* the reason for a line of algebra, beside it */
+.tp-step:has(.tp-why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6em; }
+.tp-why { font-size: var(--fs-md); color: var(--color-ink-soft); }
+.tp-say { font-size: .82em; line-height: 1.2; }
+.tp-math { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.tp-math .stacked { font-size: .8em; margin-block: .06em; }
+.tp-step.is-end .tp-math { font-size: var(--fs-board); }
+.tp-panel sup { font-size: .6em; line-height: 0; }
+
+/* ---------- Answers ---------- */
+
+.tp-choices { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); padding: 3px; }
+.tp-choices.is-list { grid-template-columns: 1fr; }
+
+.tp-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: max(var(--tap-target), 1.7em);
+  padding: .15em .3em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.is-list .tp-choice { justify-content: flex-start; padding-inline: .6em; text-align: left; }
+.tp-choice:hover:not([aria-disabled="true"], .is-wrong) { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.tp-choice[aria-disabled="true"] { cursor: default; }
+.tp-choice i { font-style: normal; }
+.tp-choice.is-right { color: var(--color-success); background: var(--color-success-soft); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.tp-choice.is-wrong { color: var(--color-danger); background: var(--color-danger-soft); border-color: currentColor; }
+
+.tp-type { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: 3px; font-size: var(--fs-board); font-weight: var(--fw-bold); }
+.tp-type .size-box { flex: 0 1 4.6em; height: 1.45em; font-size: 1em; }
+.tp-type .btn { margin-left: .3em; font-size: var(--fs-lg); }
+
+/* building a fraction: a place for the top, a place for the bottom, and the three sides */
+.tp-build { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .4em; padding: 3px; font-size: var(--fs-board-label); font-weight: var(--fw-bold); }
+.tp-frac { position: relative; display: inline-flex; flex-direction: column; gap: 13px; }
+.tp-frac::after { content: ""; position: absolute; left: -3px; right: -3px; top: calc(50% - 1.5px); height: 3px; background: var(--color-ink); }
+.tp-slot { min-width: 2.6em; min-height: max(var(--tap-target), 1.4em); padding: 0 .3em; font: inherit; line-height: 1.1; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+.tp-slot[aria-pressed="true"] { background: var(--color-accent-soft); border: 3px solid var(--color-accent); }
+.tp-slot[aria-disabled="true"] { cursor: default; border-style: solid; }
+.tp-sides { display: inline-flex; gap: var(--space-2); }
+.tp-sides .tp-choice { min-width: 2.4em; }
+.tp-build .btn { font-size: var(--fs-lg); }
+
+.tp-msg { padding: .45em .7em; font-size: var(--fs-lg); line-height: 1.32; background: var(--color-surface); border-left: var(--border-width-accent) solid var(--color-accent); }
+.tp-msg:empty { display: none; }
+.tp-msg.is-wrong { border-color: var(--color-danger); }
+.tp-msg.is-form { border-color: var(--color-warning); }
+.tp-msg.is-right { font-size: var(--fs-board-label); font-weight: var(--fw-bold); border-color: var(--color-success); }
+
+/* ---------- Settings ---------- */
+
+.tp-settings fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.tp-settings legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.pill input:hover + span { background: var(--color-surface-2); }
+.pill input:checked + span { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.pill input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.pc-note { font-size: var(--fs-sm); color: var(--color-ink-soft); padding-top: var(--space-1); }
+.tp-settings summary { display: flex; align-items: center; min-height: var(--tap-target); padding: 3px; font-weight: var(--fw-bold); color: var(--color-accent); cursor: pointer; }
+.tp-settings summary::before { content: "+"; width: 1.1em; font-size: 1.3em; line-height: 1; }
+.tp-settings details[open] summary::before { content: "−"; }
+.tp-settings summary::-webkit-details-marker { display: none; }
+.tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) 3px 3px; border-top: var(--border-width) solid var(--color-border-soft); }
+.tp-code label { font-weight: var(--fw-bold); }
+.tp-code .size-box { flex: 1 1 11rem; font-size: var(--fs-lg); }
+.tp-code p { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-ink-soft); }
+
+#tpPrint { width: min(34rem, calc(100vw - 2rem)); }
+.tp-print { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- The drawing ---------- */
+
+.tp-stage { font-size: calc(var(--fs-board-label) * 1.2); }
+#tpFig { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.is-tap #tpFig { cursor: pointer; }
+/* the script keeps this strip free */
+#tpExplore { position: absolute; right: var(--space-4); bottom: var(--space-3); }
+
+/* also used on paper, so nothing here depends on the stage */
+.sheet { --tr-opp: #6d28d9; --tr-adj: #0f766e; --tr-hyp: #000; --tr-angle: #c2410c; }
+.sheet .tp-fig { --sw: 1.6px; }
+.sheet .tp-fig .right-mark, .sheet .tp-fig .arc { stroke-width: 1.2px; }
+.tp-fig { --sw: max(3px, .1em); }
+.tp-fig text {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--color-surface);
+  stroke-width: .2em;
+  stroke-linejoin: round;
+  fill: var(--color-ink);
+}
+
+.tp-fig path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tp-fig .tri { fill: var(--color-accent-soft); fill-opacity: .5; }
+.tp-fig .side { stroke: var(--color-ink); stroke-width: var(--sw); }
+.tp-fig .side.is-main { stroke-width: calc(var(--sw) * 2); }
+.tp-fig .side.is-picked { stroke: var(--color-accent); stroke-width: calc(var(--sw) * 2.4); }
+.tp-fig .side.c-opp { stroke: var(--tr-opp); }
+.tp-fig .side.c-adj { stroke: var(--tr-adj); }
+.tp-fig .thin { stroke: var(--color-ink-muted); stroke-width: max(2px, .05em); }
+.tp-fig .thin.is-main { stroke: var(--color-ink); stroke-width: max(4px, .13em); }
+.tp-fig .ghost { stroke: var(--color-ink-muted); stroke-width: max(2px, .06em); stroke-dasharray: .28em .24em; }
+.tp-fig .scene { stroke: var(--color-ink-muted); stroke-width: max(2px, .05em); }
+.tp-fig .scene.is-hatch { stroke-width: max(1px, .03em); }
+.tp-fig .side-name.c-opp { fill: var(--tr-opp); }
+.tp-fig .side-name.c-adj { fill: var(--tr-adj); }
+.tp-fig .letter { fill: var(--color-ink-muted); }
+.tp-fig .letter.is-hl { fill: var(--color-ink); }
+.tp-fig .dot { fill: var(--color-ink); }
+.tp-fig .wedge.is-on { fill: var(--tr-angle); fill-opacity: .22; }
+.tp-fig .arc { stroke: var(--color-ink-muted); stroke-width: max(2px, .06em); }
+.tp-fig .arc.is-on { stroke: var(--tr-angle); stroke-width: max(3px, .1em); }
+.tp-fig .arc.is-hl { stroke-width: max(5px, .19em); }
+.tp-fig .deg.is-on { fill: var(--tr-angle); }
+.tp-fig .right-mark { stroke: var(--color-ink); stroke-width: max(2px, .07em); }
+.tp-fig .right-mark.is-hl { stroke: var(--color-accent); stroke-width: max(4px, .15em); }
+
+/* ---------- A bar of two rows: it stands beside both rows on the left ---------- */
+
+@media (min-width: 951px) and (max-width: 1320px) {
+  .is-practice { grid-template-areas: "modes bar" "head bar" "panel stage"; }
+}
+
+/* ---------- Tablets held upright, and phones: one column ---------- */
+
+@media (max-width: 950px) {
+  .is-practice .tr-stage { height: clamp(15rem, 38vh, 30rem); }
+  .tr-app { position: relative; }
+  .tp-names { position: absolute; top: 0; right: 0; }
+  .tp-head { padding-bottom: var(--space-1); }
+  /* question, drawing, then the rest */
+  .tp-panel:not(.tp-settings) { display: contents; }
+  .tp-ask { padding: var(--space-3); order: 1; }
+  .tp-stage { order: 2; }
+  .tp-work { overflow: visible; }
+  .tp-steps li { scroll-margin-bottom: 5rem; }
+  .tp-panel:not(.tp-settings) > .tp-work { order: 3; padding: var(--space-3); }
+  .tp-panel:not(.tp-settings) > .tp-acts { order: 4; position: sticky; bottom: 0; z-index: 5; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
+  .tp-question { font-size: var(--fs-xl); }
+  .tp-question.is-long { font-size: var(--fs-lg); }
+  .tp-step, .tp-choice, .tp-msg.is-right { font-size: var(--fs-lg); }
+  .tp-step.is-end .tp-math, .tp-type { font-size: var(--fs-xl); }
+  .tp-say { font-size: 1em; }
+  .tp-msg { font-size: var(--fs-md); }
+}
+
+@media (max-width: 620px) {
+  .tp-names { padding: 0 .5em; }
+  .tp-bar .tool-actions { order: 2; }
+  .tp-acts .btn { flex: 1; padding-inline: .3em; font-size: var(--fs-sm); }
 }
 
   </style>
@@ -1756,18 +2069,24 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   <main id="main">
   <!-- =============================================================
        TOOL: Trig Ratio Explorer
-       Left: what changes, then the fractions or the saved triangles.
-       Right: the triangle, as big as the screen allows.
+       Two halves on one screen, Explore and Practice. In both:
+       left, what you press and read; right, the triangle, as big as
+       the screen allows. [data-explore] is hidden while Practice is on.
        ============================================================= -->
   <div class="tool-frame" id="tool">
     <div class="tr-app">
 
-      <header class="tr-head">
-        <h1>Trig Ratio Explorer</h1>
-        <label class="names"><input type="checkbox" id="zoomToggle">Auto zoom</label>
-      </header>
+      <div class="tr-modes">
+        <div class="seg" role="group" aria-label="Explore or practice">
+          <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+          <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
+        </div>
+        <label class="names" data-explore><input type="checkbox" id="zoomToggle">Auto zoom</label>
+      </div>
 
-      <div class="tr-bar">
+      <header class="tr-head"><h1>Trig Ratio Explorer</h1></header>
+
+      <div class="tr-bar" data-explore>
         <label class="names"><input type="checkbox" id="namesToggle">Show sin, cos, tan</label>
         <button id="freezeBtn" class="btn btn-ghost" type="button">Freeze</button>
         <button id="savedBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="savedBox"></button>
@@ -1779,14 +2098,14 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
       </div>
 
       <!-- ===== the triangle ===== -->
-      <div class="tr-stage" id="stage">
+      <div class="tr-stage" id="stage" data-explore>
         <svg id="fig" role="application" tabindex="0" aria-label="Right triangle ABC with the right angle at C. The arrow keys move it."></svg>
         <p id="scale" class="tr-scale" hidden></p>
         <p id="note" class="tr-note" role="status" hidden></p>
       </div>
 
       <!-- ===== beside it: change, read ===== -->
-      <div class="tr-panel">
+      <div class="tr-panel" data-explore>
         <div class="change">
           <div class="pick">
             <p id="changeName">Change</p>
@@ -1842,6 +2161,68 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
         <div id="savedBox" class="saved" role="region" aria-label="Saved triangles" hidden></div>
         <p id="live" class="sr-only" aria-live="polite"></p>
       </div>
+
+      <!-- ===== Practice: one question at a time, on the same screen ===== -->
+      <section class="tp" id="practice" aria-label="Practice" hidden>
+        <label class="names tp-names"><input type="checkbox" id="tpNames">Show sin, cos, tan</label>
+
+        <div class="tp-head">
+          <label class="sr-only" for="tpSkill">Skill</label>
+          <select id="tpSkill" class="form-control"></select>
+          <button id="tpSettingsBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="tpSettings">Settings</button>
+          <button id="tpPrintBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog">Print</button>
+        </div>
+
+        <div class="tr-bar tp-bar">
+          <button id="tpPrev" class="btn btn-ghost btn-icon" type="button" aria-label="Previous question">‹</button>
+          <p id="tpCount" class="tp-count"></p>
+          <button id="tpNext" class="btn" type="button">Next ›</button>
+          <button id="tpLike" class="btn btn-ghost" type="button">Another like this</button>
+          <div class="tool-actions">
+            <button id="tpHelpBtn" class="btn btn-ghost" type="button">How it works</button>
+            <button id="tpUndo" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+            <button id="tpReset" class="btn btn-ghost" type="button">Start over</button>
+          </div>
+        </div>
+
+        <div class="tr-stage tp-stage" id="tpStage"><svg id="tpFig" class="tp-fig" role="img"></svg><button id="tpExplore" class="btn btn-ghost" type="button" hidden>Explore this triangle</button></div>
+
+        <div class="tp-panel" id="tpPanel">
+          <div class="tp-ask">
+            <p id="tpAsk" class="tp-question"></p>
+            <p id="tpNote" class="tp-note" hidden></p>
+          </div>
+          <div class="tp-work" id="tpScroll">
+            <div id="tpReply"></div>
+            <p id="tpMsg" class="tp-msg" hidden></p>
+            <ol id="tpSteps" class="tp-steps"></ol>
+          </div>
+          <div class="tp-acts">
+            <button id="tpHint" class="btn btn-ghost" type="button">Hint</button>
+            <button id="tpBack" class="btn btn-ghost" type="button" aria-disabled="true">Back</button>
+            <button id="tpStep" class="btn" type="button">Next step</button>
+            <button id="tpAll" class="btn btn-ghost" type="button">Show answer</button>
+          </div>
+        </div>
+
+        <div class="tp-panel tp-settings" id="tpSettings" role="region" aria-label="Settings" hidden>
+          <div class="tp-work">
+            <form id="tpForm" onsubmit="return false"></form>
+            <form id="tpCodeForm" class="tp-code">
+              <label for="tpCode">Set code</label>
+              <input id="tpCode" class="size-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+              <button class="btn btn-ghost" type="submit">Open</button>
+              <p>This code brings back these questions. Type another one to open its set.</p>
+            </form>
+          </div>
+          <p id="tpFormSay" class="tp-msg is-wrong" role="alert"></p>
+          <div class="tp-acts">
+            <button id="tpApply" class="btn btn-primary" type="button">Make a new set</button>
+            <button id="tpCancel" class="btn btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+        <p id="tpLive" class="sr-only" aria-live="polite"></p>
+      </section>
     </div>
 
     <!-- ===== help ===== -->
@@ -1853,6 +2234,28 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
         <li><strong>Freeze</strong> keeps an outline and the numbers of this triangle while you change it.</li>
       </ol>
       <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+
+    <dialog class="help-dialog" id="tpHelp" aria-labelledby="tpHelpTitle">
+      <h2 id="tpHelpTitle">Practice</h2>
+      <ol>
+        <li><strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light up its sides again.</li>
+        <li><strong>Another like this</strong> keeps the kind of question and changes the numbers.</li>
+        <li><strong>Settings</strong> chooses the numbers, where x goes, and whether students pick or type an answer.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+
+    <dialog class="help-dialog tp-settings" id="tpPrint" aria-labelledby="tpPrintTitle">
+      <h2 id="tpPrintTitle">Print this set</h2>
+      <p id="tpPrintSay"></p>
+      <form id="tpPrintForm" onsubmit="return false"></form>
+      <div class="tp-print">
+        <button id="tpPrintSheet" class="btn btn-primary" type="button">Print worksheet</button>
+        <button id="tpPrintKey" class="btn btn-ghost" type="button">Print answer key</button>
+        <button class="btn btn-ghost" type="button" data-close>Close</button>
+      </div>
+      <p class="pc-note">The print preview of the key shows the answers on this screen.</p>
     </dialog>
   </div>
 
@@ -1912,8 +2315,57 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
             three ratios?”</p>
         </div>
 
+        <h2>Practice</h2>
+        <p>Press <em>Practice</em> at the top left. It opens with one worked example, and nothing is given away: the triangle
+          shows 35°, 12 and x. Ask the class, then press <em>Next step</em>. Each step lights up only the sides it uses, and you
+          can press an earlier step to go back to its picture.</p>
+
+        <h3>x/12 or 12/x</h3>
+        <p>The first two questions have the same angle, the same 12 and the same function. Only the place of x is different.</p>
+        <ol>
+          <li><strong>12 is the hypotenuse.</strong> sin(35°) = x/12. One multiplication undoes the division: x = 12 sin(35°) ≈ 6.9.
+            Before you show it, ask, “Can x be more than 12?”</li>
+          <li><strong>12 is the opposite side.</strong> Press <em>Next</em>. sin(35°) = 12/x. Now x is on the bottom, so it takes two
+            moves: x sin(35°) = 12, then x = 12/sin(35°) ≈ 20.9. Ask the same question again.</li>
+          <li><strong>Go back and forth</strong> with ‹ and Next. What you showed is still there. Ask, “What on the triangle tells you
+            which one it is, before you write anything?”</li>
+          <li><strong>One kind at a time.</strong> <em>Settings</em> has <em>x in the fraction</em>: On the top, On the bottom, or Either.
+            <em>Another like this</em> keeps the kind and changes the numbers.</li>
+        </ol>
+
+        <h3>What you can practice</h3>
+        <ul>
+          <li><strong>Before calculating:</strong> name the sides, choose sin, cos or tan, write the ratio, find its value.</li>
+          <li><strong>Calculating:</strong> find a side, find an angle with sin⁻¹, cos⁻¹ or tan⁻¹.</li>
+          <li><strong>Thinking about it:</strong> predict what happens to a ratio when the triangle changes, heights and area in triangles
+            with no right angle, and word problems with ladders, shadows, ramps and eye height.</li>
+          <li><strong>Mixed review</strong> takes turns between all nine.</li>
+        </ul>
+
+        <h3>Three ways to answer</h3>
+        <p>In <em>Settings</em>, choose <em>I show the steps</em>, <em>Multiple choice</em> or <em>Students type</em>. A wrong answer gets a
+          question about that mistake when the number shows what it was, for example a fraction that is upside down or cosine instead of
+          sine. When the number doesn’t show it, the tool doesn’t guess. No scores are kept.</p>
+        <p><em>Supported</em> writes the names of the sides on the drawing. <em>Challenge</em> uses decimals, turns the triangles, and adds a
+          step where it can.</p>
+
+        <h3>Print the same questions</h3>
+        <p><em>Print</em> makes a worksheet from the set on the screen, without answers. The answer key is a separate print with every step.
+          Both have the set code at the bottom. Type that code in <em>Settings</em> on another day, or on another computer, and the same
+          questions come back.</p>
+
         <h2>Frequently asked questions</h2>
         <div class="faq">
+          <details>
+            <summary>Are these real exam questions?</summary>
+            <div><p>No. The page makes them itself from number patterns, so they aren’t copied from any exam, and no exam board has
+              checked or approved them. They use skills that exams like the Regents ask for.</p></div>
+          </details>
+          <details>
+            <summary>A student got a slightly different answer. Why?</summary>
+            <div><p>Usually from rounding too early. The key works with every digit and rounds once, at the end. If the answer is far off,
+              check that the calculator is in degrees.</p></div>
+          </details>
           <details>
             <summary>Why do some numbers have ≈?</summary>
             <div><p>They are rounded, most of them to three decimal places. The tool divides the unrounded lengths and rounds only
@@ -1933,7 +2385,8 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
           <details>
             <summary>Can I use it without a mouse?</summary>
             <div><p>Yes. Tab to the drawing and use the arrow keys to move the triangle. The angle has a slider, AB has a box
-              and buttons, and every other control is a button.</p></div>
+              and buttons, and every other control is a button. In Practice, every side you can press on the drawing is also a
+              button.</p></div>
           </details>
         </div>
       </article>
@@ -1943,8 +2396,8 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
           <h2>At a glance</h2>
           <dl class="facts">
             <div><dt>Grade level</dt><dd>Grades 8–11, Geometry</dd></div>
-            <div><dt>Topics</dt><dd>Similar triangles, side ratios in right triangles, opposite, adjacent and hypotenuse, sine, cosine and tangent, complementary angles</dd></div>
-            <div><dt>Common Core</dt><dd>8.G.A.5, HSG-SRT.A.2, HSG-SRT.A.3, HSG-SRT.C.6, HSG-SRT.C.7</dd></div>
+            <div><dt>Topics</dt><dd>Similar triangles, side ratios in right triangles, opposite, adjacent and hypotenuse, sine, cosine and tangent, complementary angles, finding sides and angles, area from two sides and an angle</dd></div>
+            <div><dt>Common Core</dt><dd>8.G.A.5, HSG-SRT.A.2, HSG-SRT.A.3, HSG-SRT.C.6, HSG-SRT.C.7, HSG-SRT.C.8, HSG-SRT.D.9</dd></div>
             <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
             <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
           </dl>
@@ -1976,6 +2429,9 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
    Angle   changes the two acute angles. The hypotenuse is locked,
            or unlocked with the padlock.
    The whole triangle can be dragged to another place.
+
+   Practice (trig-practice.js) is the other half of the page. It draws with
+   the label engine in section 7 and opens triangles here: see section 17.
 
    Three rules hold everywhere:
    - every number comes from the unrounded geometry in solve(); rounding
@@ -2019,7 +2475,7 @@ const same = (a, b) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs
 function solve({ AB, A, corner }) {
   const AC = AB * Math.cos(rad(A)), BC = AB * Math.sin(rad(A)), onA = corner === 'A';
   const opp = onA ? BC : AC, adj = onA ? AC : BC;
-  return { AB, AC, BC, angle: onA ? A : 90 - A, opp, adj, hyp: AB, q: [opp / AB, adj / AB, opp / adj] };
+  return { AB, AC, BC, corner, angle: onA ? A : 90 - A, opp, adj, hyp: AB, q: [opp / AB, adj / AB, opp / adj] };
 }
 
 /**
@@ -2038,6 +2494,11 @@ function fmt(v) {
 
 /** "10", or "≈ 8.660" for a rounded length. */
 const lengthText = v => { const f = fmt(v); return f.exact ? f.t : '≈ ' + f.t; };
+
+/* Angles are whole degrees here, but a triangle from a practice question can have any angle. */
+const wholeAngle = a => Math.abs(a - Math.round(a)) < 1e-9;
+const degrees = a => (wholeAngle(a) ? Math.round(a) + '°' : '≈ ' + a.toFixed(1) + '°');
+const sayDegrees = a => (wholeAngle(a) ? Math.round(a) : 'about ' + a.toFixed(1)) + ' degrees';
 
 /* What one square can be worth: … 0.5, 1, 2, 5, 10, 20, 50 … */
 const lead = s => Math.round(s / 10 ** Math.floor(Math.log10(s) + 1e-9));
@@ -2456,7 +2917,7 @@ function angleMark(V, a1, a2, text, lock, far, spare, cls) {
     for (let d = r; d < 9 * fs; d += 0.08 * fs) {
       const b = box(V.x + d * Math.cos(mid), V.y - d * Math.sin(mid), w, h * 0.82);
       const ok = b.pts.every(p => {
-        const a = (Math.atan2(V.y - p.y, p.x - V.x) * 180 / Math.PI + 360) % 360;
+        const a = a1 + ((Math.atan2(V.y - p.y, p.x - V.x) * 180 / Math.PI - a1) % 360 + 360) % 360;
         const reach = Math.hypot(p.x - V.x, p.y - V.y), clear = Math.asin(Math.min(1, 0.13 * fs / reach)) * 180 / Math.PI;
         return a > a1 + clear && a < a2 - clear && reach > r + 0.08 * fs && side(p) * home / len > 0.12 * fs;
       });
@@ -2540,8 +3001,8 @@ function draw(v, m) {
   placed.push(box(chipA.x, chipA.y, 2 * chip, 2 * chip), box(chipB.x, chipB.y, 2 * chip, 2 * chip), box(B.x, B.y, 0.9 * fs, 0.9 * fs));
   const lock = on => (on && !turning ? 'shut' : ''), cls = on => (on ? 'is-on' : 'is-off');
   const marks = {
-    A: on => angleMark(A, 0, v.A, v.A + '°', lock(on), [B, C], [[-1.15, -1.35], [-1.1, 1.05]], cls(on)),
-    B: on => angleMark(B, 180 + v.A, 270, 90 - v.A + '°', lock(on), [A, C], [[2.85, -0.72], [-1.3, -1]], cls(on))
+    A: on => angleMark(A, 0, v.A, degrees(v.A), lock(on), [B, C], [[-1.15, -1.35], [-1.1, 1.05]], cls(on)),
+    B: on => angleMark(B, 180 + v.A, 270, degrees(90 - v.A), lock(on), [A, C], [[2.85, -0.72], [-1.3, -1]], cls(on))
   };
   const add = k => { back.push(k.arc); labels.push(k.label); };
   add(marks[v.corner](true));
@@ -2618,7 +3079,7 @@ function draw(v, m) {
    9. Fractions beside the drawing
    ------------------------------------------------------------ */
 
-const call = (i, m) => `${RATIOS[i].fn}(${m.angle}°)`;
+const call = (i, m) => (wholeAngle(m.angle) ? `${RATIOS[i].fn}(${Math.round(m.angle)}°)` : `${RATIOS[i].fn} ${m.corner}`);
 const spoken = s => (s === '=' ? 'equals' : 'is about');
 
 /** The numbers of ratio i in a triangle or a saved one. */
@@ -2635,8 +3096,8 @@ function ratios(m) {
     const p = parts(i, m), big = i === state.main, long = Math.max(p.top.t.length, p.bottom.t.length);
     const words = stacked({ c: R.top, t: ROLE[R.top] }, { c: R.bottom, t: ROLE[R.bottom] }, ROLE[R.top] + ' over ' + ROLE[R.bottom], 'words');
     const math = `${words}<span class="sign">${p.s}</span><span class="num${long > 6 ? ' is-long-' + Math.min(9, long) : ''}">${p.num}</span><span class="sign">${p.q.s}</span><span class="val">${p.q.t}</span>`;
-    const label = `${ui.names ? `${R.name} of ${m.angle} degrees: ` : ''}${inWords(p)}`;
-    const head = ui.names ? `<span class="fn-name">${R.name}</span> <span class="fn">${call(i, m)}</span> =` : `For the ${m.angle}° angle`;
+    const label = `${ui.names ? `${R.name} of ${sayDegrees(m.angle)}: ` : ''}${inWords(p)}`;
+    const head = ui.names ? `<span class="fn-name">${R.name}</span> <span class="fn">${call(i, m)}</span> =` : `For the ${degrees(m.angle)} angle`;
     return `<button type="button" class="ratio${big ? ' is-main' : ''}" data-key="r${i}" data-main="${i}" aria-pressed="${big}" aria-label="${label}">` +
       (big ? `<span class="ratio-head">${head}</span><span class="ratio-line">${math}</span>`
         : `<span class="ratio-line">${ui.names ? `<span class="fn-cell"><span class="fn-name">${R.name}</span><span class="fn">${call(i, m)} =</span></span>` : ''}${math}</span>`) + '</button>';
@@ -2670,7 +3131,7 @@ function freeze() {
 function savedTable(m) {
   const row = (r, now) => {
     const cells = [0, 1, 2].map(i => { const p = parts(i, r); return `<td><b>${p.q.exact ? '' : '<i>≈</i>'}${p.q.t}</b><small>${p.top.t}/<wbr>${p.bottom.t}</small></td>`; }).join('');
-    return `<tr class="${now ? 'is-now' : ''}"${now ? '' : ` data-tag="${r.tag}"`}><th scope="row">${now ? 'Now' : `<span class="tag-no">${r.tag}</span>`}<small>${r.corner} = ${r.angle}°</small></th>${cells}<td class="x">${now ? '' : `<button type="button" class="btn btn-ghost btn-icon" data-key="x${r.tag}" data-remove="${r.tag}" aria-label="Remove triangle ${r.tag}">×</button>`}</td></tr>`;
+    return `<tr class="${now ? 'is-now' : ''}"${now ? '' : ` data-tag="${r.tag}"`}><th scope="row">${now ? 'Now' : `<span class="tag-no">${r.tag}</span>`}<small>${r.corner} ${wholeAngle(r.angle) ? '= ' : ''}${degrees(r.angle)}</small></th>${cells}<td class="x">${now ? '' : `<button type="button" class="btn btn-ghost btn-icon" data-key="x${r.tag}" data-remove="${r.tag}" aria-label="Remove triangle ${r.tag}">×</button>`}</td></tr>`;
   };
   const heads = RATIOS.map(R => `<th scope="col">${ui.names ? `<span class="fn">${R.fn}</span>` : ''}${stacked({ c: R.top, t: ROLE[R.top] }, { c: R.bottom, t: ROLE[R.bottom] }, ROLE[R.top] + ' over ' + ROLE[R.bottom])}</th>`).join('');
   return `<table><caption class="sr-only">Saved triangles and the triangle on screen now. Each cell has the ratio and, under it, the two lengths.</caption>` +
@@ -2710,7 +3171,7 @@ function renderControls(v, m) {
   const size = state.change === 'size', ab = fmt(v.AB);
   press('[data-change]', d => d.change === state.change);
   press('[data-corner]', d => d.corner === state.corner);
-  press('[data-deg]', d => +d.deg === m.angle);
+  press('[data-deg]', d => same(+d.deg, m.angle));
   $('namesToggle').checked = ui.names;
   $('zoomToggle').checked = ui.zoom;
   /* both sets of controls keep their room, so nothing below them jumps */
@@ -2727,10 +3188,10 @@ function renderControls(v, m) {
   const times = ui.before && ui.before !== v.AB ? fmt(v.AB / ui.before) : null;
   $('times').textContent = times ? `every side ${times.exact ? '' : '≈ '}× ${times.t}` : '';
 
-  $('angleName').textContent = `Angle ${v.corner} = ${m.angle}°`;
+  $('angleName').textContent = `Angle ${v.corner} ${wholeAngle(m.angle) ? '= ' : ''}${degrees(m.angle)}`;
   if (slider.value !== String(m.angle)) slider.value = m.angle;
   slider.setAttribute('aria-label', 'Angle ' + v.corner);
-  slider.setAttribute('aria-valuetext', m.angle + ' degrees');
+  slider.setAttribute('aria-valuetext', sayDegrees(m.angle));
   hypLock.checked = state.hyp;
   $('hypNote').textContent = state.hyp ? `AB stays ${ab.exact ? '' : 'about '}${ab.t}.` : 'Drag B anywhere. The slider keeps AC the same.';
 
@@ -2760,7 +3221,7 @@ function render() {
 
 function describe(v, m) {
   const say = x => { const f = fmt(x); return (f.exact ? '' : 'about ') + f.t; }, S = SIDES[v.corner];
-  return `Right triangle ABC with the right angle at C. Angle ${v.corner}, ${m.angle} degrees, is selected. ` +
+  return `Right triangle ABC with the right angle at C. Angle ${v.corner}, ${sayDegrees(m.angle)}, is selected. ` +
     `Opposite side ${S.opp} is ${say(m.opp)}, adjacent side ${S.adj} is ${say(m.adj)}, hypotenuse AB is ${say(m.AB)}. The arrow keys move the triangle.`;
 }
 
@@ -2775,7 +3236,7 @@ function describeSoon() {
   describeTimer = setTimeout(() => {
     const v = shown(), m = solve(v), text = describe(v, m);
     svg.setAttribute('aria-label', text);
-    if (described && described !== text) liveEl.textContent = `Angle ${v.corner} is ${m.angle} degrees. ${capital(inWords(parts(state.main, m)))}.`;
+    if (described && described !== text) liveEl.textContent = `Angle ${v.corner} is ${sayDegrees(m.angle)}. ${capital(inWords(parts(state.main, m)))}.`;
     described = text;
   }, 500);
 }
@@ -3056,6 +3517,7 @@ document.addEventListener('keydown', ev => {
    ------------------------------------------------------------ */
 
 function resize() {
+  if (!stage.clientWidth) return;        // Practice is on the screen instead
   measureStage();
   if (!motion) Object.assign(state, fit(state));
   render();
@@ -3064,6 +3526,1977 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 resize();
+
+/* ------------------------------------------------------------
+   17. For Practice (trig-practice.js and trig-figure.js)
+   ------------------------------------------------------------ */
+
+/** Lend the label engine to another drawing. size: { W, H, fs } in pixels. Afterwards everything here is as it was. */
+function lend(size, job) {
+  const mine = [geo, placed, covered, lockAt];
+  geo = size;
+  placed = [];
+  try { return job({ box, put, wall, square, angleMark, textAt, textWidth, line, path, LINE, taken: b => placed.push(b), labels: () => placed.filter(b => !b.price), last: () => covered }); } finally { [geo, placed, covered, lockAt] = mine; }
+}
+
+/**
+ * Show a triangle from a practice question. What was here before is one Undo away.
+ * Gives true when Auto zoom had to be turned on, because the triangle would have run off the screen.
+ */
+function openTriangle({ AB, A, corner }, note = '') {
+  settle();
+  resize();
+  const { change, hyp, main, saved, tag } = state;
+  commit(() => { state = { ...fresh(), change, hyp, main, saved, tag, AB, A: wholeAngle(A) ? Math.round(A) : A, corner }; });
+  const zoomed = !ui.zoom && (AB > FIT.max || AB < FIT.min);
+  if (zoomed) ui.zoom = true;
+  Object.assign(state, fit(state));
+  Object.assign(ui, { before: null, table: false, hl: null, note: note + (zoomed ? ' Auto zoom is on, so all of it fits.' : '') });
+  render();
+  return zoomed;
+}
+
+window.TrigExplorer = {
+  lend, openTriangle, solve,
+  get names() { return ui.names; },
+  set names(on) { ui.names = on; render(); },
+  get zoom() { return ui.zoom; },
+  set zoom(on) { if (geo && ui.zoom !== on) { ui.zoom = on; ui.note = ''; Object.assign(state, fit(state)); render(); } }
+};
+
+</script>
+<script>
+/* ============================================================
+   Practice core: the parts of a practice set that know nothing
+   about the subject and nothing about the page.
+   Used by the Trig Ratio Explorer. Written so it can move into a
+   shared framework later: see "Practice parts" in the README.
+
+     1. Random numbers from a seed    the same key gives the same questions
+     2. Set codes                     settings and seed, short enough to type
+     3. Sets                          different questions, or fewer when they run out
+     4. Session                       where the class is, what is revealed, Undo
+     5. Answers                       reading and checking what a student typed
+     6. Math text                     one way to write fractions, for screen, print and speech
+
+   A question is a plain object. This file only looks at
+     sig      text that is the same for two questions with the same content
+     steps    a list; its length is all that matters here
+     kind     what "Another like this" keeps
+   Everything else belongs to whoever makes the question.
+   ============================================================ */
+'use strict';
+
+(function (root, make) {
+  const api = make();
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.PracticeCore = api;
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+
+  /* ------------------------------------------------------------
+     1. Random numbers from a seed
+     ------------------------------------------------------------ */
+
+  function hash(text) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+    h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  function random(key) {
+    let a = hash(String(key));
+    const next = () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));
+    return {
+      next, int,
+      pick: list => list[int(0, list.length - 1)],
+      chance: p => next() < p,
+      shuffle: list => {
+        const out = list.slice();
+        for (let i = out.length - 1; i > 0; i--) { const j = int(0, i); [out[i], out[j]] = [out[j], out[i]]; }
+        return out;
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------
+     2. Set codes
+     ------------------------------------------------------------ */
+
+  /* no I, L, O or U: a code gets read off a board and typed again */
+  const DIGITS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+  /**
+   * fields: [{ key, options: [...] }]  one of these
+   *         [{ key, flags: [...] }]    any of these
+   *         [{ key, max: n }]          a whole number from 0 up to n, n not included
+   * version is one character; change it when the fields change, so an old code is refused instead of misread.
+   */
+  function codec(version, fields) {
+    const base = f => BigInt(f.options ? f.options.length : f.flags ? 2 ** f.flags.length : f.max);
+    const total = fields.reduce((n, f) => n * base(f), 1n);
+    let length = 0;
+    for (let n = total - 1n; n > 0n; n /= 32n) length++;
+    const check = text => DIGITS[hash(version + text) % 32];
+
+    function encode(values, extras = []) {
+      let n = 0n;
+      for (const f of fields) {
+        const v = values[f.key];
+        const i = f.options ? f.options.indexOf(v) : f.flags ? f.flags.reduce((sum, k, b) => sum + (v.includes(k) ? 2 ** b : 0), 0) : v;
+        if (!(i >= 0 && BigInt(i) < base(f))) throw new Error('No code for ' + f.key + ' = ' + v);
+        n = n * base(f) + BigInt(i);
+      }
+      let text = '';
+      for (let i = 0; i < length; i++) { text = DIGITS[Number(n % 32n)] + text; n /= 32n; }
+      text += extras.map(e => DIGITS[e]).join('');
+      return (version + text + check(text)).match(/.{1,4}/g).join('-');
+    }
+
+    /** The settings behind a code, or null when it isn't one. */
+    function decode(code) {
+      const text = String(code).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+      const body = text.slice(1, -1);
+      if (text[0] !== version || body.length < length || /U/.test(text) || check(body) !== text.slice(-1)) return null;
+      let n = 0n;
+      for (const c of body.slice(0, length)) n = n * 32n + BigInt(DIGITS.indexOf(c));
+      if (n >= total) return null;
+      const values = {};
+      for (const f of fields.slice().reverse()) {
+        const i = Number(n % base(f));
+        n /= base(f);
+        values[f.key] = f.options ? f.options[i] : f.flags ? f.flags.filter((k, b) => i & 2 ** b) : i;
+      }
+      return { values, extras: [...body.slice(length)].map(c => DIGITS.indexOf(c)) };
+    }
+
+    return { encode, decode };
+  }
+
+  /* ------------------------------------------------------------
+     3. Sets
+     ------------------------------------------------------------ */
+
+  /** make(random) gives a question, or null when that draw didn't work out. Draw until there is one we don't have yet. */
+  function draw(make, key, seen, tries = 400) {
+    for (let t = 0; t < tries; t++) {
+      const q = make(random(key + ':' + t));
+      if (q && !seen.has(q.sig)) { seen.add(q.sig); return q; }
+    }
+    return null;
+  }
+
+  /**
+   * makers: one make(random) for each place in the set.
+   * When a maker has no new question left, its place is dropped and `missing` says how many: nothing else takes its place.
+   */
+  function buildSet(makers, key) {
+    const seen = new Set(), items = [];
+    makers.forEach((make, i) => { const q = draw(make, key + '/' + i, seen); if (q) items.push(q); });
+    return { items, missing: makers.length - items.length };
+  }
+
+  /* ------------------------------------------------------------
+     4. Session
+     ------------------------------------------------------------ */
+
+  const freshWork = () => ({ steps: 0, hints: 0, tries: [], solved: false });
+
+  /**
+   * build(spec) → { items, missing }.   like(question, random, spec) → a question of the same kind, or null.
+   * key(spec) → text that is the same for the same settings and seed.
+   * spec is plain data (settings and seed). Everything the session keeps is plain data too, so Undo is a copy.
+   */
+  function session({ build, like, key, max = 31 }) {
+    let state = null, items = [], missing = 0;
+    const past = [];
+
+    /** The questions a state stands for. "Another like this" is replayed in the order it was pressed. */
+    function questions(s) {
+      const set = build(s.spec), list = set.items.slice(), seen = new Set(list.map(q => q.sig));
+      s.extras.forEach((at, n) => {
+        if (at >= list.length) return;
+        const q = draw(r => like(list[at], r, s.spec), key(s.spec) + '+' + n, seen);
+        if (q) list.splice(at + 1, 0, q);
+      });
+      return { list, missing: set.missing };
+    }
+
+    function use(next) {
+      state = next;
+      const got = questions(state);
+      items = got.list;
+      missing = got.missing;
+      while (state.work.length < items.length) state.work.push(freshWork());
+      state.at = Math.max(0, Math.min(state.at, items.length - 1));
+    }
+
+    const remember = () => { if (state) past.push(JSON.stringify(state)); if (past.length > 50) past.shift(); };
+    const work = () => state.work[state.at];
+
+    const me = {
+      get items() { return items; },
+      get missing() { return missing; },
+      get at() { return state.at; },
+      get spec() { return state.spec; },
+      get extras() { return state.extras; },
+      get question() { return items[state.at]; },
+      get work() { return work(); },
+      get canUndo() { return past.length > 0; },
+
+      /** Start a set. */
+      open(spec, extras = []) { remember(); use({ spec, extras, at: 0, work: [] }); },
+
+      /** Go to a question. What was revealed there is still revealed. */
+      go(at) { if (at < 0 || at >= items.length) return false; state.at = at; return true; },
+
+      /** Put a question of the same kind after this one. False when there isn't another. */
+      another() {
+        if (items.length >= max) return false;
+        const at = state.at, was = items.length, next = { ...JSON.parse(JSON.stringify(state)), extras: [...state.extras, at], at: at + 1 };
+        if (questions(next).list.length === was) return false;
+        next.work.splice(at + 1, 0, freshWork());
+        remember();
+        use(next);
+        return true;
+      },
+
+      /** The same questions, nothing answered and nothing revealed. */
+      again() { remember(); use({ ...state, at: 0, work: [] }); },
+      undo() { if (!past.length) return false; use(JSON.parse(past.pop())); return true; },
+
+      /* one question: hints, steps, answers */
+      hint() { const w = work(), n = (me.question.hints || []).length; if (w.hints >= n) return false; w.hints++; return true; },
+      step() { const w = work(), n = me.question.steps.length; if (w.steps >= n) return false; w.steps++; if (w.steps === n) w.solved = true; return true; },
+      back() { const w = work(); if (!w.steps) return false; w.steps--; w.solved = w.tries.some(t => t.ok); return true; },
+      reveal() { const w = work(); w.steps = me.question.steps.length; w.solved = true; },
+      answer(result) { const w = work(); w.tries.push(result); if (result.ok) w.solved = true; return result; }
+    };
+    return me;
+  }
+
+  /* ------------------------------------------------------------
+     5. Answers
+     ------------------------------------------------------------ */
+
+  const PLACES = ['whole number', 'tenth', 'hundredth', 'thousandth'];
+
+  /** Rounded once, half up. The tiny nudge undoes what binary fractions do to numbers like 1.005. */
+  const roundTo = (v, dp) => Math.round(v * 10 ** dp + 1e-9 * Math.max(1, Math.abs(v))) / 10 ** dp;
+  const isExact = (v, dp) => Math.abs(v - roundTo(v, dp)) < 1e-9 * Math.max(1, Math.abs(v));
+  /** So close to halfway that two careful people could round it differently. */
+  const isTie = (v, dp) => Math.abs(v * 10 ** dp - Math.floor(v * 10 ** dp) - 0.5) < 1e-4;
+
+  /** "6.9", "x = 6.9 ft", "≈ 6.9", "3/5", "1 1/2" → { value, dp, fraction, rest }, or null. */
+  function read(text) {
+    let s = String(text).trim().replace(/[−–]/g, '-').replace(/^[a-z]+\s*\(?[a-z°\d]*\)?\s*(?=[=≈])/i, '').replace(/^[=≈~\s]+/, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+    const NUM = '\\d+(?:\\.\\d*)?|\\.\\d+';
+    let m = s.match(new RegExp(`^(-?)(?:(\\d+)\\s+)?(${NUM})\\s*/\\s*(${NUM})(.*)$`));
+    if (m) {
+      const n = +m[3], d = +m[4], whole = m[2] ? +m[2] : 0;
+      if (!d) return null;
+      return { value: (m[1] ? -1 : 1) * (whole + n / d), dp: null, fraction: true, rest: m[5].trim() };
+    }
+    m = s.match(new RegExp(`^(-?(?:${NUM}))(.*)$`));
+    if (!m) return null;
+    return { value: +m[1], dp: (m[1].split('.')[1] || '').length, fraction: false, rest: m[2].trim() };
+  }
+
+  /**
+   * want: { value, dp }            a number rounded to dp places
+   *       { value, exact: true }   a fraction, or any number that is exactly equal
+   *       units: ['ft', 'feet']    words that may follow the number
+   *       wrongs: [{ value, say }] what to say when the answer is what a known mistake gives
+   *       check: value => text     a sanity check, for example "x must be shorter than 12"
+   * Gives { ok, form, say }. form is true when the number is right but not written the way the question asks.
+   */
+  function checkNumber(want, text) {
+    const got = read(text), { value } = want;
+    if (!String(text).trim()) return { ok: false, empty: true, say: 'Type an answer first.' };
+    const units = (want.units || []).map(u => u.toLowerCase());
+    if (!got || (got.rest && !units.includes(got.rest.toLowerCase().replace(/\.$/, '')))) return { ok: false, empty: true, say: want.exact ? 'Type a fraction like 3/5.' : 'Type only the number, like ' + want.sample + '.' };
+    const v = got.value, near = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
+    const roundsHere = got.dp !== null && near(v, roundTo(value, got.dp));     // value, correctly rounded to as many places as were typed
+
+    if (want.exact) {
+      if (near(v, value)) return { ok: true };
+      if (roundsHere && got.dp >= 2) return { ok: false, form: true, say: 'That is the right number, but rounded. Write it as a fraction.' };
+    } else {
+      const target = roundTo(value, want.dp);
+      if (near(v, target)) return { ok: true };
+      const place = 'to the nearest ' + PLACES[want.dp];
+      if (near(v, value)) return { ok: false, form: true, say: `That is the right number. Now write it ${want.dp ? 'as a decimal ' : ''}${place}.` };
+      if (roundsHere && got.dp > want.dp) return { ok: false, form: true, say: `That is the right number. Now round it ${place}.` };
+      if (roundsHere && got.dp < want.dp && Math.abs(v - value) < 0.06 * Math.abs(value)) return { ok: false, form: true, say: `That is rounded too far. Give it ${place}.` };
+      if (Math.abs(v - target) < 1.5 * 10 ** -want.dp && Math.abs(v - target) < 0.04 * Math.abs(target)) return { ok: false, say: `Very close. Keep every digit on the calculator until the last line, then round ${place}.` };
+    }
+
+    /* a known mistake, but only when no other mistake gives the same number */
+    const same = w => near(v, w.value) || (got.dp !== null && got.dp >= (want.exact ? 2 : Math.min(want.dp, 1)) && near(v, roundTo(w.value, got.dp)));
+    const fits = [...new Set((want.wrongs || []).filter(same).map(w => w.say))];
+    if (fits.length === 1) return { ok: false, say: fits[0] };
+    const off = want.check && want.check(v);
+    return { ok: false, say: off || '' };
+  }
+
+  /* ------------------------------------------------------------
+     6. Math text
+
+     [[top|bottom]]   a stacked fraction
+     {name:text}      text in the color called name (class c-name)
+     {inv:tan}        an inverse function
+     ------------------------------------------------------------ */
+
+  const escape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const FULL = { sin: 'sine', cos: 'cosine', tan: 'tangent' };
+
+  function words(m) {
+    return m.replace(/\{inv:(\w+)\}/g, '$1⁻¹').replace(/\{\w+:([^{}]*)\}/g, '$1').replace(/\[\[(.*?)\|(.*?)\]\]/g, (all, a, b) => `${/[ ·]/.test(a) ? `(${a})` : a}/${/[ ·]/.test(b) ? `(${b})` : b}`);
+  }
+
+  /** For screen readers. */
+  function speech(m) {
+    return m.replace(/\{inv:(\w+)\}/g, (all, f) => 'inverse ' + FULL[f] + ' of ').replace(/\{\w+:([^{}]*)\}/g, '$1').replace(/\[\[(.*?)\|(.*?)\]\]/g, '$1 over $2')
+      .replace(/∠/g, 'angle ').replace(/°/g, ' degrees').replace(/≈/g, ' is about ').replace(/=/g, ' equals ').replace(/·|×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\b(sin|cos|tan)\b/g, (all, f) => FULL[f] + ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function html(m) {
+    const color = s => s.replace(/\{inv:(\w+)\}/g, '$1<sup>−1</sup>').replace(/\{(\w+):([^{}]*)\}/g, '<span class="c-$1">$2</span>');
+    return color(escape(m).replace(/\[\[(.*?)\|(.*?)\]\]/g, (all, a, b) => `<span class="stacked" role="img" aria-label="${speech(a)} over ${speech(b)}"><span>${a}</span><span>${b}</span></span>`));
+  }
+
+  return { hash, random, codec, draw, buildSet, session, PLACES, roundTo, isExact, isTie, read, checkNumber, escape, words, speech, html };
+});
+
+</script>
+<script>
+/* ============================================================
+   Practice controls: a settings form made from a list
+   Knows nothing about the subject. Used by the Trig Ratio Explorer;
+   see "Practice parts" in the README.
+
+   A field:
+     { key, title, kind: 'one' | 'many', options: [{ v, text, say }],
+       more: true          goes under "More settings"
+       when: values => bool    only shown when it does something
+       note: values => text }  a line under it
+   Values stay as they were for a field that isn't shown.
+   ============================================================ */
+'use strict';
+
+(function () {
+  const esc = window.PracticeCore.escape;
+
+  /**
+   * form: where to draw. onChange(values, key) runs after every press; return new values to change others along with it.
+   * get() and set(values) read and write all of them.
+   */
+  function controls(form, fields, onChange) {
+    let values = {}, open = false;
+
+    function field(f) {
+      const type = f.kind === 'many' ? 'checkbox' : 'radio', note = f.note && f.note(values);
+      const options = f.options.map((o, i) => {
+        const on = f.kind === 'many' ? values[f.key].includes(o.v) : values[f.key] === o.v;
+        return `<label class="pill"><input type="${type}" name="pc-${f.key}" value="${i}"${on ? ' checked' : ''}${o.say ? ` aria-label="${esc(o.say)}"` : ''}><span>${esc(o.text)}</span></label>`;
+      }).join('');
+      return `<fieldset data-key="${f.key}"><legend>${esc(f.title)}</legend><div class="pills">${options}</div>${note ? `<p class="pc-note">${esc(note)}</p>` : ''}</fieldset>`;
+    }
+
+    function draw() {
+      const f = document.activeElement, was = f && form.contains(f) && f.name ? [f.name, f.value] : null;
+      const shown = fields.filter(x => !x.when || x.when(values)), more = shown.filter(x => x.more);
+      form.innerHTML = shown.filter(x => !x.more).map(field).join('') + (more.length ? `<details${open ? ' open' : ''}><summary>More settings</summary>${more.map(field).join('')}</details>` : '');
+      const box = form.querySelector('details');
+      if (box) box.addEventListener('toggle', () => { open = box.open; });
+      if (was) { const again = form.querySelector(`[name="${was[0]}"][value="${was[1]}"]`); if (again) again.focus({ preventScroll: true }); }
+    }
+
+    form.addEventListener('change', ev => {
+      const key = ev.target.name && ev.target.name.slice(3), f = fields.find(x => x.key === key);
+      if (!f) return;
+      const v = f.options[+ev.target.value].v;
+      if (f.kind === 'one') values = { ...values, [key]: v };
+      else {
+        const next = f.options.map(o => o.v).filter(o => (o === v ? ev.target.checked : values[key].includes(o)));
+        if (next.length) values = { ...values, [key]: next };      // at least one stays on
+      }
+      values = (onChange && onChange(values, key)) || values;
+      draw();
+    });
+
+    return { get: () => values, set(v) { values = { ...v }; draw(); }, unfold() { open = true; draw(); } };
+  }
+
+  window.PracticeControls = { controls };
+})();
+
+</script>
+<script>
+/* ============================================================
+   Practice sheet: a set of questions on paper
+   Knows nothing about the subject. Used by the Trig Ratio Explorer;
+   see "Practice parts" in the README.
+
+   print({ title, kind, code, source, items })
+     kind     'worksheet' or 'key'. Only a key gets answers and steps
+     items    everything here is ready-made HTML:
+              { ask, note, figure, choices: [...], room: inches, reply, answer, steps: [...] }
+   The caller leaves answer and steps out of a worksheet, so they are
+   not on the page at all.
+   ============================================================ */
+'use strict';
+
+(function () {
+  const esc = window.PracticeCore.escape, LINE = '<span class="sheet-line"></span>';
+
+  function item(q, i, key) {
+    return `<article class="sheet-item"><b class="sheet-no">${i + 1}</b><div class="sheet-body">` +
+      `<p class="sheet-ask">${q.ask}</p>${q.note ? `<p class="sheet-note">${q.note}</p>` : ''}${q.figure || ''}` +
+      `${q.choices ? `<ol class="sheet-choices">${q.choices.map((c, n) => `<li>(${n + 1}) ${c}</li>`).join('')}</ol>` : ''}` +
+      (key ? `<ol class="sheet-steps">${q.steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="sheet-answer">${q.answer}</p>`
+        : `<div class="sheet-room" style="height:${q.room}in"></div><p class="sheet-reply">${q.reply.replace('____', LINE)}</p>`) +
+      '</div></article>';
+  }
+
+  function make({ title, kind, code, source, items }) {
+    const key = kind === 'key', el = document.createElement('section'), rows = [];
+    for (let i = 0; i < items.length; i += 2) rows.push(`<div class="sheet-row">${items.slice(i, i + 2).map((q, n) => item(q, i + n, key)).join('')}</div>`);
+    el.className = `sheet is-${kind}`;
+    el.innerHTML = `<header class="sheet-head"><h1>${esc(title)}</h1>${key ? '<p class="sheet-key">Answer key</p>' : `<p class="sheet-who">Name ${LINE} Date ${LINE}</p>`}</header>${rows.join('')}` +
+      `<footer class="sheet-foot"><span>Set ${esc(code)}</span><span>${esc(source)}</span></footer>`;
+    return el;
+  }
+
+  let sheet = null;
+  function clear() {
+    if (sheet) sheet.remove();
+    sheet = null;
+    document.documentElement.classList.remove('is-printing');
+  }
+
+  /* The sheet is only ever visible to the printer. Some tablets say they are done before they have drawn the page,
+     so it is taken away at the next press, not at "afterprint". */
+  ['pointerdown', 'keydown'].forEach(type => window.addEventListener(type, clear, true));
+
+  function print(what) {
+    clear();
+    sheet = make(what);
+    document.body.append(sheet);
+    document.documentElement.classList.add('is-printing');
+    window.print();
+  }
+
+  window.PracticeSheet = { print, clear };
+})();
+
+</script>
+<script>
+/* ============================================================
+   Trig practice: the questions
+   Only math in here. No page, no pixels, no Math.random.
+
+   Every question starts from the numbers a student will read. The
+   triangle, the answer, the wrong choices, the hints and the steps
+   are all worked out from those numbers, so nothing is ever graded
+   against a length nobody can see.
+
+     1. Triangles
+     2. Settings, and what each skill can use
+     3. Pieces every skill shares
+     4. The skills, one after another
+     5. Sets: from settings and a seed to questions
+
+   A question:
+     skill, kind        which skill; what "Another like this" keeps
+     sig                the content as text; two questions never share one
+     ask                the question. story: what comes before it, in a word problem. note: a line under it (what to assume)
+     fig                the drawing: points, sides, labels, which way it is turned. after: how it looks once it has changed
+     choices            [{ text, ok, say }], say: what to answer when it is picked
+     number             for typing: value, places, known mistakes
+     tap                for pressing a side on the drawing: { answer: ['BC'] }
+     build              for making a fraction out of two sides: { answer: [top, bottom] }
+     hints, steps       steps: [{ say, math, why, show }]. say: a sentence for the class. why: the reason, small, beside
+                        its math. show: what lights up on the drawing
+     explore            the same triangle for the explorer: { AB, A, corner }
+   A text can be { on, off }: with and without the words sin, cos and tan.
+   ============================================================ */
+'use strict';
+
+(function (root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./practice-core.js')); else root.TrigProblems = make(root.PracticeCore);
+})(typeof globalThis === 'object' ? globalThis : this, function (core) {
+
+  const { roundTo, isExact, isTie, PLACES } = core;
+
+  /* ------------------------------------------------------------
+     1. Triangles
+     C is always the right angle. Which way the drawing is turned
+     never changes a side's part: parts come from the letters.
+     ------------------------------------------------------------ */
+
+  const FN = {
+    sin: { name: 'sine', top: 'opp', bottom: 'hyp', of: Math.sin, back: Math.asin },
+    cos: { name: 'cosine', top: 'adj', bottom: 'hyp', of: Math.cos, back: Math.acos },
+    tan: { name: 'tangent', top: 'opp', bottom: 'adj', of: Math.tan, back: Math.atan }
+  };
+  const FNS = Object.keys(FN);
+  const ROLE = { opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' };
+  const SIDES = { A: { opp: 'BC', adj: 'AC', hyp: 'AB' }, B: { opp: 'AC', adj: 'BC', hyp: 'AB' } };
+  const LIMIT = { min: 15, max: 75 };        // thinner than this can't be labeled at a size the class can read
+
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const trig = (fn, d) => FN[fn].of(rad(d));
+  const angleOf = (fn, ratio) => deg(FN[fn].back(ratio));
+  const other = corner => (corner === 'A' ? 'B' : 'A');
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+
+  /** The right triangle in which the side playing `role` for angle t at `corner` is `length` long. */
+  function triangle(t, corner, role, length) {
+    const hyp = role === 'hyp' ? length : role === 'opp' ? length / Math.sin(rad(t)) : length / Math.cos(rad(t));
+    const opp = role === 'opp' ? length : hyp * Math.sin(rad(t)), adj = role === 'adj' ? length : hyp * Math.cos(rad(t));
+    const [BC, AC] = corner === 'A' ? [opp, adj] : [adj, opp];
+    return { t, corner, opp, adj, hyp, AB: hyp, BC, AC, A: corner === 'A' ? t : 90 - t };
+  }
+
+  const inReach = t => t >= LIMIT.min && t <= LIMIT.max;
+
+  /* ------------------------------------------------------------
+     2. Settings
+     ------------------------------------------------------------ */
+
+  /* names: 'needs' the words sin, cos and tan; 'can' do without; 'none' has no use for them */
+  const SKILLS = [
+    { id: 'name', title: 'Name the sides', filters: ['corner', 'view'], names: 'none' },
+    { id: 'pick', title: 'Choose sin, cos or tan', filters: ['fn', 'corner', 'view', 'nums'], names: 'needs' },
+    { id: 'ratio', title: 'Write the ratio', filters: ['fn', 'corner', 'view'], names: 'can' },
+    { id: 'value', title: 'Find the value of a ratio', filters: ['fn', 'as', 'corner', 'view'], names: 'can' },
+    { id: 'side', title: 'Find a side', filters: ['fn', 'place', 'corner', 'view', 'nums', 'round'], names: 'needs' },
+    { id: 'angle', title: 'Find an angle', filters: ['fn', 'corner', 'view', 'nums', 'round'], names: 'needs' },
+    { id: 'predict', title: 'Predict and compare', filters: ['fn', 'corner'], names: 'can' },
+    { id: 'height', title: 'Heights and area', filters: ['view', 'nums', 'round'], names: 'can' },
+    { id: 'word', title: 'Word problems', filters: ['fn', 'place', 'nums', 'round'], names: 'needs' }
+  ];
+  const SKILL = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+  const DEFAULTS = { skills: ['side'], level: 'standard', fn: FNS.slice(), place: 'either', corner: 'either', view: 'standard', nums: 'whole', round: 1, as: 'fraction', count: 10, seed: 0 };
+
+  const FIELDS = [
+    { key: 'skills', flags: ['name', 'pick', 'ratio', 'value', 'side', 'angle', 'predict', 'height', 'word'] },
+    { key: 'level', options: ['supported', 'standard', 'challenge'] },
+    { key: 'fn', flags: FNS },
+    { key: 'place', options: ['top', 'bottom', 'either'] },
+    { key: 'corner', options: ['A', 'B', 'either'] },
+    { key: 'view', options: ['standard', 'turned', 'flipped', 'any'] },
+    { key: 'nums', options: ['whole', 'decimal', 'special'] },
+    { key: 'round', options: [0, 1, 2] },
+    { key: 'as', options: ['fraction', 'decimal'] },
+    { key: 'count', options: [5, 10, 15, 20] },
+    { key: 'seed', max: 2 ** 20 }
+  ];
+  const codes = core.codec('T', FIELDS);
+
+  /* what a level sets; each of these can still be changed by itself */
+  const LEVELS = {
+    supported: { view: 'standard', nums: 'whole', round: 1 },
+    standard: { view: 'standard', nums: 'whole', round: 1 },
+    challenge: { view: 'any', nums: 'decimal', round: 2 }
+  };
+
+  /* ------------------------------------------------------------
+     3. Pieces every skill shares
+     ------------------------------------------------------------ */
+
+  /** A number the way it is printed: 7, 7.5, or 7.0 when it was rounded to tenths. */
+  const show = (v, dp) => (isExact(v, dp) ? String(roundTo(v, dp)) : roundTo(v, dp).toFixed(dp));
+  const equals = (v, dp) => (isExact(v, dp) ? '=' : '≈');
+  const nearest = dp => 'to the nearest ' + PLACES[dp];
+  const c = (role, text) => `{${role}:${text}}`;
+  const thatSide = role => (role === 'hyp' ? 'the {hyp:hypotenuse}' : `the ${c(role, ROLE[role])} side`);
+
+  /** "x is opposite the 35° angle", "12 is the hypotenuse" */
+  const part = (what, role, angle) => (role === 'hyp' ? `${what} is the {hyp:hypotenuse}.` : role === 'opp' ? `${what} is {opp:opposite} ${angle}.` : `${what} is {adj:adjacent} to ${angle}.`);
+
+  const TURNS = [40, 65, 90, 120, 155, 180, 205, 245, 270, 300, 335];
+  function view(r, s) {
+    const how = s.view === 'any' ? r.pick(['standard', 'turned', 'flipped', 'both']) : s.view;
+    return { turn: how === 'turned' || how === 'both' ? r.pick(TURNS) : 0, flip: how === 'flipped' || how === 'both' };
+  }
+
+  const corners = s => (s.corner === 'either' ? ['A', 'B'] : [s.corner]);
+  const places = s => (s.place === 'either' ? ['top', 'bottom'] : [s.place]);
+
+  function someAngle(r, s) {
+    if (s.nums === 'special') return r.pick([30, 45, 60]);
+    if (s.level === 'supported') return 5 * r.int(4, 14);
+    return s.level === 'challenge' ? r.int(LIMIT.min, LIMIT.max) : r.int(20, 70);
+  }
+
+  /** A length to print. With decimals on it has one, and it isn't .0 */
+  function someLength(r, s, lo, hi) {
+    if (s.nums !== 'decimal') return r.int(lo, hi);
+    const v = r.int(lo * 10, hi * 10);
+    return (v % 10 ? v : v + r.int(1, 9)) / 10;
+  }
+
+  /** The drawing of a right triangle. labels: { AB: '12' }. marks: { A: '35°' }, the first one is the angle being used. */
+  function drawing(tri, turned, labels, marks) {
+    return {
+      pts: { A: [0, 0], B: [tri.AC, tri.BC], C: [tri.AC, 0] }, view: turned,
+      sides: ['AB', 'BC', 'AC'], fill: 'ABC', right: ['CAB'],
+      labels, angles: Object.entries(marks).map(([at, text], i) => ({ at, text, on: i === 0 }))
+    };
+  }
+
+  /** The drawing in words, for people who can't see it. Only what is printed on it, never which side is which. */
+  function describe(fig) {
+    if (fig.words) return fig.words;
+    const say = t => t.replace('≈', 'about').replace('°', ' degrees'), out = [];
+    out.push(fig.fill === 'ABC' ? 'Right triangle ABC. The right angle is at C.' : `Triangle ${fig.fill}.` + (fig.extra ? ' ' + fig.extra : ''));
+    fig.angles.forEach(a => out.push(a.text ? `Angle ${a.at} is ${say(a.text)}.` : `Angle ${a.at} is marked.`));
+    Object.entries(fig.labels).forEach(([side, text]) => out.push(`Side ${side} is ${say(text)}.`));
+    return out.join(' ');
+  }
+
+  /**
+   * The right answer and up to three wrong ones, as text, smallest first. The wrong ones are what known mistakes give.
+   * Two that look alike, or nearly alike, are never offered together.
+   */
+  function numberChoices(value, dp, wrongs, unit = '') {
+    const text = v => roundTo(v, dp).toFixed(dp), far = (a, b) => Math.abs(a - b) > 0.04 * Math.max(a, b) && text(a) !== text(b);
+    const list = [{ v: value, ok: true }];
+    for (const w of wrongs) {
+      if (list.length === 4) break;
+      if (w.value > 0 && !w.typed && Number.isFinite(w.value) && +text(w.value) > 0 && list.every(x => far(x.v, w.value))) list.push({ v: w.value, ok: false, say: w.say });
+    }
+    return list.length < 4 ? null : list.sort((a, b) => a.v - b.v).map(x => ({ text: text(x.v) + unit, ok: x.ok, say: x.say || '' }));
+  }
+
+  /* ------------------------------------------------------------
+     4a. Find a side: sin, cos or tan, x on the top or on the bottom
+     ------------------------------------------------------------ */
+
+  /** What goes wrong when x is found from a side `L` and an angle, and what to ask about it. `x` is what the side is called in the question. */
+  function sideMistakes(fn, place, t, L, x = 'x') {
+    const top = place === 'top', times = f => L * trig(f, t), over = f => L / trig(f, t), F = FN[fn];
+    const expr = (f, up) => (up ? `${L} ${f}(${t}°)` : `${L} ÷ ${f}(${t}°)`);
+    const wrongFn = (f, up) => ({ value: up ? times(f) : over(f), say: `That matches ${expr(f, up)}. ${cap(FN[f].name)} uses ${thatSide(FN[f].top)} and ${thatSide(FN[f].bottom)}. Which two sides are marked here?` });
+    const co = fn === 'sin' ? 'cos' : fn === 'cos' ? 'sin' : 'sin', last = FNS.find(f => f !== fn && f !== co);
+    const list = [
+      wrongFn(co, top),
+      { value: top ? over(fn) : times(fn), say: `That matches ${expr(fn, !top)}. Write ${fn}(${t}°) as a fraction first. Is ${x} on the top or on the bottom?` },
+      wrongFn(last, top), wrongFn(co, !top), wrongFn(last, !top),
+      { value: L * t / 90, say: `That matches ${L} × ${t}/90. Sides don’t grow in step with the angle. Which function uses ${thatSide(F.top)} and ${thatSide(F.bottom)}?` },
+      { value: L / 2, say: 'That is half of ' + L + '. It would only be true for a 30° angle and the right pair of sides.' },
+      { value: L * 2, say: 'That is twice ' + L + '. It would only be true for a 30° angle and the right pair of sides.' },
+      { value: top ? L * F.of(t) : L / F.of(t), typed: true, say: 'That is what a calculator gives in radians. Set it to degrees and try again.' }
+    ];
+    return list;
+  }
+
+  /** x can't be just anything: a leg is shorter than the hypotenuse. */
+  const sizeCheck = (roleX, roleG, L, x) => v => (v <= 0 ? 'A length is greater than 0.'
+    : roleX === 'hyp' && v <= L ? `${cap(x)} is the hypotenuse, the longest side. It has to be more than ${L}.`
+      : roleG === 'hyp' && v >= L ? `The hypotenuse is ${L}, and it is the longest side. ${cap(x)} has to be less.` : '');
+
+  /** Steps from "which sides are these" to x. Also used by word problems. */
+  function sideSteps({ fn, place, t, L, segX, segG, corner, value, dp, unit = '', x = 'x' }) {
+    const F = FN[fn], roleX = place === 'top' ? F.top : F.bottom, roleG = place === 'top' ? F.bottom : F.top, f = `${fn}(${t}°)`;
+    const ratio = place === 'top' ? `[[{${roleX}:${x}}|{${roleG}:${L}}]]` : `[[{${roleG}:${L}}|{${roleX}:${x}}]]`;
+    const both = [segX, segG, corner], roles = { [segX]: roleX, [segG]: roleG };
+    const steps = [
+      { say: roleX === 'hyp' ? `${part(L, roleG, `the ${t}° angle`)} ${part(x, roleX)}` : `${part(x, roleX, `the ${t}° angle`)} ${part(L, roleG, 'it')}`, show: { hl: both, roles, names: [segX, segG] } },
+      { say: `${cap(ROLE[F.top])} and ${ROLE[F.bottom]}: use ${F.name}.`, math: `${fn} = [[{${F.top}:${ROLE[F.top]}}|{${F.bottom}:${ROLE[F.bottom]}}]]`, show: { hl: [segX, segG] } },
+      { math: `${f} = ${ratio}`, show: { hl: both } }
+    ];
+    if (place === 'top') steps.push({ why: `Multiply both sides by ${L}.`, math: `${x} = ${L} ${f}`, show: { hl: [segG, corner] } });
+    else steps.push({ why: 'Multiply both sides by x.', math: `x ${f} = ${L}`, show: { hl: both } }, { why: `Divide both sides by ${f}.`, math: `x = [[${L}|${f}]]`, show: { hl: [segG, corner] } });
+    steps.push({ math: `${x} ${equals(value, dp)} ${show(value, dp)}${unit}`, end: true, show: { hl: [segX], labels: { [segX]: `${equals(value, dp) === '=' ? '' : '≈ '}${show(value, dp)}${unit}` } } });
+    return steps;
+  }
+
+  const sideHints = ({ fn, place, t, L }) => [
+    `Find the right-angle square. Which side is across from it? Then look from the ${t}° angle.`,
+    `What do you know, and what do you want? Which function uses ${thatSide(FN[fn].top)} and ${thatSide(FN[fn].bottom)}?`,
+    `Write ${fn}(${t}°) as a fraction. Does x go on the ${place === 'top' ? 'top or on the bottom' : 'bottom or on the top'}?`
+  ];
+
+  function buildSide({ fn, place, corner, t, L, turned }, s) {
+    const F = FN[fn], roleX = place === 'top' ? F.top : F.bottom, roleG = place === 'top' ? F.bottom : F.top;
+    const value = place === 'top' ? L * trig(fn, t) : L / trig(fn, t), dp = s.round;
+    if (value < [8, 2, 1][dp] || value > 250 || isTie(value, dp) || (!isExact(value, dp) && [L, t].includes(roundTo(value, dp)))) return null;
+    const tri = triangle(t, corner, roleG, L), segX = SIDES[corner][roleX], segG = SIDES[corner][roleG];
+    const wrongs = sideMistakes(fn, place, t, L), choices = numberChoices(value, dp, wrongs);
+    if (!choices) return null;
+    return {
+      skill: 'side', kind: { fn: [fn], place }, sig: ['side', fn, place, t, L].join(),
+      ask: `Find x ${nearest(dp)}.`,
+      fig: { ...drawing(tri, turned, { [segG]: String(L), [segX]: 'x' }, { [corner]: t + '°' }), support: { [segX]: roleX, [segG]: roleG } },
+      choices, number: { value, dp, before: 'x =', sample: '7.5', wrongs, check: sizeCheck(roleX, roleG, L, 'x') },
+      hints: sideHints({ fn, place, t, L }),
+      steps: sideSteps({ fn, place, t, L, segX, segG, corner, value, dp }),
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  SKILL.side.make = (r, s) => buildSide({ fn: r.pick(s.fn), place: r.pick(places(s)), corner: r.pick(corners(s)), t: someAngle(r, s), L: someLength(r, s, s.round ? 5 : 12, s.round ? 30 : 60), turned: view(r, s) }, s);
+  /* the two examples to teach first: x/12, then 12/x */
+  SKILL.side.first = [
+    { fn: 'sin', place: 'top', corner: 'A', t: 35, L: 12 },
+    { fn: 'sin', place: 'bottom', corner: 'A', t: 35, L: 12 }
+  ];
+  SKILL.side.build = buildSide;
+
+  /* ------------------------------------------------------------
+     4b. Find an angle from two sides
+     ------------------------------------------------------------ */
+
+  const ofDegree = dp => (dp ? `${nearest(dp)} of a degree` : 'to the nearest degree');
+
+  function angleMistakes(fn, n, d) {
+    const F = FN[fn], q = n / d, list = [
+      { value: 90 - angleOf(fn, q), say: 'That is the other acute angle. Which side is across from x?' }
+    ];
+    FNS.filter(f => f !== fn).forEach(f => {
+      [[q, n, d], [1 / q, d, n]].forEach(([v, a, b]) => { if (f === 'tan' || v < 1) list.push({ value: angleOf(f, v), say: `That matches {inv:${f}}(${a}/${b}). ${cap(FN[f].name)} uses ${thatSide(FN[f].top)} and ${thatSide(FN[f].bottom)}. Which two sides are marked here?` }); });
+    });
+    list.push(
+      { value: 90 * q, say: 'Angles don’t grow in step with the sides. Which function uses the two sides you have?' },
+      ...[45, 30, 60, 20, 70].map(a => ({ value: a, say: `Try it: ${fn}(${a}°) is about ${roundTo(trig(fn, a), 2)}, and ${n}/${d} is about ${roundTo(q, 2)}.` })),
+      { value: q, typed: true, say: `That is the ratio ${n}/${d}. Which angle has that ${F.name}? Use {inv:${fn}}.` },
+      { value: 1 / trig(fn, q), typed: true, say: `{inv:${fn}} is not 1 ÷ ${fn}. It finds the angle whose ${F.name} is ${n}/${d}.` },
+      { value: F.back(q), typed: true, say: 'That is the angle in radians. Set the calculator to degrees and try again.' }
+    );
+    return list.map(w => ({ ...w, value: w.value >= 90 ? NaN : w.value })).filter(w => w.typed || w.value > 0);
+  }
+
+  function angleSteps({ fn, n, d, segN, segD, corner, value, dp }) {
+    const F = FN[fn], both = [segN, segD, corner];
+    return [
+      { say: `${part(n, F.top, 'x')} ${part(d, F.bottom, 'x')}`, show: { hl: both, roles: { [segN]: F.top, [segD]: F.bottom }, names: [segN, segD] } },
+      { say: `${cap(ROLE[F.top])} and ${ROLE[F.bottom]}: use ${F.name}.`, math: `${fn} = [[{${F.top}:${ROLE[F.top]}}|{${F.bottom}:${ROLE[F.bottom]}}]]`, show: { hl: [segN, segD] } },
+      { math: `${fn}(x) = [[{${F.top}:${n}}|{${F.bottom}:${d}}]]`, show: { hl: both } },
+      { say: `{inv:${fn}} finds the angle whose ${F.name} is ${n}/${d}. It is not 1/${fn}.`, math: `x = {inv:${fn}}([[${n}|${d}]])`, show: { hl: [corner] } },
+      { math: `x ${equals(value, dp)} ${show(value, dp)}°`, end: true, show: { hl: [corner], angles: { [corner]: `${equals(value, dp) === '=' ? '' : '≈ '}${show(value, dp)}°` } } }
+    ];
+  }
+
+  const angleHints = ({ fn, n, d }) => [
+    'Look from x. Which marked side is across from it, which one touches it, and which one is across from the right angle?',
+    `Which function uses ${thatSide(FN[fn].top)} and ${thatSide(FN[fn].bottom)}?`,
+    `You know that ${fn}(x) = ${n}/${d}. Which calculator button goes from the ratio back to the angle?`
+  ];
+
+  const angleNumber = (fn, n, d, value, dp) => ({ value, dp, before: 'x =', after: '°', units: ['°', 'deg', 'degrees', 'degree'], sample: '36.9', wrongs: angleMistakes(fn, n, d), check: v => (v <= 0 || v >= 90 ? 'x is an acute angle, so it is between 0° and 90°.' : '') });
+
+  function buildAngle({ fn, corner, n, d, turned }, s) {
+    const F = FN[fn];
+    if (fn !== 'tan' && n >= d) return null;
+    const value = angleOf(fn, n / d), dp = s.round;
+    if (!inReach(value) || isTie(value, dp) || (!isExact(value, dp) && [n, d].includes(roundTo(value, dp))) || (s.nums === 'special' && ![30, 45, 60].some(a => Math.abs(a - value) < 1e-9))) return null;
+    const tri = triangle(value, corner, F.bottom, d), segN = SIDES[corner][F.top], segD = SIDES[corner][F.bottom];
+    const number = angleNumber(fn, n, d, value, dp), choices = numberChoices(value, dp, number.wrongs, '°');
+    if (!choices) return null;
+    return {
+      skill: 'angle', kind: { fn: [fn] }, sig: ['angle', fn, n, d].join(),
+      ask: `Find x ${ofDegree(dp)}.`,
+      fig: { ...drawing(tri, turned, { [segN]: String(n), [segD]: String(d) }, { [corner]: 'x' }), support: { [segN]: F.top, [segD]: F.bottom } },
+      choices, number,
+      hints: angleHints({ fn, n, d }),
+      steps: angleSteps({ fn, n, d, segN, segD, corner, value, dp }),
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  SKILL.angle.make = (r, s) => {
+    const fn = r.pick(s.fn), n = someLength(r, s, 3, 20), d = s.nums === 'special' ? (fn === 'tan' ? n : 2 * n) : someLength(r, s, 4, 25);
+    return buildAngle({ fn, corner: r.pick(corners(s)), n, d, turned: view(r, s) }, s);
+  };
+  SKILL.angle.first = [{ fn: 'tan', corner: 'A', n: 3, d: 4 }];
+  SKILL.angle.build = buildAngle;
+
+  /* ------------------------------------------------------------
+     4c. Name the sides
+     ------------------------------------------------------------ */
+
+  const LEG = { opp: 'the opposite leg', adj: 'the adjacent leg', hyp: 'the hypotenuse' };
+
+  function buildName({ variant, corner, t, turned, seg }) {
+    const tri = triangle(t, corner, 'hyp', 10), S = SIDES[corner], me = '∠' + corner, fig = drawing(tri, turned, {}, { [corner]: '' });
+    const roleOf = side => Object.keys(S).find(k => S[k] === side), base = { skill: 'name', kind: { variant }, sig: ['name', variant, corner, t, seg || '', turned.turn, turned.flip].join(), fig, explore: { AB: tri.AB, A: tri.A, corner } };
+    const hypStep = { say: `C is the right angle. Across from it is AB, {hyp:the hypotenuse}.`, show: { hl: ['AB', 'C'], roles: { AB: 'hyp' }, names: ['AB'] } };
+
+    if (variant === 'switch') {
+      const was = roleOf(seg), from = other(corner), before = Object.keys(S).find(k => SIDES[from][k] === seg);
+      return {
+        ...base, ask: `From ∠${from}, ${seg} is ${LEG[before]}. Now look from ${me}. What is ${seg}?`,
+        choices: ['opp', 'adj', 'hyp'].map(k => ({ text: cap(LEG[k]), ok: k === was, say: k === was ? '' : was === 'hyp' ? `Is ${seg} across from the right angle? Does that change when you look from ${me}?` : k === 'hyp' ? `Find the right-angle square. Is ${seg} across from it?` : `Does ${seg} touch ${me}, or is it across from it?` })),
+        hints: [`Put a finger on ${me}. Does ${seg} touch it?`, 'Find the right-angle square. Which side is across from it?'],
+        steps: was === 'hyp'
+          ? [hypStep, { say: `The right angle didn’t move. AB is {hyp:the hypotenuse} from both corners.`, end: true, show: { hl: ['AB'] } }]
+          : [hypStep, { say: was === 'opp' ? `${seg} doesn’t touch ${me}. From here it is {opp:the opposite leg}.` : `${seg} touches ${me}. From here it is {adj:the adjacent leg}.`, end: true, show: { hl: [seg, corner], roles: { [seg]: was }, names: [seg] } }]
+      };
+    }
+
+    const right = S[variant], choices = ['AB', 'BC', 'AC'].map(side => {
+      const k = roleOf(side);
+      return { text: side, ok: side === right, say: side === right ? '' : variant === 'hyp' ? `${side} is a side of the right angle. Find the little square. Which side is across from it?` : k === 'hyp' ? `${side} is across from the right angle, so it is the hypotenuse. You need a leg.` : variant === 'opp' ? `${side} touches ${me}. Which leg doesn’t?` : `${side} is across from ${me}. Which leg touches it?` };
+    });
+    const last = {
+      opp: { say: `${right} doesn’t touch ${me}. It is {opp:the opposite leg}.`, end: true, show: { hl: [right, corner], roles: { [right]: 'opp' }, names: [right] } },
+      adj: { say: `Of the two legs, ${right} touches ${me}. It is {adj:the adjacent leg}.`, end: true, show: { hl: [right, corner], roles: { [right]: 'adj' }, names: [right] } }
+    };
+    return {
+      ...base, choices, tap: { answer: [right] },
+      ask: variant === 'hyp' ? 'Which side is the hypotenuse?' : `Which leg is ${variant === 'opp' ? 'opposite' : 'adjacent to'} ${me}?`,
+      hints: variant === 'hyp' ? ['Find the right-angle square. It can be in any corner of the picture.', 'Which side doesn’t touch the right angle?'] : ['Find the right-angle square. The side across from it is the hypotenuse, so it isn’t that one.', `Put a finger on ${me}. Which leg does it touch?`],
+      steps: variant === 'hyp'
+        ? [{ say: 'The little square marks the right angle, at C.', show: { hl: ['C'] } }, { say: 'Across from it is AB, {hyp:the hypotenuse}. It is the longest side.', end: true, show: { hl: ['AB'], roles: { AB: 'hyp' }, names: ['AB'] } }]
+        : [hypStep, last[variant]]
+    };
+  }
+
+  SKILL.name.make = (r, s) => buildName({ variant: s.variant || r.pick(['opp', 'adj', 'hyp', 'opp', 'adj', 'switch', 'switch']), corner: r.pick(corners(s)), t: 5 * r.int(5, 13), turned: view(r, s), seg: r.pick(['BC', 'AC', 'BC', 'AC', 'AB']) }, s);
+  SKILL.name.first = [{ variant: 'opp', corner: 'A', t: 35 }, { variant: 'opp', corner: 'B', t: 55 }];
+  SKILL.name.build = m => buildName(m.variant === 'switch' ? m : { ...m, seg: null });
+
+  /* ------------------------------------------------------------
+     4d. Choose sin, cos or tan
+     ------------------------------------------------------------ */
+
+  function buildPick({ fn, place, corner, t, L, turned }) {
+    const F = FN[fn], roleX = place === 'top' ? F.top : F.bottom, roleG = place === 'top' ? F.bottom : F.top, S = SIDES[corner];
+    const tri = triangle(t, corner, roleG, L), segX = S[roleX], segG = S[roleG], steps = sideSteps({ fn, place, t, L, segX, segG, corner, value: 1, dp: 0 });
+    return {
+      skill: 'pick', kind: {}, sig: ['pick', fn, place, t, L].join(),
+      ask: `Which function connects ${t}°, ${L} and x?`,
+      fig: { ...drawing(tri, turned, { [segG]: String(L), [segX]: 'x' }, { [corner]: t + '°' }), support: { [segX]: roleX, [segG]: roleG } },
+      choices: FNS.map(f => ({ text: f, ok: f === fn, say: f === fn ? '' : `${cap(FN[f].name)} uses ${thatSide(FN[f].top)} and ${thatSide(FN[f].bottom)}. From the ${t}° angle, which sides are ${L} and x?` })),
+      hints: [`Find the right-angle square. Is ${L} or x across from it?`, `Now look from the ${t}° angle. Which marked side is across from it, and which one touches it?`],
+      steps: [steps[0], { ...steps[1], show: { hl: [segX, segG] } }, { ...steps[2], end: true }],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  SKILL.pick.make = (r, s) => buildPick({ fn: r.pick(s.fn), place: r.pick(['top', 'bottom']), corner: r.pick(corners(s)), t: someAngle(r, s), L: someLength(r, s, 4, 30), turned: view(r, s) });
+  SKILL.pick.first = [{ fn: 'cos', place: 'top', corner: 'A', t: 40, L: 9 }];
+  SKILL.pick.build = buildPick;
+
+  /* ------------------------------------------------------------
+     4e. Write the ratio, with the names of the sides
+     ------------------------------------------------------------ */
+
+  const frac = (a, b) => `[[${a}|${b}]]`;
+  const roleFrac = fn => frac(c(FN[fn].top, ROLE[FN[fn].top]), c(FN[fn].bottom, ROLE[FN[fn].bottom]));
+  const inWords = fn => `${ROLE[FN[fn].top]} over ${ROLE[FN[fn].bottom]}`;
+
+  /** A question that leads to a side with this part. */
+  const leadTo = (role, me) => (role === 'hyp' ? 'Which side is across from the right angle?' : role === 'opp' ? `Which leg doesn’t touch ${me}?` : `Which leg touches ${me}?`);
+
+  /** Is top/bottom the ratio, and if it isn't, which of the two needs another look? */
+  function judgeRatio({ fn, corner }, top, bottom) {
+    const F = FN[fn], S = SIDES[corner], me = '∠' + corner, want = [S[F.top], S[F.bottom]];
+    if (top === want[0] && bottom === want[1]) return { ok: true };
+    if (top === bottom) return { ok: false, say: 'A side over itself is always 1. Use two different sides.' };
+    if (top === want[1] && bottom === want[0]) return { ok: false, say: `Those are the right two sides, upside down. The top is ${thatSide(F.top)}. ${leadTo(F.top, me)}` };
+    if (top === want[0]) return { ok: false, say: `The top is right. The bottom is ${thatSide(F.bottom)}. ${leadTo(F.bottom, me)}` };
+    if (bottom === want[1]) return { ok: false, say: `The bottom is right. The top is ${thatSide(F.top)}. ${leadTo(F.top, me)}` };
+    return { ok: false, say: `Start with the top. It is ${thatSide(F.top)}. ${leadTo(F.top, me)}` };
+  }
+
+  function buildRatio({ fn, corner, t, turned, order }) {
+    const F = FN[fn], S = SIDES[corner], me = '∠' + corner, tri = triangle(t, corner, 'hyp', 10), top = S[F.top], bottom = S[F.bottom], third = S[['opp', 'adj', 'hyp'].find(k => k !== F.top && k !== F.bottom)];
+    const pairs = [[top, bottom], [bottom, top], fn === 'tan' ? [top, third] : [third, bottom], fn === 'tan' ? [bottom, third] : [top, third]];
+    const said = role => (role === 'hyp' ? 'the {hyp:hypotenuse}' : role === 'opp' ? '{opp:opposite}' : '{adj:adjacent}');
+    return {
+      skill: 'ratio', kind: { fn: [fn] }, sig: ['ratio', fn, corner, t, turned.turn, turned.flip].join(),
+      ask: { on: `Write ${fn} ${corner} as a fraction of two sides.`, off: `From ${me}, write ${inWords(fn)} as a fraction of two sides.` },
+      fig: { ...drawing(tri, turned, {}, { [corner]: '' }), support: Object.fromEntries(Object.entries(S).map(([k, v]) => [v, k])) },
+      choices: (order || [2, 0, 3, 1]).map(i => pairs[i]).map(([a, b]) => ({ text: frac(a, b), ...judgeRatio({ fn, corner }, a, b) })).map(x => ({ say: '', ...x })),
+      build: { fn, corner, answer: [top, bottom], before: { on: `${fn} ${corner} =`, off: '' } },
+      hints: ['Find the right-angle square. Which side is across from it?', `Put a finger on ${me}. Which leg does it touch?`, { on: `${cap(F.name)} is ${inWords(fn)}. Which side goes on the top?`, off: `Which side goes on the top, ${ROLE[F.top]} or ${ROLE[F.bottom]}?` }],
+      steps: [
+        { say: `From ${me}, ${top} is ${said(F.top)} and ${bottom} is ${said(F.bottom)}.`, show: { hl: [top, bottom, corner], roles: { [top]: F.top, [bottom]: F.bottom }, names: [top, bottom] } },
+        { say: { on: `${cap(F.name)} is ${inWords(fn)}.`, off: `${cap(ROLE[F.top])} goes on the top.` }, math: { on: `${fn} = ${roleFrac(fn)}`, off: roleFrac(fn) }, show: { hl: [top, bottom] } },
+        { math: { on: `${fn} ${corner} = ${frac(c(F.top, top), c(F.bottom, bottom))}`, off: `${roleFrac(fn)} = ${frac(c(F.top, top), c(F.bottom, bottom))}` }, end: true, show: { hl: [top, bottom] } }
+      ],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  /* the pairs of function and corner take turns, so a set doesn't ask for sin A three times in a row */
+  SKILL.ratio.make = (r, s, n) => {
+    const all = s.fn.flatMap(fn => corners(s).map(corner => ({ fn, corner }))), order = s.seed ? core.random('ratio' + s.seed).shuffle(all) : all;
+    return buildRatio({ ...(n === undefined ? r.pick(all) : order[n % order.length]), t: 5 * r.int(5, 13), turned: view(r, s), order: r.shuffle([0, 1, 2, 3]) });
+  };
+  /* one triangle, both corners */
+  SKILL.ratio.first = [{ fn: 'sin', corner: 'A', t: 35 }, { fn: 'sin', corner: 'B', t: 55 }];
+  SKILL.ratio.build = buildRatio;
+
+  /* ------------------------------------------------------------
+     4f. Find the value of a ratio
+     ------------------------------------------------------------ */
+
+  const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]];
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const lowest = (n, d) => { const g = gcd(n, d); return [n / g, d / g]; };
+  const lowFrac = (n, d) => frac(...lowest(n, d));
+
+  /** A right triangle with whole sides. opp and adj are for the angle at `corner`. */
+  const whole = (opp, adj, hyp, corner) => triangle(angleOf('sin', opp / hyp), corner, 'hyp', hyp);
+
+  function buildValue({ fn, corner, opp, adj, hyp, hide, turned, order }, s) {
+    const F = FN[fn], S = SIDES[corner], me = '∠' + corner, len = { opp, adj, hyp }, tri = whole(opp, adj, hyp, corner), n = len[F.top], d = len[F.bottom], value = n / d, exact = s.as === 'fraction', dp = 3;
+    const third = ['opp', 'adj', 'hyp'].find(k => k !== F.top && k !== F.bottom), gone = hide ? (hide === 'bottom' ? F.bottom : F.top) : null;
+    if (!exact && isTie(value, dp)) return null;
+    const labels = Object.fromEntries(['hyp', 'opp', 'adj'].filter(k => k !== gone).map(k => [S[k], String(len[k])]));
+    const mistakes = [[d, n], fn === 'tan' ? [opp, hyp] : [len[third], d], fn === 'tan' ? [adj, hyp] : [n, len[third]], fn === 'tan' ? [hyp, opp] : [len[third], n]].map(([a, b], i) => ({
+      a, b, value: a / b,
+      say: i === 0 ? `Those are the right two sides, upside down. The top is ${thatSide(F.top)}. ${leadTo(F.top, me)}` : `That is ${a}/${b}. This ratio is ${thatSide(F.top)} over ${thatSide(F.bottom)}. ${leadTo(a === n ? F.bottom : F.top, me)}`
+    }));
+    const choices = exact ? order.map(i => (i ? { text: lowFrac(mistakes[i - 1].a, mistakes[i - 1].b), ok: false, say: mistakes[i - 1].say } : { text: lowFrac(n, d), ok: true, say: '' })) : numberChoices(value, dp, mistakes);
+    if (!choices) return null;
+    const f = `${fn} ${corner}`, half = frac(c(F.top, n), c(F.bottom, d)), low = lowest(n, d), result = exact ? (low[0] === n ? '' : ' = ' + frac(...low)) : ` ${equals(value, dp)} ${show(value, dp)}`;
+    const [p, q] = ['opp', 'adj', 'hyp'].filter(k => k !== gone), missing = gone && (gone === 'hyp'
+      ? { say: `Find ${S.hyp} first. The two legs are ${opp} and ${adj}.`, math: `${opp}² + ${adj}² = ${hyp}²`, show: { hl: [S.hyp], labels: { [S.hyp]: String(hyp) } } }
+      : { say: `Find ${S[gone]} first. It is a leg.`, math: `${hyp}² − ${len[p === 'hyp' ? q : p]}² = ${len[gone]}²`, show: { hl: [S[gone]], labels: { [S[gone]]: String(len[gone]) } } });
+    const want = exact ? 'as a fraction' : nearest(dp);
+    return {
+      skill: 'value', kind: { fn: [fn] }, sig: ['value', fn, opp, adj, hyp, hide || ''].join(),
+      ask: { on: `Find ${f} ${want}.`, off: `From ${me}, find ${inWords(fn)} ${want}.` },
+      fig: { ...drawing(tri, turned, labels, { [corner]: '' }), support: Object.fromEntries(Object.entries(S).map(([k, v]) => [v, k])) },
+      choices, number: { value, dp, exact, fixed: !exact, before: { on: `${f} =`, off: '' }, sample: '0.385', wrongs: mistakes },
+      hints: [...(gone ? [`One side isn’t marked. How can you find it from the other two?`] : []), `Put a finger on ${me}. Which side is across from it, and which leg touches it?`, { on: `${cap(F.name)} is ${inWords(fn)}. Which number is on the top?`, off: `Which number is ${ROLE[F.top]}, and which is ${ROLE[F.bottom]}?` }],
+      steps: [
+        ...(missing ? [missing] : []),
+        { say: `${part(n, F.top, me)} ${part(d, F.bottom, me)}`, show: { hl: [S[F.top], S[F.bottom], corner], roles: { [S[F.top]]: F.top, [S[F.bottom]]: F.bottom }, names: [S[F.top], S[F.bottom]] } },
+        { math: { on: `${f} = ${roleFrac(fn)}`, off: roleFrac(fn) }, show: { hl: [S[F.top], S[F.bottom]] } },
+        { math: { on: `${f} = ${half}${result}`, off: `${half}${result}` }, end: true, show: { hl: [S[F.top], S[F.bottom]] } }
+      ],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  SKILL.value.make = (r, s) => {
+    const easy = s.level === 'supported', [a, b, h] = r.pick(easy ? TRIPLES.slice(0, 3) : TRIPLES), k = r.int(1, easy ? 2 : Math.max(1, Math.floor(60 / h))), swap = r.chance(0.5);
+    return buildValue({ fn: r.pick(s.fn), corner: r.pick(corners(s)), opp: k * (swap ? b : a), adj: k * (swap ? a : b), hyp: k * h, hide: s.level === 'challenge' ? r.pick(['top', 'bottom']) : null, turned: view(r, s), order: r.shuffle([0, 1, 2, 3]) }, s);
+  };
+  SKILL.value.first = [{ fn: 'sin', corner: 'A', opp: 6, adj: 8, hyp: 10, hide: null, order: [2, 0, 3, 1], level: ['supported', 'standard'] }];
+  SKILL.value.build = buildValue;
+
+  /* ------------------------------------------------------------
+     4g. Predict and compare
+     ------------------------------------------------------------ */
+
+  const TIMES = { 2: ['twice as long', 'It doubles', 'It is cut in half'], 3: ['3 times as long', 'It is 3 times as big', 'It is one third as big'], 0.5: ['half as long', 'It doubles', 'It is cut in half'] };
+  const STRAIGHT = { turn: 0, flip: false };
+  const points = tri => ({ A: [0, 0], B: [tri.AC, tri.BC], C: [tri.AC, 0] });
+
+  /** The points after a change. `corner` stays where it is. */
+  function moved(tri, next, corner) {
+    const a = points(tri)[corner], to = points(next), b = to[corner];
+    return Object.fromEntries(Object.entries(to).map(([k, [x, y]]) => [k, [x + a[0] - b[0], y + a[1] - b[1]]]));
+  }
+
+  function resizeQuestion({ fn, corner, t, L, k }) {
+    const F = FN[fn], tri = triangle(t, corner, 'hyp', L), big = triangle(t, corner, 'hyp', L * k), [how, up, down] = TIMES[k], top = SIDES[corner][F.top], bottom = SIDES[corner][F.bottom];
+    const wrong = 'Look at the top and the bottom of the fraction. What happens to each one?';
+    return {
+      kind: { variant: 'resize' }, sig: ['predict', 'resize', fn, corner, t, L, k].join(),
+      ask: { on: `Every side becomes ${how}. What happens to ${fn}(${t}°)?`, off: `Every side becomes ${how}. What happens to ${inWords(fn)}?` },
+      fig: { ...drawing(tri, STRAIGHT, { AB: String(L) }, { [corner]: t + '°' }), after: { pts: moved(tri, big, corner), labels: { AB: String(L * k) } } },
+      choices: [{ text: up, ok: false, say: wrong }, { text: down, ok: false, say: wrong }, { text: 'It stays the same', ok: true, say: '' }],
+      hints: ['Do the angles change?', `If AB goes from ${L} to ${L * k}, what happens to the other two sides?`],
+      steps: [
+        { say: 'Dashed is before. The angles didn’t change, so it is the same shape.', show: { hl: ['A', 'B', 'C'], after: true } },
+        { say: `Top and bottom are both multiplied by ${k === 0.5 ? '½' : k}.`, math: `${frac(`${k === 0.5 ? '½' : k} · ${ROLE[F.top]}`, `${k === 0.5 ? '½' : k} · ${ROLE[F.bottom]}`)} = ${roleFrac(fn)}`, show: { hl: [top, bottom], roles: { [top]: F.top, [bottom]: F.bottom } } },
+        { math: { on: `${fn}(${t}°) stays the same.`, off: 'It stays the same.' }, end: true, show: { hl: [corner] } }
+      ],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  function growQuestion({ fn, corner, t, to, L }) {
+    const F = FN[fn], S = SIDES[corner], tri = triangle(t, corner, 'hyp', L), next = triangle(to, corner, 'hyp', L), up = fn !== 'cos', v = d => trig(fn, d);
+    const wrong = `AB stays ${L}. As ∠${corner} opens, does ${S[F.top]} get longer or shorter?`;
+    return {
+      kind: { variant: 'grow' }, sig: ['predict', 'grow', fn, corner, t, to, L].join(),
+      ask: { on: `AB stays ${L}. ∠${corner} grows from ${t}° to ${to}°. What happens to ${fn} ${corner}?`, off: `AB stays ${L}. ∠${corner} grows from ${t}° to ${to}°. What happens to ${inWords(fn)}?` },
+      fig: { ...drawing(tri, STRAIGHT, { AB: String(L) }, { [corner]: t + '°' }), after: { pts: moved(tri, next, corner), labels: { AB: String(L) }, angles: { [corner]: to + '°' } } },
+      choices: [{ text: 'It gets bigger', ok: up, say: up ? '' : wrong }, { text: 'It gets smaller', ok: !up, say: up ? wrong : '' }, { text: 'It stays the same', ok: false, say: `The angle changed, so this isn’t the same shape. Does ${S[F.top]} keep its length?` }],
+      hints: [`Which side can’t change?`, `As ∠${corner} opens, which leg gets longer?`],
+      steps: [
+        { say: `Dashed is before. ${S.opp} got longer and ${S.adj} got shorter.`, show: { hl: [S.opp, S.adj], after: true, roles: { [S.opp]: 'opp', [S.adj]: 'adj' } } },
+        { say: fn === 'tan' ? 'The top grows and the bottom shrinks.' : fn === 'sin' ? 'The top grows and the bottom stays.' : 'The top shrinks and the bottom stays.', math: roleFrac(fn), show: { hl: [S[F.top], S[F.bottom]] } },
+        { say: { on: `Work out ${fn}(${t}°), then ${fn}(${to}°).`, off: `Work it out for ${t}°, then for ${to}°.` }, math: `From ${show(v(t), 3)} to ${show(v(to), 3)}`, show: { hl: [corner] } },
+        { math: up ? 'It gets bigger.' : 'It gets smaller.', end: true, show: { hl: [S[F.top], S[F.bottom]] } }
+      ],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  /** fn from one corner is known. What is fn2 from the other? */
+  function switchQuestion({ fn, fn2, corner, opp, adj, hyp, order }) {
+    const from = other(corner), F = FN[fn], G = FN[fn2], now = { opp, adj, hyp }, was = { opp: adj, adj: opp, hyp }, tri = whole(opp, adj, hyp, corner), S = SIDES[corner];
+    const n = now[G.top], d = now[G.bottom], start = lowFrac(was[F.top], was[F.bottom]), all = [[opp, hyp], [adj, hyp], [opp, adj], [adj, opp], [hyp, adj], [hyp, opp]].filter(([a, b]) => a * d !== b * n);
+    const near = all.sort((x, y) => ([x[0], x[1]].includes(n) || [x[0], x[1]].includes(d) ? 0 : 1) - ([y[0], y[1]].includes(n) || [y[0], y[1]].includes(d) ? 0 : 1)).slice(0, 3);
+    return {
+      kind: { variant: 'switch' }, sig: ['predict', 'switch', fn, fn2, corner, opp, adj, hyp].join(),
+      ask: { on: `${fn} ${from} = ${start}. What is ${fn2} ${corner}?`, off: `From ∠${from}, ${inWords(fn)} is ${start}. From ∠${corner}, what is ${inWords(fn2)}?` },
+      fig: drawing(tri, STRAIGHT, { AB: String(hyp), [S.opp]: String(opp), [S.adj]: String(adj) }, { [corner]: '' }),
+      choices: order.map(i => (i ? { text: lowFrac(...near[i - 1]), ok: false, say: `Look from ∠${corner}. This ratio is ${thatSide(G.top)} over ${thatSide(G.bottom)}. ${leadTo(G.top, '∠' + corner)}` } : { text: lowFrac(n, d), ok: true, say: '' })),
+      hints: [`Look from ∠${corner} now. Which leg touches it?`, `Which two legs trade places when you move from ∠${from} to ∠${corner}?`],
+      steps: [
+        { say: 'The triangle didn’t move. The two legs trade names.', show: { hl: [S.opp, S.adj, corner], roles: { [S.opp]: 'opp', [S.adj]: 'adj' }, names: [S.opp, S.adj] } },
+        { math: { on: `${fn2} ${corner} = ${roleFrac(fn2)}`, off: roleFrac(fn2) }, show: { hl: [S[G.top], S[G.bottom]], roles: { [S[G.top]]: G.top, [S[G.bottom]]: G.bottom } } },
+        { math: { on: `${fn2} ${corner} = ${lowFrac(n, d)}`, off: lowFrac(n, d) }, end: true, show: { hl: [S[G.top], S[G.bottom]] } }
+      ],
+      explore: { AB: tri.AB, A: tri.A, corner }
+    };
+  }
+
+  const PREDICT = { resize: resizeQuestion, grow: growQuestion, switch: switchQuestion };
+  const buildPredict = m => ({ skill: 'predict', ...PREDICT[m.variant](m) });
+
+  SKILL.predict.make = (r, s) => {
+    const variant = s.variant || r.pick(['resize', 'grow', 'switch']), fn = r.pick(s.fn), corner = r.pick(corners(s));
+    if (variant === 'switch') { const [a, b, hyp] = r.pick(TRIPLES), k = r.int(1, Math.max(1, Math.floor(40 / hyp))), flip = r.chance(0.5); return buildPredict({ variant, fn, fn2: r.pick(s.fn), corner, opp: k * (flip ? b : a), adj: k * (flip ? a : b), hyp: k * hyp, order: r.shuffle([0, 1, 2, 3]) }); }
+    if (variant === 'grow') { const t = 5 * r.int(4, 11); return buildPredict({ variant, fn, corner, t, to: t + 5 * r.int(3, Math.min(6, 15 - t / 5)), L: r.int(5, 20) }); }
+    return buildPredict({ variant, fn, corner, t: 5 * r.int(5, 13), L: 2 * r.int(2, 10), k: r.pick([2, 3, 0.5]) });
+  };
+  SKILL.predict.first = [{ variant: 'resize', fn: 'sin', corner: 'A', t: 30, L: 10, k: 2 }, { variant: 'grow', fn: 'cos', corner: 'A', t: 30, to: 50, L: 10 }, { variant: 'switch', fn: 'sin', fn2: 'cos', corner: 'B', opp: 4, adj: 3, hyp: 5, order: [1, 0, 2, 3] }];
+  SKILL.predict.build = buildPredict;
+
+  /* ------------------------------------------------------------
+     4h. Heights and area, in a triangle with no right angle
+     The triangle is A, B, D. C is the foot of the height from B:
+     on AD, or past D on the same line.
+     ------------------------------------------------------------ */
+
+  function slanted({ A, AB, AD, turned }, open) {
+    const AC = AB * Math.cos(rad(A)), h = AB * Math.sin(rad(A)), past = AC > AD;
+    return {
+      AC, h, past,
+      fig: {
+        pts: { A: [0, 0], B: [AC, h], C: [AC, 0], D: [AD, 0] }, view: turned, fill: 'ABD', sides: ['AB', 'BD', 'AD', 'BC'], thin: past ? ['DC'] : [], right: ['CBA'], inside: ['BC'],
+        hidden: open ? {} : { BC: 1, DC: 1, CBA: 1, C: 1 }, labels: {}, angles: [{ at: 'A', text: A + '°', on: true, arms: ['B', past ? 'D' : 'C'] }],       // its number stays clear of the height, drawn or not
+        extra: open ? `BC meets the line through A and D at a right angle, at C.${past ? ' C is outside the triangle, past D.' : ''}` : ''
+      }
+    };
+  }
+
+  /** No right angle hiding in it, and nothing close enough to one to be taken for it. */
+  function isSlanted(A, AB, AD) {
+    const AC = AB * Math.cos(rad(A)), h = AB * Math.sin(rad(A)), D = deg(Math.atan2(h, AD - AC)), B = 180 - A - D;
+    return Math.abs(D - 90) > 14 && Math.abs(B - 90) > 6 && B > 14 && D > 20 && D < 148;
+  }
+
+  const HEIGHT = {
+    which(m) {
+      const { fig, past } = slanted(m, true), say = { AB: 'AB leans. A height meets the base at a right angle. Where is the little square?', BD: 'BD leans. A height meets the base at a right angle. Where is the little square?', AD: 'AD is the base. The height goes up from its line to B.' };
+      fig.angles = [];
+      return {
+        ask: 'Which segment is the height from B to the line AD?', fig, tap: { answer: ['BC'] },
+        choices: ['AB', 'BC', 'BD', 'AD'].map(x => ({ text: x, ok: x === 'BC', say: say[x] || '' })),
+        hints: ['A height meets the base at a right angle. Where is the right-angle square?', 'A height can be outside the triangle.'],
+        steps: [{ say: 'A height makes a right angle with the line of the base. The little square is at C.', show: { hl: ['C'] } }, { say: `BC is the height.${past ? ' It is outside the triangle, and that is fine.' : ''}`, end: true, show: { hl: ['BC', 'C'] } }]
+      };
+    },
+    claim(m) {
+      const { fig, h } = slanted(m, true), { A, AB, AD, claim } = m, seg = claim ? 'BC' : 'BD', BD = Math.hypot(h, AD - AB * Math.cos(rad(A))), q = (claim ? h : BD) / AB, sin = trig('sin', A), num = v => `${equals(v, 3)} ${show(v, 3)}`;
+      fig.labels = { AB: String(AB) };
+      return {
+        ask: { on: `Is ${frac(seg, 'AB')} equal to sin(${A}°)?`, off: `Is ${frac(seg, 'AB')} opposite over hypotenuse for ∠A?` }, fig,
+        choices: [{ text: 'Yes', ok: !!claim, say: claim ? '' : 'Opposite and hypotenuse are sides of a right triangle. Is BD a side of one?' }, { text: 'No', ok: !claim, say: claim ? 'Look at triangle ABC. Where is its right angle?' : '' }],
+        hints: ['Which triangle in the picture has a right angle?', 'In that triangle, which side is across from ∠A?'],
+        steps: [
+          { say: 'Opposite and hypotenuse belong to a right triangle. Here that is ABC.', show: { hl: ['AB', 'BC', 'C'] } },
+          { say: 'In ABC, BC is {opp:opposite} ∠A and AB is the {hyp:hypotenuse}.', math: { on: `sin(${A}°) = [[{opp:BC}|{hyp:AB}]] ${num(sin)}`, off: `[[{opp:BC}|{hyp:AB}]] ${num(sin)}` }, show: { hl: ['BC', 'AB'], roles: { BC: 'opp', AB: 'hyp' } } },
+          claim ? { math: 'Yes, they are equal.', end: true, show: { hl: ['BC', 'AB'] } } : { say: 'BD leans, so it is longer than BC.', math: `No. ${frac('BD', 'AB')} ${num(q)}`, end: true, show: { hl: ['BD'] } }
+        ]
+      };
+    },
+    find(m, s) {
+      const { fig, h } = slanted(m, true), { A, AB } = m, dp = s.round, wrongs = sideMistakes('sin', 'top', A, AB, 'h');
+      if (isTie(h, dp) || h < [8, 2, 1][dp] || (!isExact(h, dp) && [A, AB].includes(roundTo(h, dp)))) return null;
+      fig.labels = { AB: String(AB), BC: 'h' };
+      return {
+        ask: `Find the height h ${nearest(dp)}.`, fig, choices: numberChoices(h, dp, wrongs), number: { value: h, dp, before: 'h =', sample: '7.5', wrongs, check: sizeCheck('opp', 'hyp', AB, 'h') },
+        hints: ['Which triangle in the picture has a right angle?', `In that triangle, look from ${A}°. What is h, and what is ${AB}?`],
+        steps: [{ say: 'The height makes a right triangle, ABC.', show: { hl: ['BC', 'AB', 'C'] } }, ...sideSteps({ fn: 'sin', place: 'top', t: A, L: AB, segX: 'BC', segG: 'AB', corner: 'A', value: h, dp, x: 'h' }).map(x => ({ ...x, show: { ...x.show, names: [] } }))]       // no room for the words on both sides of a height
+      };
+    },
+    area(m, s) {
+      const { fig, h } = slanted(m, false), { A, AB, AD } = m, dp = s.round, value = AD * h / 2, f = `sin(${A}°)`;
+      if (isTie(value, dp) || value < [8, 2, 1][dp] || (!isExact(value, dp) && [A, AB, AD].includes(roundTo(value, dp)))) return null;
+      fig.labels = { AB: String(AB), AD: String(AD) };
+      const wrongs = [
+        { value: AD * h, say: 'That is base times height. What part of that rectangle does the triangle fill?' },
+        { value: AB * AD / 2, say: `That uses ${AB} as the height. That side leans. How far is B from the line AD, straight down?` },
+        { value: AD * AB * trig('cos', A) / 2, say: `That matches cos(${A}°). Is the height across from the ${A}° angle, or next to it?` },
+        { value: AB * AD, say: 'That is two sides multiplied. A triangle needs a base and a height, and half of that.' },
+        { value: AD * AB * Math.tan(rad(A)) / 2, say: `That matches tan(${A}°). In the right triangle the height makes, which side is ${AB}?` },
+        { value: AD * AB * Math.sin(A) / 2, typed: true, say: 'That is what a calculator gives in radians. Set it to degrees and try again.' }
+      ];
+      return {
+        ask: `Find the area ${nearest(dp)}.`, fig, choices: numberChoices(value, dp, wrongs), number: { value, dp, before: 'Area =', units: ['square units', 'sq units', 'units²', 'sq. units'], sample: '24.5', wrongs },
+        hints: ['What do you need for the area, besides the base?', 'Draw the height from B. Which right triangle does it make?', `In that right triangle, ${AB} is the longest side. What is across from ${A}°?`],
+        steps: [
+          { say: 'Draw the height from B to the line AD.', show: { hl: ['BC', 'C'], add: ['BC', 'DC', 'CBA', 'C'], labels: { BC: 'h' } } },
+          { say: `h is {opp:opposite} ${A}°. ${AB} is the {hyp:hypotenuse}.`, math: `${f} = [[{opp:h}|{hyp:${AB}}]]`, show: { hl: ['BC', 'AB', 'A'], roles: { BC: 'opp', AB: 'hyp' } } },
+          { math: `h = ${AB} ${f}`, why: `Multiply both sides by ${AB}.`, show: { hl: ['BC'] } },
+          { say: 'Area is half of base times height.', math: `Area = [[1|2]] · ${AD} · ${AB} ${f}`, show: { hl: ['AD', 'BC'] } },
+          { math: `Area ${equals(value, dp)} ${show(value, dp)}`, end: true, show: { hl: ['AD', 'BC'] } }
+        ]
+      };
+    }
+  };
+
+  function buildHeight(m, s) {
+    if (!isSlanted(m.A, m.AB, m.AD)) return null;
+    const q = HEIGHT[m.variant](m, s);
+    if (!q || !q.choices) return null;
+    return { skill: 'height', kind: { variant: m.variant }, sig: ['height', m.variant, m.A, m.AB, m.variant === 'find' ? '' : m.AD, m.claim || ''].join(), ...q, explore: { AB: m.AB, A: m.A, corner: 'A' } };
+  }
+
+  SKILL.height.make = (r, s) => {
+    const variant = s.variant || r.pick(['which', 'claim', 'find', 'find', 'area', 'area']), t = someAngle(r, s), A = Math.max(25, Math.min(65, t)), AB = someLength(r, s, s.round ? 5 : 10, 24);
+    const past = s.level === 'supported' ? false : r.chance(s.level === 'challenge' ? 0.75 : 0.45), wish = AB * Math.cos(rad(A)) * (past ? 0.45 + 0.35 * r.next() : 1.3 + 0.6 * r.next());
+    const AD = s.nums === 'decimal' ? Math.round(wish * 10) / 10 : Math.max(2, Math.round(wish));
+    return buildHeight({ variant, A, AB, AD, claim: r.chance(0.35), turned: view(r, s) }, s);
+  };
+  SKILL.height.first = [{ variant: 'which', A: 40, AB: 10, AD: 11 }, { variant: 'claim', A: 30, AB: 10, AD: 5 * Math.sqrt(3) / 2, claim: false }, { variant: 'find', A: 40, AB: 12, AD: 14 }, { variant: 'area', A: 30, AB: 8, AD: 10 }];
+  SKILL.height.build = buildHeight;
+
+  /* ------------------------------------------------------------
+     4i. Word problems
+     The angle at the ground is at A, the top is at B, and C is
+     straight below B.
+     ------------------------------------------------------------ */
+
+  const UNITS = { ft: { one: 'foot', many: 'feet', also: ['ft', 'feet', 'foot'] }, m: { one: 'meter', many: 'meters', also: ['m', 'meters', 'meter'] } };
+  const LEVEL_GROUND = 'The ground is level.', WALL = 'The ground is level and the wall goes straight up.', POLE = 'The ground is level and the pole stands straight up.', TREE = 'The ground is level and the tree stands straight up.';
+
+  /* t and L: the angles and lengths that are true to life. special: which of 30, 45 and 60 are. up: added to the height, for two-step problems */
+  const STORIES = [
+    { id: 'ladder-up', fn: 'sin', place: 'top', unit: 'ft', t: [62, 75], special: [60], L: [8, 24], note: WALL, wall: true, what: { AB: 'ladder' }, text: (t, L) => `A ${L}-foot ladder leans against a wall. It makes a ${t}° angle with the ground. How high up the wall does it reach?` },
+    { id: 'ladder-out', fn: 'cos', place: 'top', unit: 'ft', t: [62, 75], special: [60], L: [10, 30], note: WALL, wall: true, what: { AB: 'ladder' }, text: (t, L) => `A ${L}-foot ladder leans against a wall. It makes a ${t}° angle with the ground. How far is its bottom end from the wall?` },
+    { id: 'zip-out', fn: 'cos', place: 'top', unit: 'm', t: [15, 28], special: [30], L: [20, 60], note: LEVEL_GROUND, what: { AB: 'zip line' }, text: (t, L) => `A straight zip line is ${L} meters long. It makes a ${t}° angle with the ground. How far apart are its ends, measured along the ground?` },
+    { id: 'ramp-up', fn: 'sin', place: 'top', unit: 'ft', t: [16, 30], special: [30], L: [8, 24], note: LEVEL_GROUND, what: { AB: 'ramp' }, text: (t, L) => `A skateboard ramp is ${L} feet long. It makes a ${t}° angle with the ground. How high is its top end?` },
+    { id: 'wire-up', fn: 'sin', place: 'bottom', unit: 'ft', t: [40, 65], special: [45, 60], L: [15, 50], note: POLE, what: { AB: 'wire', BC: 'pole' }, text: (t, L) => `A straight wire runs from the top of a ${L}-foot pole to the ground. It makes a ${t}° angle with the ground. How long is the wire?` },
+    { id: 'ramp-long', fn: 'sin', place: 'bottom', unit: 'ft', t: [16, 30], special: [30], L: [3, 9], note: LEVEL_GROUND, what: { AB: 'ramp' }, text: (t, L) => `The top end of a skateboard ramp is ${L} feet high. The ramp makes a ${t}° angle with the ground. How long is the ramp?` },
+    { id: 'wire-out', fn: 'cos', place: 'bottom', unit: 'ft', t: [40, 65], special: [45, 60], L: [10, 40], note: POLE, what: { AB: 'wire', BC: 'pole' }, text: (t, L) => `A straight wire runs from the top of a pole to a point on the ground ${L} feet from the pole. It makes a ${t}° angle with the ground. How long is the wire?` },
+    { id: 'roof', fn: 'cos', place: 'bottom', unit: 'ft', t: [16, 35], special: [30], L: [8, 24], note: 'The roof is one straight slope over the whole width.', what: { AB: 'roof', AC: 'width' }, text: (t, L) => `A shed is ${L} feet wide. Its roof rises at a ${t}° angle from one side to the other. How long is the slanted roof?` },
+    { id: 'shadow-up', fn: 'tan', place: 'top', unit: 'ft', t: [25, 65], special: [30, 45, 60], L: [10, 60], note: TREE, what: { AC: 'shadow', BC: 'tree' }, text: (t, L) => `A tree’s shadow is ${L} feet long. The sun’s rays make a ${t}° angle with the ground. How tall is the tree?` },
+    { id: 'shadow-out', fn: 'tan', place: 'bottom', unit: 'ft', t: [25, 65], special: [30, 45, 60], L: [10, 60], note: TREE, what: { AC: 'shadow', BC: 'tree' }, text: (t, L) => `A tree is ${L} feet tall. The sun’s rays make a ${t}° angle with the ground. How long is the tree’s shadow?` },
+    { id: 'building-out', fn: 'tan', place: 'bottom', unit: 'm', t: [25, 65], special: [30, 45, 60], L: [15, 60], note: 'The ground is level and the building goes straight up.', wall: true, what: { BC: 'building' }, text: (t, L) => `From a point on the ground, the angle of elevation to the top of a ${L}-meter building is ${t}°. How far is the point from the building?` },
+    { id: 'eye', fn: 'tan', place: 'top', unit: 'm', t: [30, 60], special: [30, 45, 60], L: [8, 20], up: { whole: 2, decimal: [1.4, 1.5, 1.6, 1.7] }, note: POLE, what: {}, total: 'flagpole', forgot: 'That is the height above your eyes. How far are your eyes from the ground?', text: (t, L, e) => `You stand ${L} meters from a flagpole. Your eyes are ${e} meters above the ground. The angle of elevation from your eyes to the top is ${t}°. How tall is the flagpole?` },
+    { id: 'eye-feet', fn: 'tan', place: 'top', unit: 'ft', t: [30, 60], special: [30, 45, 60], L: [20, 50], up: { whole: 5, decimal: [4.5, 4.8, 5.2, 5.5] }, note: POLE, what: {}, total: 'flagpole', forgot: 'That is the height above your eyes. How far are your eyes from the ground?', text: (t, L, e) => `You stand ${L} feet from a flagpole. Your eyes are ${e} feet above the ground. The angle of elevation from your eyes to the top is ${t}°. How tall is the flagpole?` },
+    { id: 'kite', fn: 'sin', place: 'top', unit: 'ft', t: [35, 65], special: [45, 60], L: [30, 80], up: { whole: 4, decimal: [3.5, 3.8, 4.2] }, note: 'The ground is level and the string is straight.', what: { AB: 'string' }, total: 'kite', forgot: 'That is the height above your hand. How far is your hand from the ground?', text: (t, L, e) => `A kite flies on ${L} feet of string. You hold the string ${e} feet above the ground. It makes a ${t}° angle with a level line. How high is the kite above the ground?` },
+    { id: 'ladder-angle', fn: 'sin', unit: 'ft', t: [60, 76], n: [8, 24], d: [10, 26], note: WALL, wall: true, what: { AB: 'ladder' }, text: (n, d) => `A ${d}-foot ladder reaches ${n} feet up a wall. What angle does it make with the ground?` },
+    { id: 'ladder-foot', fn: 'cos', unit: 'ft', t: [59, 76], n: [3, 12], d: [10, 26], note: WALL, wall: true, what: { AB: 'ladder' }, text: (n, d) => `A ${d}-foot ladder leans against a wall. Its bottom end is ${n} feet from the wall. What angle does it make with the ground?` },
+    { id: 'ramp-angle', fn: 'sin', unit: 'ft', t: [15, 31], n: [3, 9], d: [6, 30], note: LEVEL_GROUND, what: { AB: 'ramp' }, text: (n, d) => `A skateboard ramp is ${d} feet long. Its top end is ${n} feet high. What angle does it make with the ground?` },
+    { id: 'zip-angle', fn: 'cos', unit: 'm', t: [15, 35], n: [15, 50], d: [18, 60], note: LEVEL_GROUND, what: { AB: 'zip line' }, text: (n, d) => `A straight zip line is ${d} meters long. Measured along the ground, its ends are ${n} meters apart. What angle does it make with the ground?` },
+    { id: 'sun', fn: 'tan', unit: 'ft', t: [20, 70], n: [8, 50], d: [8, 50], note: TREE, what: { AC: 'shadow', BC: 'tree' }, text: (n, d) => `A ${n}-foot tree has a ${d}-foot shadow. What angle do the sun’s rays make with the ground?` }
+  ];
+
+  /** "A 8-foot" is wrong out loud: an 8, an 11, an 18, an 85. */
+  const article = text => text.replace(/\b([Aa]) (?=(8|11|18)(\D|$)|8\d)/g, '$1n ');
+
+  /** The last sentence is the question. The ones before it are the story. */
+  function told(text, round) {
+    const all = article(text), cut = all.lastIndexOf('. ') + 1;
+    return { story: all.slice(0, cut), ask: `${all.slice(cut).trim()} Round ${round}.` };
+  }
+
+  const spot = (dp, unit) => (dp ? `${nearest(dp)} of a ${UNITS[unit].one}` : `to the nearest ${UNITS[unit].one}`);
+
+  function storyFigure(st, tri, labels, text, turned, e) {
+    const pts = points(tri), mark = v => (v === 'x' ? v : `${v} ${st.unit}`), fig = {
+      pts, view: turned, fill: 'ABC', sides: ['AB', 'BC', 'AC'], right: ['CAB'], letters: '', plain: 'ABCGH', what: st.what, wall: st.wall ? 'CB' : '', ground: 'AC',
+      labels: Object.fromEntries(Object.entries(labels).map(([k, v]) => [k, mark(v)])), angles: [{ at: 'A', text, on: true }]
+    };
+    if (e) { Object.assign(pts, { G: [0, -e], H: [tri.AC, -e] }); Object.assign(fig, { thin: ['AG', 'CH'], ground: 'GH', inside: ['AC'] }); fig.labels.AG = mark(e); }
+    const name = { AB: 'The slanted side', BC: 'The side that goes straight up', AC: 'The level side', AG: 'The ground below the level side' };
+    fig.words = `A right triangle. The angle at the bottom end of the slanted side is ${text === 'x' ? 'x' : parseFloat(text) + ' degrees'}. ` + Object.entries(labels).map(([k, v]) => `${name[k]}${st.what[k] ? `, the ${st.what[k]},` : ''} is ${v === 'x' ? 'x' : `${v} ${UNITS[st.unit].many}`}.`).join(' ') + (e ? ` The ground is ${e} ${UNITS[st.unit].many} below the level side.` : '');
+    return fig;
+  }
+
+  function buildStory({ story, t, L, e, n, d, flip }, s) {
+    const st = STORIES.find(x => x.id === story), F = FN[st.fn], S = SIDES.A, dp = s.round, U = UNITS[st.unit], turned = { turn: 0, flip: !!flip }, base = { skill: 'word', kind: { story }, note: st.note };
+    if (st.place) {
+      const rise = st.place === 'top' ? L * trig(st.fn, t) : L / trig(st.fn, t), value = rise + (e || 0), roleX = st.place === 'top' ? F.top : F.bottom, roleG = st.place === 'top' ? F.bottom : F.top;
+      if (isTie(value, dp) || value < [3, 2, 1][dp] || (!isExact(value, dp) && [L, t].includes(roundTo(value, dp)))) return null;
+      const tri = triangle(t, 'A', roleG, L), segX = S[roleX], segG = S[roleG], one = sideMistakes(st.fn, st.place, t, L), unit = ' ' + st.unit;
+      const wrongs = e ? [{ value: rise, say: st.forgot }, ...one.map(w => ({ ...w, value: w.value + e }))] : one, choices = numberChoices(value, dp, wrongs, unit);
+      if (!choices) return null;
+      const steps = sideSteps({ fn: st.fn, place: st.place, t, L, segX, segG, corner: 'A', value, dp, unit });
+      steps.forEach(x => { x.show.names = []; });
+      if (e) {
+        const f = `${L} ${st.fn}(${t}°)`;
+        steps.splice(-1, 1, { say: `Now add the ${e} ${U.many} below.`, math: `Height = ${f} + ${e}`, show: { hl: [segX, 'AG', 'CH'] } }, { math: `Height ${equals(value, dp)} ${show(value, dp)}${unit}`, end: true, show: { hl: [segX, 'CH'] } });
+      }
+      return {
+        ...base, sig: ['word', story, t, L, e || ''].join(), ...told(st.text(t, L, e), spot(dp, st.unit)),
+        fig: storyFigure(st, tri, { [segG]: L, [segX]: 'x' }, t + '°', turned, e), choices,
+        number: { value, dp, before: e ? 'Height =' : 'x =', after: st.unit, units: U.also, sample: '7.5', wrongs, check: e ? v => (v <= e ? `The ${st.total} is higher than ${e} ${U.many}.` : '') : sizeCheck(roleX, roleG, L, 'x') },
+        hints: ['Match each number in the story to a side or an angle in the drawing.', ...sideHints({ fn: st.fn, place: st.place, t, L }).slice(1), ...(e ? [`x starts ${e} ${U.many} above the ground. What does the question ask for?`] : [])],
+        steps, explore: { AB: tri.AB, A: tri.A, corner: 'A' }
+      };
+    }
+    if (st.fn !== 'tan' && n >= d) return null;
+    const value = angleOf(st.fn, n / d);
+    if (value < st.t[0] || value > st.t[1] || isTie(value, dp) || (!isExact(value, dp) && [n, d].includes(roundTo(value, dp))) || (s.nums === 'special' && ![30, 45, 60].some(a => Math.abs(a - value) < 1e-9))) return null;
+    const tri = triangle(value, 'A', F.bottom, d), number = angleNumber(st.fn, n, d, value, dp), choices = numberChoices(value, dp, number.wrongs, '°'), segN = S[F.top], segD = S[F.bottom];
+    if (!choices) return null;
+    const steps = angleSteps({ fn: st.fn, n, d, segN, segD, corner: 'A', value, dp });
+    steps.forEach(x => { x.show.names = []; });
+    return {
+      ...base, sig: ['word', story, n, d].join(), ...told(st.text(n, d), ofDegree(dp)), fig: storyFigure(st, tri, { [segN]: n, [segD]: d }, 'x', turned), choices, number,
+      hints: ['Match each number in the story to a side in the drawing.', ...angleHints({ fn: st.fn, n, d }).slice(1)], steps, solvesAngle: true, explore: { AB: tri.AB, A: tri.A, corner: 'A' }
+    };
+  }
+
+  SKILL.word.make = (r, s) => {
+    const fits = STORIES.filter(st => (s.story ? st.id === s.story : s.fn.includes(st.fn) && (s.place === 'either' || st.place === s.place) && (!st.up || s.level !== 'supported') && (s.nums !== 'special' || !st.special || st.special.length)));
+    const two = fits.filter(st => st.up), st = r.pick(s.level === 'challenge' && two.length && r.chance(0.7) ? two : fits), flip = s.level !== 'supported' && r.chance(0.5);
+    if (st.place) return buildStory({ story: st.id, t: s.nums === 'special' ? r.pick(st.special) : r.int(...st.t), L: someLength(r, s, ...st.L), e: st.up && (s.nums === 'decimal' ? r.pick(st.up.decimal) : st.up.whole), flip }, s);
+    const n = someLength(r, s, ...st.n), d = s.nums === 'special' ? (st.fn === 'tan' ? n : 2 * n) : someLength(r, s, ...st.d);
+    return buildStory({ story: st.id, n, d, flip }, s);
+  };
+  SKILL.word.first = [{ story: 'ladder-up', fn: 'sin', place: 'top', t: 70, L: 12 }, { story: 'eye', fn: 'tan', place: 'top', t: 45, L: 12, e: 1.5, level: ['standard', 'challenge'] }];
+  SKILL.word.build = buildStory;
+
+  /* ------------------------------------------------------------
+     5. Sets
+     ------------------------------------------------------------ */
+
+  /** Does an example to teach first agree with what the teacher asked for? */
+  function allowed(m, s, id) {
+    return (!m.fn || s.fn.includes(m.fn)) && (!m.place || s.place === 'either' || s.place === m.place) && (!m.corner || s.corner === 'either' || s.corner === m.corner)
+      && ['standard', 'any'].includes(s.view) && (s.nums === 'whole' || !SKILL[id].filters.includes('nums')) && (!m.level || m.level.includes(s.level));
+  }
+
+  function firsts(id, s) {
+    if (s.seed !== 0) return [];
+    return (SKILL[id].first || []).filter(m => allowed(m, s, id)).map(m => SKILL[id].build({ turned: STRAIGHT, ...m }, s)).filter(Boolean);
+  }
+
+  /** One question of a skill. n: how many of this skill come before it in the set. */
+  const make = (id, s, n) => r => SKILL[id].make(r, s, n);
+
+  /** Settings in, questions out. The same settings and seed always give the same set. */
+  function build(s) {
+    const ids = FIELDS[0].flags.filter(id => s.skills.includes(id) && SKILL[id]), key = codes.encode(s), queue = Object.fromEntries(ids.map(id => [id, firsts(id, s)]));
+    const order = ids.length > 1 ? core.random(key + 'order').shuffle(ids) : ids;
+    return core.buildSet(Array.from({ length: s.count }, (_, i) => {
+      const id = order[i % order.length], n = Math.floor(i / order.length);
+      let ready = queue[id].shift();
+      return r => { const q = ready || make(id, s, n)(r); ready = null; return q; };
+    }), key);
+  }
+
+  /** Another question with the same skill, function and arrangement, and other numbers. */
+  const like = (q, r, s) => make(q.skill, { ...s, ...q.kind })(r);
+
+  /** The filters that do something for these skills. */
+  const filtersFor = skills => [...new Set(skills.flatMap(id => SKILL[id].filters))];
+
+  /** The same text for the same settings and seed. */
+  const key = s => codes.encode(s);
+
+  return { key, FN, FNS, ROLE, SIDES, SKILLS, SKILL, FIELDS, DEFAULTS, LEVELS, codes, rad, triangle, trig, angleOf, describe, show, build, like, filtersFor, make, judgeRatio };
+});
+
+</script>
+<script>
+/* ============================================================
+   Trig practice: the drawing
+   Draws the `fig` of a question, on the screen or on paper. The
+   labels, angle marks, right-angle squares and text measuring are
+   the explorer's own (TrigExplorer.lend).
+
+   A look says what the class may see right now:
+     hl      sides and corners to make heavy: ['BC', 'A']
+     roles   { BC: 'opp' }: sides that have their color
+     names   sides that also say "opposite", "adjacent" or "hypotenuse"
+     labels  { BC: '≈ 6.9' }: text that replaces what is printed
+     angles  { A: '≈ 36.9°' }
+     add     parts of fig.hidden that are out in the open
+     picked  sides a student has pressed
+     after   the triangle has changed (fig.after): solid now, dashed how it was
+   Without a look every side is the same plain line: the drawing
+   never gives away what the question asks.
+   ============================================================ */
+'use strict';
+
+(function () {
+  const X = window.TrigExplorer, ROLE = { opp: 'opposite', adj: 'adjacent', hyp: 'hypotenuse' };
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const FAR = 100000;      // labels are placed on an endless sheet first; then the whole thing is moved into view
+
+  /** The points, mirrored and turned. y goes up. */
+  function turned(fig, pts = fig.pts) {
+    const { turn, flip } = fig.view, c = Math.cos(rad(turn)), s = Math.sin(rad(turn));
+    return Object.fromEntries(Object.entries(pts).map(([k, [x, y]]) => { const m = flip ? -x : x; return [k, { x: m * c - y * s, y: m * s + y * c }]; }));
+  }
+
+  const mid = list => ({ x: list.reduce((t, p) => t + p.x, 0) / list.length, y: list.reduce((t, p) => t + p.y, 0) / list.length });
+  const f1 = v => v.toFixed(1);
+
+  /** The question's drawing, or the same one after its change. */
+  const current = (fig, look) => (look.after && fig.after ? { ...fig, was: fig.pts, pts: fig.after.pts, labels: { ...fig.labels, ...fig.after.labels }, angles: fig.angles.map(a => ({ ...a, text: (fig.after.angles || {})[a.at] || a.text })) } : fig);
+
+  /** One drawing at u pixels for a unit. Gives the svg, the box around everything, and how much had to be covered. */
+  function sheet(e, asked, look, fs, u) {
+    const fig = current(asked, look), place = pts => Object.fromEntries(Object.entries(turned(fig, pts)).map(([k, p]) => [k, { x: FAR / 2 + p.x * u, y: FAR / 2 - p.y * u }])), P = place(fig.pts);
+    const back = [], lines = [], front = [], text = [], boxes = [], hidden = fig.hidden || {}, open = k => !(k in hidden) || (look.add || []).includes(k);
+    const sides = fig.sides.filter(open), hl = look.hl || [], seg = k => [P[k[0]], P[k[1]]], heart = mid([...fig.fill].map(k => P[k]));
+    let cost = 0;
+    const keep = b => { boxes.push(b); return b; };
+
+    if (fig.ground) back.push(scene(e, fig, P, fs, boxes));
+    if (fig.was) {
+      const Q = place(fig.was), old = [...fig.fill].map(k => Q[k]);
+      back.push(`<path class="ghost" d="${e.path(old, true)}"/>`);
+      old.forEach((p, i) => { const q = old[(i + 1) % old.length]; e.wall(p, q); boxes.push(e.box(p.x, p.y, 2, 2)); });
+    }
+    back.push(`<path class="tri" d="${e.path([...fig.fill].map(k => P[k]), true)}"/>`);
+    const thin = (fig.thin || []).filter(open);
+    thin.forEach(k => { lines.push(e.line(`thin${hl.includes(k) ? ' is-main' : ''}`, ...seg(k))); e.wall(...seg(k)); });
+
+    /* the number of an angle goes inside it, short of the other side */
+    const dir = (V, Q) => deg(Math.atan2(V.y - Q.y, Q.x - V.x));
+    fig.angles.forEach(a => {
+      const V = P[a.at], arms = (a.arms || [...fig.fill].filter(k => k !== a.at)).map(k => P[k]);
+      let a1 = dir(V, arms[0]), a2 = dir(V, arms[1]);
+      if (((a2 - a1) % 360 + 360) % 360 > 180) [a1, a2] = [a2, a1];
+      a2 = a1 + ((a2 - a1) % 360 + 360) % 360;
+      const label = (look.angles || {})[a.at] || a.text, out = rad((a1 + a2) / 2 + 180);
+      const spare = [0, 40, -40, 75, -75].map(d => [1.5 * Math.cos(out + rad(d)), -1.1 * Math.sin(out + rad(d))]);
+      const m = e.angleMark(V, a1, a2, label, '', arms, spare, a.on ? 'is-on' : 'is-off');
+      back.push(hl.includes(a.at) ? m.arc.replace(/class="arc/g, 'class="is-hl arc') : m.arc);
+      text.push(m.label);
+    });
+
+    sides.forEach(k => e.wall(...seg(k)));
+    (fig.right || []).filter(open).forEach(k => front.push(e.square(P[k[0]], P[k[1]], P[k[2]]).replace('class="', `class="${hl.includes(k[0]) ? 'is-hl ' : ''}`)));
+
+    const role = k => (look.roles || {})[k];
+    sides.forEach(k => {
+      const cls = ['side', role(k) ? 'c-' + role(k) : '', (fig.quiet || []).includes(k) ? 'is-quiet' : '', hl.includes(k) ? 'is-main' : '', (look.picked || []).includes(k) ? 'is-picked' : ''].filter(Boolean).join(' ');
+      lines.push(e.line(cls, ...seg(k)));
+    });
+    [...sides, ...thin].forEach(k => seg(k).forEach(p => boxes.push(e.box(p.x, p.y, 2, 2))));
+
+    /* a label sits level, beside its side, on the side's outside */
+    [...sides, ...thin].forEach(k => {
+      const value = (look.labels || {})[k] || fig.labels[k], name = (look.names || []).includes(k) && role(k) ? ROLE[role(k)] : '';
+      const rows = [name, value].filter(Boolean);
+      if (!rows.length) return;
+      const [A, B] = seg(k), L = Math.hypot(B.x - A.x, B.y - A.y) || 1, w = Math.max(...rows.map(t => e.textWidth(t))) + 0.14 * fs, h = rows.length * e.LINE * fs * 0.94;
+      let n = { x: -(B.y - A.y) / L, y: (B.x - A.x) / L };
+      const M = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 }, inward = (heart.x - M.x) * n.x + (heart.y - M.y) * n.y;
+      if (inward > 0) n = { x: -n.x, y: -n.y };
+      const solid = k === fig.ground || (fig.wall && [...fig.wall].every(p => k.includes(p))) ? 0.42 : 0;       // beyond the short lines of a wall
+      const at = (t, far, s = 1) => { const gap = s > 0 ? far + solid : far, d = Math.abs(n.x) * w / 2 + Math.abs(n.y) * h / 2 + gap * fs + 2; return e.box(A.x + (B.x - A.x) * t + s * n.x * d, A.y + (B.y - A.y) * t + s * n.y * d, w, h); };
+      const along = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82], both = Math.abs(inward) < 1 || (fig.inside || []).includes(k);
+      const places = [0.24, 0.45, 0.8, 1.3].flatMap(gap => along.flatMap(t => (both ? [at(t, gap), at(t, gap, -1)] : [at(t, gap)])));
+      const b = keep(e.put(places));
+      cost += e.last() < 1 ? 0 : 5 + e.last();
+      text.push(e.textAt(b, rows, `side-name${role(k) ? ' c-' + role(k) : ''}`));
+    });
+
+    /* letters last: they are small and fit anywhere around their corner */
+    [...(fig.letters === undefined ? Object.keys(P) : fig.letters)].filter(open).forEach(k => {
+      const near = [...fig.sides, ...(fig.thin || [])].filter(s => s.includes(k)).map(s => P[s.replace(k, '')]).filter(Boolean);
+      const away = near.reduce((t, q) => { const L = Math.hypot(q.x - P[k].x, q.y - P[k].y) || 1; return { x: t.x - (q.x - P[k].x) / L, y: t.y - (q.y - P[k].y) / L }; }, { x: 0, y: 0 });
+      const base = Math.hypot(away.x, away.y) > 0.1 ? Math.atan2(away.y, away.x) : Math.PI / 2, w = e.textWidth(k);
+      const b = keep(e.put([0.72, 0.95, 1.25].flatMap(r => [0, 25, -25, 50, -50, 80, -80, 110, -110, 140, -140].map(d => e.box(P[k].x + Math.cos(base + rad(d)) * r * fs, P[k].y + Math.sin(base + rad(d)) * r * fs, w, 0.96 * fs)))));
+      cost += e.last() < 1 ? 0 : 3 + e.last();
+      text.push(e.textAt(b, [k], `letter${hl.includes(k) ? ' is-hl' : ''}`));
+    });
+
+    const dots = Object.keys(P).filter(k => open(k) && !(fig.plain || []).includes(k)).map(k => `<circle class="dot" cx="${f1(P[k].x)}" cy="${f1(P[k].y)}" r="${f1(0.12 * fs)}"/>`).join('');
+    boxes.push(...e.labels());
+    const xs = boxes.flatMap(b => [b.cx - b.hw, b.cx + b.hw]), ys = boxes.flatMap(b => [b.cy - b.hh, b.cy + b.hh]);
+    return { svg: back.join('') + lines.join('') + front.join('') + dots + text.join(''), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), cost, segs: Object.fromEntries(sides.map(k => [k, seg(k)])) };
+  }
+
+  /** What stands around a word problem: level ground, a wall. Short slanted lines are the solid side of each. */
+  function scene(e, fig, P, fs, boxes) {
+    const more = 0.9 * fs, deep = 0.42 * fs, gap = 0.55 * fs, out = [];
+    /* from a to b, with the solid side towards `side` */
+    const solid = (a, b, side) => {
+      const L = Math.hypot(b.x - a.x, b.y - a.y), d = { x: (b.x - a.x) / L, y: (b.y - a.y) / L };
+      out.push(e.line('scene', a, b));
+      for (let t = gap / 2; t < L; t += gap) out.push(e.line('scene is-hatch', { x: a.x + d.x * t, y: a.y + d.y * t }, { x: a.x + d.x * (t - deep * 0.7) + side.x * deep, y: a.y + d.y * (t - deep * 0.7) + side.y * deep }));
+      [a, b].forEach(p => { boxes.push(e.box(p.x, p.y, 1, 1)); boxes.push(e.box(p.x + side.x * deep, p.y + side.y * deep, 1, 1)); });
+      e.wall({ x: a.x + side.x * deep / 2, y: a.y + side.y * deep / 2 }, { x: b.x + side.x * deep / 2, y: b.y + side.y * deep / 2 });
+    };
+    const [a, b] = [P[fig.ground[0]], P[fig.ground[1]]], way = Math.sign(b.x - a.x);
+    solid({ x: a.x - way * more, y: a.y }, { x: b.x + way * more, y: b.y }, { x: 0, y: 1 });
+    if (fig.wall) { const [foot, top] = [P[fig.wall[0]], P[fig.wall[1]]]; solid(foot, { x: top.x, y: top.y - more }, { x: way, y: 0 }); }
+    return out.join('');
+  }
+
+  /**
+   * The biggest scale at which every look fits, and one place for all of them: nothing jumps when a step is revealed.
+   * size: { W, H, fs }
+   */
+  function plan(fig, looks, size) {
+    const { W, H, fs } = size, pts = [...Object.values(turned(fig)), ...(fig.after ? Object.values(turned(fig, fig.after.pts)) : [])], pad = 0.35 * fs;
+    const w = Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x)), h = Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y));
+    const most = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h);
+    let best = null;
+    for (let k = 0.97; k > 0.25; k *= 0.93) {
+      const all = looks.map(look => X.lend({ W: FAR, H: FAR, fs }, e => sheet(e, fig, look, fs, most * k)));
+      const x0 = Math.min(...all.map(s => s.x0)), x1 = Math.max(...all.map(s => s.x1)), y0 = Math.min(...all.map(s => s.y0)), y1 = Math.max(...all.map(s => s.y1));
+      const over = Math.max(0, x1 - x0 - W + 2 * pad) + Math.max(0, y1 - y0 - H + 2 * pad), cost = 10 * over + Math.max(...all.map(s => s.cost));
+      if (!best || cost < best.cost - 0.5) best = { u: most * k, dx: (W - x0 - x1) / 2, dy: (H - y0 - y1) / 2, cost, over };
+      if (best.cost < 1) break;
+    }
+    return best;
+  }
+
+  /** The inside of the svg, and where each side is, for a finger. */
+  function draw(fig, look, size, at) {
+    const s = X.lend({ W: FAR, H: FAR, fs: size.fs }, e => sheet(e, fig, look, size.fs, at.u));
+    const move = p => ({ x: p.x + at.dx, y: p.y + at.dy });
+    return { svg: `<g transform="translate(${f1(at.dx)} ${f1(at.dy)})">${s.svg}</g>`, segs: Object.fromEntries(Object.entries(s.segs).map(([k, [a, b]]) => [k, [move(a), move(b)]])), cost: s.cost };
+  }
+
+  window.TrigFigure = { plan, draw };
+})();
+
+</script>
+<script>
+/* ============================================================
+   Trig practice: the screen
+   Puts the parts together. The questions come from trig-problems.js,
+   the drawing from trig-figure.js, history and answer checking from
+   practice-core.js, the settings form from practice-controls.js, the
+   worksheet from practice-sheet.js.
+
+     1. What is on
+     2. Explore or Practice
+     3. The question and its answer
+     4. Hints and steps
+     5. The drawing
+     6. Moving through the set
+     7. Settings and set codes
+     8. Worksheet and answer key
+     9. Start
+   ============================================================ */
+'use strict';
+
+(function () {
+  const C = window.PracticeCore, P = window.TrigProblems, X = window.TrigExplorer, F = window.TrigFigure;
+  const $ = id => document.getElementById(id);
+  const app = document.querySelector('.tr-app'), practice = $('practice'), stage = $('tpStage'), svg = $('tpFig');
+
+  /* ------------------------------------------------------------
+     1. What is on
+     ------------------------------------------------------------ */
+
+  const set = C.session({ build: P.build, like: P.like, key: P.key });
+
+  /* like the explorer, all of this is kept until the page closes */
+  const ui = {
+    mode: 'explore',
+    style: 'reveal',      // reveal: the teacher shows steps. choice, type: students answer. mix: some of each
+    chosen: false,        // the teacher picked a style, so it stays
+    look: null,           // the step whose sides are heavy; null is the newest
+    hover: null,          // a side under the pointer
+    settings: false,      // the settings are open
+    zoomed: false,        // "Explore this triangle" had to turn Auto zoom on
+    flash: ''             // a message about the set, until the next press
+  };
+
+  const names = () => X.names;
+  const say = t => (t && typeof t === 'object' ? (names() ? t.on : t.off) : t || '');
+  const setOff = (b, off) => b.setAttribute('aria-disabled', String(!!off));
+  const isOff = b => b.getAttribute('aria-disabled') === 'true';
+  const speak = text => { const live = $('tpLive'); live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
+
+  /** Replace the inside of a box only when it changed, without losing the keyboard's place in it. */
+  const written = new WeakMap();
+  function fill(el, html) {
+    if (written.get(el) === html) return false;
+    const f = document.activeElement, key = f && el.contains(f) ? f.dataset.key : null;
+    el.innerHTML = html;
+    written.set(el, html);
+    if (key) { const again = el.querySelector(`[data-key="${key}"]`); if (again) again.focus({ preventScroll: true }); }
+    return true;
+  }
+
+  /* ------------------------------------------------------------
+     2. Explore or Practice
+     ------------------------------------------------------------ */
+
+  function show(mode) {
+    if (mode === ui.mode) return;
+    ui.mode = mode;
+    const on = mode === 'practice';
+    app.classList.toggle('is-practice', on);
+    practice.hidden = !on;
+    document.querySelectorAll('[data-explore]').forEach(el => { el.hidden = on; });
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    if (!on) return;
+    if (ui.zoomed) { X.zoom = false; ui.zoomed = false; }
+    if (!set.items.length) start({ ...P.DEFAULTS });
+    render();
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => show(b.dataset.mode)));
+
+  /** The same triangle in the explorer. The question waits here as it is. */
+  function explore() {
+    const q = set.question, n = set.at + 1;
+    show('explore');
+    ui.zoomed = X.openTriangle(q.explore, `This is the triangle from question ${n}. Press Practice to go back.`);
+    document.querySelector('[data-mode="practice"]').focus({ preventScroll: true });
+  }
+
+  /* ------------------------------------------------------------
+     3. The question and its answer
+     ------------------------------------------------------------ */
+
+  /** How this question is answered: reveal, choice or type. */
+  function styleOf(q, style = ui.style) {
+    const s = style === 'mix' ? (C.hash(q.sig) % 2 ? 'type' : 'choice') : style;
+    return s === 'type' && !q.number && !q.build ? 'choice' : s;
+  }
+
+  const skillOf = q => P.SKILL[q.skill];
+  const letters = m => C.words(m).length;
+
+  function question(q) {
+    const text = say(q.ask);
+    $('tpAsk').innerHTML = (q.story ? `<span class="tp-story">${C.html(q.story)} </span>` : '') + C.html(text);
+    $('tpAsk').classList.toggle('is-long', letters(text) > 44);
+    const lines = [say(q.note)];
+    if (!names() && skillOf(q).names === 'needs') lines.push('This skill can’t be done without sin, cos and tan, so they stay.');
+    const note = lines.filter(Boolean).join(' ');
+    $('tpNote').innerHTML = C.html(note);
+    $('tpNote').hidden = !note;
+  }
+
+  /** Where a student answers. Which choice is right is not in the page, only in the check. */
+  function reply(q, w) {
+    const style = styleOf(q), done = w.solved, last = w.tries[w.tries.length - 1];
+    if (style === 'type' && q.number) {
+      const n = q.number;
+      return `<form class="tp-type"><label for="tpBox">${C.html(n.before)}</label><input id="tpBox" data-key="box" class="size-box" type="text" inputmode="${n.exact ? 'text' : 'decimal'}" autocomplete="off" value="${last ? C.escape(last.text || '') : ''}"${done ? ' readonly' : ''}>` +
+        `${n.after ? `<span>${n.after}</span>` : ''}<button class="btn btn-primary" data-key="check"${done ? ' aria-disabled="true"' : ''}>Check</button></form>`;
+    }
+    if (style === 'type' && q.build) return builder(q, w);
+    if (style !== 'choice' && !q.tap) return '';
+    const wide = Math.max(...q.choices.map(c => letters(say(c.text)))), mark = i => (w.tries.some(t => t.pick === i) ? (q.choices[i].ok ? ' is-right' : ' is-wrong') : done && w.steps === q.steps.length && q.choices[i].ok ? ' is-right' : '');
+    return `<div class="tp-choices${wide > 11 ? ' is-list' : ''}" style="--n:${q.choices.length}" role="group" aria-label="Choices">` + q.choices.map((c, i) => {
+      const m = mark(i);
+      return `<button type="button" class="tp-choice${m}" data-key="c${i}" data-choice="${i}"${done ? ' aria-disabled="true"' : ''}>${C.html(say(c.text))}${m ? `<i aria-hidden="true">${m === ' is-right' ? '✓' : '✕'}</i><span class="sr-only">${m === ' is-right' ? ', right' : ', not right'}</span>` : ''}</button>`;
+    }).join('') + '</div>';
+  }
+
+  /* A fraction to build: press sides here or on the drawing. Top first, then bottom; press a place to change it. */
+  const draftOf = w => w.draft || { sides: ['', ''], at: 0 };
+
+  function builder(q, w) {
+    const { sides, at } = draftOf(w), done = w.solved, before = say(q.build.before), off = done ? ' aria-disabled="true"' : '';
+    const place = i => `<button type="button" class="tp-slot" data-key="p${i}" data-place="${i}" aria-pressed="${!done && at === i}" aria-label="${i ? 'Bottom' : 'Top'}: ${sides[i] || 'empty'}"${off}>${sides[i] || '?'}</button>`;
+    return `<div class="tp-build">${before ? `<span>${C.html(before)}</span>` : ''}<span class="tp-frac">${place(0)}${place(1)}</span>` +
+      `<span class="tp-sides" role="group" aria-label="Sides">${q.fig.sides.map(k => `<button type="button" class="tp-choice" data-key="b${k}" data-side="${k}"${off}>${k}</button>`).join('')}</span>` +
+      `<button type="button" class="btn btn-primary" data-key="check" data-check${done || !sides[0] || !sides[1] ? ' aria-disabled="true"' : ''}>Check</button></div>`;
+  }
+
+  /** Put a side in the marked place, and mark the one that is still empty. */
+  function place(side) {
+    const w = set.work, d = draftOf(w), sides = d.sides.slice();
+    if (w.solved) return;
+    sides[d.at] = side;
+    w.draft = { sides, at: sides[1 - d.at] ? d.at : 1 - d.at };
+    w.msg = null;
+    ui.flash = '';
+    render();
+    speak(`${d.at ? 'Bottom' : 'Top'}: ${side}`);
+  }
+
+  /** What to say about the last thing that happened to this question. */
+  function message(w) {
+    const m = w.msg;
+    if (ui.flash) return ['info', C.escape(ui.flash)];
+    return m ? [m.kind, C.html(m.text)] : ['', ''];
+  }
+
+  const ending = q => { const s = q.steps[q.steps.length - 1]; return say(s.math) || say(s.say); };
+
+  function judge(result, more) {
+    const q = set.question, w = set.work;
+    ui.flash = '';
+    if (result.empty) { w.msg = { kind: 'info', text: result.say }; render(); speak(C.speech(result.say)); return; }
+    set.answer({ ok: result.ok, ...more });
+    w.msg = result.ok ? { kind: 'right', text: 'Right. ' + ending(q) } : result.form ? { kind: 'form', text: result.say } : { kind: 'wrong', text: 'Not yet. ' + (result.say || 'Check it again, or press Hint.') };
+    render();
+    speak(C.speech(w.msg.text));
+  }
+
+  const pick = i => { const c = set.question.choices[i]; if (!set.work.solved) judge({ ok: c.ok, say: say(c.say) }, { pick: i }); };
+
+  $('tpReply').addEventListener('click', ev => {
+    const b = ev.target.closest('button'), w = set.work;
+    if (!b || isOff(b)) return;
+    if (b.dataset.choice) pick(+b.dataset.choice);
+    else if (b.dataset.side) place(b.dataset.side);
+    else if (b.dataset.place) { w.draft = { ...draftOf(w), at: +b.dataset.place }; render(); }
+    else if ('check' in b.dataset) { const { sides } = draftOf(w); judge(P.judgeRatio(set.question.build, ...sides), { text: sides.join('/') }); }
+  });
+
+  $('tpReply').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const q = set.question, text = $('tpBox').value;
+    if (!set.work.solved) judge(C.checkNumber(q.number, text), { text });
+    if (!set.work.solved) $('tpBox').select();
+  });
+
+  /* ------------------------------------------------------------
+     4. Hints and steps
+     ------------------------------------------------------------ */
+
+  function steps(q, w) {
+    const at = ui.look === null ? w.steps - 1 : ui.look;
+    return q.steps.slice(0, w.steps).map((s, i) =>
+      `<li><button type="button" class="tp-step${s.end ? ' is-end' : ''}" data-key="s${i}" data-step="${i}" aria-pressed="${i === at}">${s.say ? `<span class="tp-say">${C.html(say(s.say))}</span>` : ''}${s.math ? `<span class="tp-math">${C.html(say(s.math))}</span>` : ''}${s.why ? `<span class="tp-why">${C.html(say(s.why))}</span>` : ''}</button></li>`).join('');
+  }
+
+  function revealed() {
+    const q = set.question, w = set.work, s = q.steps[w.steps - 1];
+    w.msg = null;
+    ui.look = null;
+    ui.flash = '';
+    render();
+    if (s) speak(C.speech([say(s.say), say(s.why), say(s.math)].filter(Boolean).join(' ')));
+  }
+
+  const act = (id, go) => $(id).addEventListener('click', ev => { if (!isOff(ev.currentTarget)) go(); });
+
+  act('tpHint', () => {
+    const w = set.work, q = set.question;
+    if (!set.hint()) w.hints = 1;       // after the last one, the first again
+    ui.flash = '';
+    w.msg = { kind: 'hint', text: say(q.hints[w.hints - 1]) };
+    render();
+    speak(C.speech(w.msg.text));
+  });
+  act('tpStep', () => { if (set.step()) revealed(); });
+  act('tpAll', () => { set.reveal(); revealed(); });
+  act('tpBack', () => { if (set.back()) revealed(); });
+  act('tpExplore', explore);
+
+  $('tpSteps').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-step]');
+    if (!b) return;
+    ui.look = +b.dataset.step;
+    render();
+  });
+
+  /* ------------------------------------------------------------
+     5. The drawing
+     ------------------------------------------------------------ */
+
+  /** What the class may see once `count` steps are out, with step `focus` heavy. */
+  function lookAt(q, count, focus = count - 1) {
+    const look = { roles: {}, names: [], labels: {}, angles: {}, add: [], hl: [] };
+    if (set.spec.level === 'supported' && q.fig.support) { Object.assign(look.roles, q.fig.support); look.names.push(...Object.keys(q.fig.support)); }
+    q.steps.slice(0, count).forEach(({ show: s }) => {
+      ['roles', 'labels', 'angles'].forEach(k => Object.assign(look[k], s[k]));
+      ['names', 'add'].forEach(k => look[k].push(...(s[k] || [])));
+      if (s.after) look.after = true;
+    });
+    if (q.steps[focus] && focus < count) look.hl = q.steps[focus].show.hl;
+    return look;
+  }
+
+  let planned = { key: '', at: null }, segs = {};
+
+  /** Sides can be pressed on the drawing: to name one, or to build a fraction. */
+  const building = q => !!q.build && styleOf(q) === 'type', taps = (q, w) => !w.solved && (!!q.tap || building(q));
+
+  function figure(q, w) {
+    const W = stage.clientWidth, fs = parseFloat(getComputedStyle(stage).fontSize), strip = q.explore ? 1.7 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 34 : 0, H = stage.clientHeight - strip;
+    if (!W || H <= 0) return;
+    const size = { W, H, fs }, key = JSON.stringify([q.fig, q.steps.length, set.spec.level, W, H, fs]);
+    /* one scale for all the steps, so the triangle holds still while they come out */
+    if (planned.key !== key) planned = { key, at: F.plan(q.fig, Array.from({ length: q.steps.length + 1 }, (_, i) => lookAt(q, i)), size) };
+    const look = lookAt(q, w.steps, ui.look === null ? w.steps - 1 : ui.look);
+    look.picked = ui.hover && taps(q, w) ? [ui.hover] : [];
+    const out = F.draw(q.fig, look, size, planned.at);
+    segs = out.segs;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H + strip}`);
+    svg.innerHTML = out.svg;
+    svg.setAttribute('aria-label', P.describe(q.fig));
+    stage.classList.toggle('is-tap', taps(q, w));
+  }
+
+  /** The side nearest to a point, if one is within reach of a finger. */
+  function sideAt(ev) {
+    const r = svg.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    let best = null, least = 34;
+    for (const [k, [a, b]] of Object.entries(segs)) {
+      const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+      if (d < least) { best = k; least = d; }
+    }
+    return best;
+  }
+
+  const point = k => { if (ui.hover !== k) { ui.hover = k; figure(set.question, set.work); } };
+  svg.addEventListener('pointermove', ev => { if (taps(set.question, set.work) && ev.pointerType === 'mouse') point(sideAt(ev)); });
+  svg.addEventListener('pointerleave', () => point(null));
+  svg.addEventListener('click', ev => {
+    const q = set.question, k = taps(q, set.work) && sideAt(ev);
+    if (!k) return;
+    ui.hover = null;
+    if (building(q)) { place(k); return; }
+    const i = q.choices.findIndex(c => c.text === k);
+    if (i >= 0) pick(i);
+  });
+
+  /* ------------------------------------------------------------
+     6. Moving through the set
+     ------------------------------------------------------------ */
+
+  function render() {
+    if (ui.mode !== 'practice') return;
+    const q = set.question, w = set.work, n = set.items.length, end = set.at === n - 1, all = w.steps === q.steps.length;
+    $('tpNames').checked = names();
+    fillSkills();
+    $('tpPanel').hidden = ui.settings;
+    $('tpSettings').hidden = !ui.settings;
+    $('tpSettingsBtn').setAttribute('aria-expanded', String(ui.settings));
+
+    $('tpCount').textContent = `${set.at + 1} of ${n}`;
+    $('tpCount').setAttribute('aria-label', `Question ${set.at + 1} of ${n}`);
+    setOff($('tpPrev'), set.at === 0);
+    $('tpNext').textContent = end ? 'New set' : 'Next ›';
+    $('tpNext').setAttribute('aria-label', end ? 'New set' : 'Next question');
+    setOff($('tpUndo'), !set.canUndo);
+
+    question(q);
+    fill($('tpReply'), reply(q, w));
+    const [kind, text] = message(w);
+    $('tpMsg').className = 'tp-msg' + (kind ? ' is-' + kind : '');
+    fill($('tpMsg'), text);
+    $('tpMsg').hidden = !text;
+    const added = fill($('tpSteps'), steps(q, w));
+
+    setOff($('tpHint'), all);
+    setOff($('tpBack'), !w.steps);
+    setOff($('tpAll'), all);
+    setOff($('tpStep'), all);
+    $('tpExplore').hidden = !w.solved || !q.explore;
+
+    /* one solid button: the next thing to press */
+    const answering = styleOf(q) === 'type' && !w.solved;
+    $('tpStep').classList.toggle('btn-primary', !all && !answering && !(w.solved && !w.steps));
+    $('tpNext').classList.toggle('btn-primary', all || (w.solved && !w.steps));
+
+    figure(q, w);
+    if (added && w.steps) {
+      const box = $('tpScroll'), last = $('tpSteps').lastElementChild;
+      box.scrollTop = box.scrollHeight;
+      if (last) last.scrollIntoView({ block: 'nearest' });       // in one column the page scrolls, not the box
+    }
+  }
+
+  /** Something new on the screen: nothing left over from before. */
+  function fresh(text = '') {
+    ui.look = null;
+    ui.hover = null;
+    ui.flash = text;
+    ui.settings = false;
+    render();
+    $('tpScroll').scrollTop = 0;
+    speak((text ? text + ' ' : '') + `Question ${set.at + 1} of ${set.items.length}. ${C.speech([set.question.story, say(set.question.ask)].filter(Boolean).join(' '))} ${P.describe(set.question.fig)}`);
+  }
+
+  const few = () => (set.missing ? `Only ${set.items.length} different question${set.items.length === 1 ? ' fits' : 's fit'} these settings.` : '');
+
+  /** Open a set, unless nothing fits. */
+  function start(spec, extras = []) {
+    if (!P.build(spec).items.length) return false;
+    set.open(spec, extras);
+    fresh(few());
+    return true;
+  }
+
+  const newSet = () => start({ ...set.spec, seed: 1 + Math.floor(Math.random() * (2 ** 20 - 1)) });
+
+  act('tpPrev', () => { set.go(set.at - 1); fresh(); });
+  act('tpNext', () => { if (set.at === set.items.length - 1) newSet(); else { set.go(set.at + 1); fresh(); } });
+  act('tpLike', () => { const got = set.another(); fresh(got ? '' : 'There are no more questions like this one with these settings.'); });
+  act('tpUndo', () => { set.undo(); fresh(); });
+  act('tpReset', () => { set.again(); fresh(); });
+
+  $('tpNames').addEventListener('change', ev => { X.names = ev.target.checked; planned.key = ''; render(); });
+
+  /* ------------------------------------------------------------
+     7. Settings and set codes
+     ------------------------------------------------------------ */
+
+  const EVERY = P.SKILLS.map(s => s.id), sameList = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+
+  function fillSkills() {
+    const now = set.spec.skills, value = now.length === 1 ? now[0] : sameList(now, EVERY) ? 'all' : 'own';
+    fill($('tpSkill'), P.SKILLS.map(s => `<option value="${s.id}">${s.title}</option>`).join('') + `<option value="all">Mixed review</option><option value="own">${value === 'own' ? `My mix of ${now.length} skills` : 'My own mix…'}</option>`);
+    if ($('tpSkill').value !== value) $('tpSkill').value = value;
+  }
+
+  $('tpSkill').addEventListener('change', ev => {
+    const v = ev.target.value;
+    if (v === 'own') { openSettings(true); return; }
+    if (!ui.chosen) ui.style = v === 'all' ? 'mix' : 'reveal';
+    start({ ...set.spec, skills: v === 'all' ? EVERY : [v], seed: 0 });
+  });
+
+  const uses = f => v => P.filtersFor(v.skills).includes(f);
+  const LEVEL = {
+    supported: 'The sides you use have their names on the drawing. Angles are 20°, 25°, 30° and so on.',
+    standard: 'Whole numbers, and the right angle at the bottom.',
+    challenge: 'Decimals, turned and flipped triangles, and an extra step where a skill has one.'
+  };
+  const form = window.PracticeControls.controls($('tpForm'), [
+    { key: 'level', title: 'Level', kind: 'one', options: [{ v: 'supported', text: 'Supported' }, { v: 'standard', text: 'Standard' }, { v: 'challenge', text: 'Challenge' }], note: v => LEVEL[v.level] },
+    { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'reveal', text: 'I show the steps' }, { v: 'choice', text: 'Multiple choice' }, { v: 'type', text: 'Students type' }, { v: 'mix', text: 'Some of each' }] },
+    { key: 'fn', title: 'Functions', kind: 'many', options: P.FNS.map(f => ({ v: f, text: f })), when: uses('fn') },
+    { key: 'place', title: 'x in the fraction', kind: 'one', options: [{ v: 'top', text: 'On the top' }, { v: 'bottom', text: 'On the bottom' }, { v: 'either', text: 'Either' }], when: uses('place') },
+    { key: 'as', title: 'Write the ratio as', kind: 'one', options: [{ v: 'fraction', text: 'A fraction' }, { v: 'decimal', text: 'A decimal' }], when: uses('as') },
+    { key: 'round', title: 'Round to the nearest', kind: 'one', options: [{ v: 0, text: 'Whole number' }, { v: 1, text: 'Tenth' }, { v: 2, text: 'Hundredth' }], when: uses('round') },
+    { key: 'nums', title: 'Numbers', kind: 'one', more: true, options: [{ v: 'whole', text: 'Whole numbers' }, { v: 'decimal', text: 'Decimals' }, { v: 'special', text: '30°, 45°, 60°' }], when: uses('nums') },
+    { key: 'corner', title: 'Look from', kind: 'one', more: true, options: [{ v: 'A', text: '∠A', say: 'Angle A' }, { v: 'B', text: '∠B', say: 'Angle B' }, { v: 'either', text: 'Either' }], when: uses('corner') },
+    { key: 'view', title: 'Drawing', kind: 'one', more: true, options: [{ v: 'standard', text: 'Standard' }, { v: 'turned', text: 'Turned' }, { v: 'flipped', text: 'Flipped' }, { v: 'any', text: 'All kinds' }], when: uses('view') },
+    { key: 'count', title: 'Questions in a set', kind: 'one', more: true, options: [5, 10, 15, 20].map(n => ({ v: n, text: String(n) })) },
+    { key: 'skills', title: 'Skills in this set', kind: 'many', more: true, options: P.SKILLS.map(s => ({ v: s.id, text: s.title })) }
+  ], (v, key) => {
+    if (key === 'level') v = { ...v, ...P.LEVELS[v.level] };
+    applyLabel(v);
+    return v;
+  });
+
+  /** Does this make other questions, or only change how they are answered? */
+  const differs = v => P.FIELDS.some(f => f.key !== 'seed' && JSON.stringify([].concat(v[f.key]).sort()) !== JSON.stringify([].concat(set.spec[f.key]).sort()));
+  const applyLabel = v => { $('tpApply').textContent = !differs(v) && v.style !== ui.style ? 'Done' : 'Make a new set'; $('tpFormSay').textContent = ''; };
+
+  function openSettings(unfold) {
+    ui.settings = true;
+    form.set({ ...set.spec, style: ui.style });
+    if (unfold) form.unfold();
+    applyLabel(form.get());
+    $('tpCode').value = P.codes.encode(set.spec, set.extras);
+    render();
+    const first = $('tpForm').querySelector(unfold ? '[name="pc-skills"]' : 'input:checked');
+    first.focus({ preventScroll: !unfold });
+  }
+
+  function closeSettings() { ui.settings = false; render(); $('tpSettingsBtn').focus({ preventScroll: true }); }
+
+  act('tpSettingsBtn', () => (ui.settings ? closeSettings() : openSettings()));
+  act('tpCancel', closeSettings);
+  act('tpApply', () => {
+    const { style, ...spec } = form.get(), other = differs(spec);
+    if (style !== ui.style) { ui.style = style; ui.chosen = true; if (!other) { closeSettings(); return; } }
+    if (!(other ? start({ ...spec, seed: 0 }) : newSet())) { $('tpFormSay').textContent = 'No question fits these settings. Change one and try again.'; return; }
+    $('tpSettingsBtn').focus({ preventScroll: true });
+  });
+
+  /** A code gives back the same questions, with every "Another like this". */
+  function openCode(text) {
+    const got = P.codes.decode(text);
+    return !!got && start(got.values, got.extras);
+  }
+
+  $('tpCodeForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (openCode($('tpCode').value)) $('tpSettingsBtn').focus({ preventScroll: true });
+    else { $('tpFormSay').textContent = 'That isn’t a set code. Check each letter and number.'; $('tpCode').select(); }
+  });
+
+  practice.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.settings) { ev.preventDefault(); closeSettings(); } });
+
+  /* ------------------------------------------------------------
+     8. Worksheet and answer key
+     Both are made from the set on the screen, in its order.
+     ------------------------------------------------------------ */
+
+  const printBox = $('tpPrint'), PAPER = { W: 300, H: 138, fs: 14.5 };
+  const paper = window.PracticeControls.controls($('tpPrintForm'), [
+    { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'write', text: 'Students write' }, { v: 'choice', text: 'Multiple choice' }] },
+    { key: 'room', title: 'Room to work', kind: 'one', options: [{ v: 0.35, text: 'A little' }, { v: 0.8, text: 'Some' }, { v: 1.7, text: 'A lot' }] }
+  ]);
+  paper.set({ style: 'write', room: 0.8 });
+
+  function figureOnPaper(q, steps) {
+    const look = { ...lookAt(q, steps), hl: [] }, size = { ...PAPER, H: q.story ? 165 : PAPER.H }, at = F.plan(q.fig, [look], size);
+    return `<svg class="tp-fig" viewBox="0 0 ${size.W} ${size.H}" width="${size.W}" height="${size.H}" style="font-size:${size.fs}px" role="img" aria-label="${C.escape(P.describe(q.fig))}">${F.draw(q.fig, look, size, at).svg}</svg>`;
+  }
+
+  /** What to write on. The steps and the answer are only made for a key. */
+  function onPaper(q, kind, { style, room }) {
+    const choice = style === 'choice', n = q.number, right = q.choices.findIndex(c => c.ok), texts = q.choices.map(c => C.html(say(c.text)));
+    const line = n ? `${C.html(say(n.before))} ____ ${n.after || ''}` : q.build ? `${C.html(say(q.build.before))} ____` : 'Answer: ____';
+    const out = {
+      ask: (q.story ? `<span class="tp-story">${C.html(q.story)} </span>` : '') + C.html(say(q.ask)), note: C.html(say(q.note)),
+      figure: figureOnPaper(q, kind === 'key' ? q.steps.length : 0), choices: choice ? texts : null, room: n ? room : Math.min(room, 0.35), reply: choice ? 'Answer: ____' : line
+    };
+    if (kind !== 'key') return out;
+    const last = !choice && (n || q.build);       // the last step is the answer itself
+    return {
+      ...out, answer: last ? C.html(ending(q)) : (choice ? `(${right + 1}) ` : '') + texts[right],
+      steps: q.steps.slice(0, last ? -1 : undefined).map(s => [s.say && C.html(say(s.say)), s.math && `<b>${C.html(say(s.math))}</b>`].filter(Boolean).join(' '))
+    };
+  }
+
+  const titleOf = () => { const now = set.spec.skills; return now.length === 1 ? P.SKILL[now[0]].title : 'Right triangles: mixed review'; };
+
+  function print(kind) {
+    window.PracticeSheet.print({ kind, title: titleOf(), code: P.codes.encode(set.spec, set.extras), source: 'MathVisuals Trig Ratio Explorer', items: set.items.map(q => onPaper(q, kind, paper.get())) });
+  }
+
+  act('tpPrintBtn', () => {
+    paper.set({ ...paper.get(), style: ui.style === 'choice' ? 'choice' : 'write' });
+    $('tpPrintSay').textContent = `${titleOf()}, ${set.items.length} question${set.items.length === 1 ? '' : 's'}. The worksheet has no answers on it.`;
+    printBox.showModal();
+  });
+  act('tpPrintSheet', () => print('worksheet'));
+  act('tpPrintKey', () => print('key'));
+
+  /* ------------------------------------------------------------
+     9. Start
+     ------------------------------------------------------------ */
+
+  const help = $('tpHelp');
+  $('tpHelpBtn').addEventListener('click', () => help.showModal());
+  [help, printBox].forEach(box => box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('[data-close]')) box.close(); }));
+
+  new ResizeObserver(() => { if (ui.mode === 'practice' && set.items.length) figure(set.question, set.work); }).observe(stage);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { planned.key = ''; if (ui.mode === 'practice') figure(set.question, set.work); });
+
+  /* …/trig-ratio-explorer/#practice opens here, and #T0ZM-7900-004 opens that set */
+  function fromLink() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (hash === 'practice') show('practice');
+    else if (P.codes.decode(hash)) { show('practice'); openCode(hash); }
+  }
+  window.addEventListener('hashchange', fromLink);
+  fromLink();
+
+  window.TrigPractice = { set, ui, show, openCode };
+})();
 
 </script>
 <script>

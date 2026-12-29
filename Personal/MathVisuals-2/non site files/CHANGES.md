@@ -65,6 +65,43 @@ A new Geometry tool: in a right triangle, if the angles stay the same, do the si
   Its test is `tests/trig.js`; it checks about 2,700 settings on each of four screen sizes for labels that cover each other.
 - The first version also had guided steps and a Shape mode with a second triangle. Both were taken out the same day, to keep this a simple right triangle tool.
 
+## Added on 2026-12-29: Practice, in the Trig Ratio Explorer
+
+**Explore | Practice** at the top left. The explorer works as before; Practice makes questions on the same screen.
+
+- It opens with 35°, hypotenuse 12 and x, and shows nothing else until you press **Next step**. The second question is the same triangle
+  with 12 on the opposite side, so x/12 and 12/x can be compared.
+- **Nine kinds of question:** name the sides, choose sin, cos or tan, write the ratio, find its value, find a side, find an angle, predict and
+  compare, heights and area, word problems. **Mixed review** takes turns between them.
+- You show the steps, or students pick or type. A wrong answer gets a question about that mistake, only when the number shows which one it was.
+- **Another like this**, hints, Undo and Start over. **Explore this triangle** opens the same triangle in the explorer; Practice waits as you left it.
+- **Print** makes a worksheet without answers and a separate key with every step. A set code brings the same questions back.
+- **Show sin, cos, tan** works here too. Four kinds of question can't be asked without those names, and the page says so.
+- The same day's questions about a second triangle (is BD/AB the sine of A? where is the height?) are in **Heights and area**. The explorer
+  itself stays a simple right triangle tool: the guided steps and the Shape mode you took out on 2026-12-23 did not come back.
+- Angles that aren't whole numbers now show as ≈ 36.9° in the explorer. Before, they couldn't happen.
+- Everything runs in the page. No account, no server, no AI, nothing is saved.
+
+Tested in Chromium: every question solved a second time from its printed numbers (120 sets of each kind, with changing settings), about 9,000
+drawings on six screen sizes for labels that cover each other, every step for answers that show too early, keyboard, touch, both themes, and
+printed pages. Not tested: Safari, Firefox, a real tablet, a real printer, or students.
+
+## Added on 2026-12-29: Circle Explorer
+
+A new Geometry tool with one question: how much of the circle have I swept out? The same part of a turn gives the arc and the sector.
+
+- **Drag the dot**, step it, or type the angle in degrees or radians (2, π/3, pi/2, 5π/6). The angle is kept exactly, so twelve steps of π/6 are
+  exactly one turn. 0 and 360° are different, and dragging past either end stops there.
+- **Show why** has three demonstrations: **Wrap the radius** (what 1 radian is, and C = 2πr), **Convert** (both directions, and each formula by two routes)
+  and **Why area has a half** (one radian at a time, then the slices side by side).
+- **Hide** keeps an answer back everywhere: in the readings, the work, the drawing, the demonstrations, Compare and the text for screen readers.
+- **Compare** keeps the old circle as a dashed outline at the same scale. Nothing else on the drawing is dashed.
+- **Scale.** Radii from 2 to 8 share one scale, so twice as long looks twice as long. That is why the first circle fills about half of the stage.
+  r = 1 is drawn closer and says "Zoomed in", except in Compare and in Resize, which never change scale.
+- **Numbers.** Multiples of 15° are written with π. Other angles use D/360 and a rounded decimal with ≈, so dragging doesn't fill the board with odd fractions.
+- It is listed on the homepage, in every page's footer, in the site map, and under "Related tools" in Trig Ratio Explorer and Line Constructions.
+  Its test is `tests/circle.js`; it checks about 3,750 settings on each of four screen sizes for labels that cover each other.
+
 ## For the site itself
 
 - `README.md` and `TODO.md` are out of the upload folder, and `.htaccess` blocks any `.md` or `.csv` file.

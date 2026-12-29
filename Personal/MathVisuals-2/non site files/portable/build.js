@@ -45,7 +45,8 @@ var TOOLS = [
   ['bell-curve-simulator', 'Bell Curve Simulator'],
   ['shape-transformations', 'Shape Transformations'],
   ['line-constructions', 'Line Constructions'],
-  ['trig-ratio-explorer', 'Trig Ratio Explorer']
+  ['trig-ratio-explorer', 'Trig Ratio Explorer'],
+  ['circle-explorer', 'Circle Explorer']
 ];
 
 function read(rel) { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); }

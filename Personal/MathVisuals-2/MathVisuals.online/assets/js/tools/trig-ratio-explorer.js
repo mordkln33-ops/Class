@@ -11,6 +11,9 @@
            or unlocked with the padlock.
    The whole triangle can be dragged to another place.
 
+   Practice (trig-practice.js) is the other half of the page. It draws with
+   the label engine in section 7 and opens triangles here: see section 17.
+
    Three rules hold everywhere:
    - every number comes from the unrounded geometry in solve(); rounding
      happens once, in fmt(), and a rounded number gets ≈
@@ -53,7 +56,7 @@ const same = (a, b) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs
 function solve({ AB, A, corner }) {
   const AC = AB * Math.cos(rad(A)), BC = AB * Math.sin(rad(A)), onA = corner === 'A';
   const opp = onA ? BC : AC, adj = onA ? AC : BC;
-  return { AB, AC, BC, angle: onA ? A : 90 - A, opp, adj, hyp: AB, q: [opp / AB, adj / AB, opp / adj] };
+  return { AB, AC, BC, corner, angle: onA ? A : 90 - A, opp, adj, hyp: AB, q: [opp / AB, adj / AB, opp / adj] };
 }
 
 /**
@@ -72,6 +75,11 @@ function fmt(v) {
 
 /** "10", or "≈ 8.660" for a rounded length. */
 const lengthText = v => { const f = fmt(v); return f.exact ? f.t : '≈ ' + f.t; };
+
+/* Angles are whole degrees here, but a triangle from a practice question can have any angle. */
+const wholeAngle = a => Math.abs(a - Math.round(a)) < 1e-9;
+const degrees = a => (wholeAngle(a) ? Math.round(a) + '°' : '≈ ' + a.toFixed(1) + '°');
+const sayDegrees = a => (wholeAngle(a) ? Math.round(a) : 'about ' + a.toFixed(1)) + ' degrees';
 
 /* What one square can be worth: … 0.5, 1, 2, 5, 10, 20, 50 … */
 const lead = s => Math.round(s / 10 ** Math.floor(Math.log10(s) + 1e-9));
@@ -490,7 +498,7 @@ function angleMark(V, a1, a2, text, lock, far, spare, cls) {
     for (let d = r; d < 9 * fs; d += 0.08 * fs) {
       const b = box(V.x + d * Math.cos(mid), V.y - d * Math.sin(mid), w, h * 0.82);
       const ok = b.pts.every(p => {
-        const a = (Math.atan2(V.y - p.y, p.x - V.x) * 180 / Math.PI + 360) % 360;
+        const a = a1 + ((Math.atan2(V.y - p.y, p.x - V.x) * 180 / Math.PI - a1) % 360 + 360) % 360;
         const reach = Math.hypot(p.x - V.x, p.y - V.y), clear = Math.asin(Math.min(1, 0.13 * fs / reach)) * 180 / Math.PI;
         return a > a1 + clear && a < a2 - clear && reach > r + 0.08 * fs && side(p) * home / len > 0.12 * fs;
       });
@@ -574,8 +582,8 @@ function draw(v, m) {
   placed.push(box(chipA.x, chipA.y, 2 * chip, 2 * chip), box(chipB.x, chipB.y, 2 * chip, 2 * chip), box(B.x, B.y, 0.9 * fs, 0.9 * fs));
   const lock = on => (on && !turning ? 'shut' : ''), cls = on => (on ? 'is-on' : 'is-off');
   const marks = {
-    A: on => angleMark(A, 0, v.A, v.A + '°', lock(on), [B, C], [[-1.15, -1.35], [-1.1, 1.05]], cls(on)),
-    B: on => angleMark(B, 180 + v.A, 270, 90 - v.A + '°', lock(on), [A, C], [[2.85, -0.72], [-1.3, -1]], cls(on))
+    A: on => angleMark(A, 0, v.A, degrees(v.A), lock(on), [B, C], [[-1.15, -1.35], [-1.1, 1.05]], cls(on)),
+    B: on => angleMark(B, 180 + v.A, 270, degrees(90 - v.A), lock(on), [A, C], [[2.85, -0.72], [-1.3, -1]], cls(on))
   };
   const add = k => { back.push(k.arc); labels.push(k.label); };
   add(marks[v.corner](true));
@@ -652,7 +660,7 @@ function draw(v, m) {
    9. Fractions beside the drawing
    ------------------------------------------------------------ */
 
-const call = (i, m) => `${RATIOS[i].fn}(${m.angle}°)`;
+const call = (i, m) => (wholeAngle(m.angle) ? `${RATIOS[i].fn}(${Math.round(m.angle)}°)` : `${RATIOS[i].fn} ${m.corner}`);
 const spoken = s => (s === '=' ? 'equals' : 'is about');
 
 /** The numbers of ratio i in a triangle or a saved one. */
@@ -669,8 +677,8 @@ function ratios(m) {
     const p = parts(i, m), big = i === state.main, long = Math.max(p.top.t.length, p.bottom.t.length);
     const words = stacked({ c: R.top, t: ROLE[R.top] }, { c: R.bottom, t: ROLE[R.bottom] }, ROLE[R.top] + ' over ' + ROLE[R.bottom], 'words');
     const math = `${words}<span class="sign">${p.s}</span><span class="num${long > 6 ? ' is-long-' + Math.min(9, long) : ''}">${p.num}</span><span class="sign">${p.q.s}</span><span class="val">${p.q.t}</span>`;
-    const label = `${ui.names ? `${R.name} of ${m.angle} degrees: ` : ''}${inWords(p)}`;
-    const head = ui.names ? `<span class="fn-name">${R.name}</span> <span class="fn">${call(i, m)}</span> =` : `For the ${m.angle}° angle`;
+    const label = `${ui.names ? `${R.name} of ${sayDegrees(m.angle)}: ` : ''}${inWords(p)}`;
+    const head = ui.names ? `<span class="fn-name">${R.name}</span> <span class="fn">${call(i, m)}</span> =` : `For the ${degrees(m.angle)} angle`;
     return `<button type="button" class="ratio${big ? ' is-main' : ''}" data-key="r${i}" data-main="${i}" aria-pressed="${big}" aria-label="${label}">` +
       (big ? `<span class="ratio-head">${head}</span><span class="ratio-line">${math}</span>`
         : `<span class="ratio-line">${ui.names ? `<span class="fn-cell"><span class="fn-name">${R.name}</span><span class="fn">${call(i, m)} =</span></span>` : ''}${math}</span>`) + '</button>';
@@ -704,7 +712,7 @@ function freeze() {
 function savedTable(m) {
   const row = (r, now) => {
     const cells = [0, 1, 2].map(i => { const p = parts(i, r); return `<td><b>${p.q.exact ? '' : '<i>≈</i>'}${p.q.t}</b><small>${p.top.t}/<wbr>${p.bottom.t}</small></td>`; }).join('');
-    return `<tr class="${now ? 'is-now' : ''}"${now ? '' : ` data-tag="${r.tag}"`}><th scope="row">${now ? 'Now' : `<span class="tag-no">${r.tag}</span>`}<small>${r.corner} = ${r.angle}°</small></th>${cells}<td class="x">${now ? '' : `<button type="button" class="btn btn-ghost btn-icon" data-key="x${r.tag}" data-remove="${r.tag}" aria-label="Remove triangle ${r.tag}">×</button>`}</td></tr>`;
+    return `<tr class="${now ? 'is-now' : ''}"${now ? '' : ` data-tag="${r.tag}"`}><th scope="row">${now ? 'Now' : `<span class="tag-no">${r.tag}</span>`}<small>${r.corner} ${wholeAngle(r.angle) ? '= ' : ''}${degrees(r.angle)}</small></th>${cells}<td class="x">${now ? '' : `<button type="button" class="btn btn-ghost btn-icon" data-key="x${r.tag}" data-remove="${r.tag}" aria-label="Remove triangle ${r.tag}">×</button>`}</td></tr>`;
   };
   const heads = RATIOS.map(R => `<th scope="col">${ui.names ? `<span class="fn">${R.fn}</span>` : ''}${stacked({ c: R.top, t: ROLE[R.top] }, { c: R.bottom, t: ROLE[R.bottom] }, ROLE[R.top] + ' over ' + ROLE[R.bottom])}</th>`).join('');
   return `<table><caption class="sr-only">Saved triangles and the triangle on screen now. Each cell has the ratio and, under it, the two lengths.</caption>` +
@@ -744,7 +752,7 @@ function renderControls(v, m) {
   const size = state.change === 'size', ab = fmt(v.AB);
   press('[data-change]', d => d.change === state.change);
   press('[data-corner]', d => d.corner === state.corner);
-  press('[data-deg]', d => +d.deg === m.angle);
+  press('[data-deg]', d => same(+d.deg, m.angle));
   $('namesToggle').checked = ui.names;
   $('zoomToggle').checked = ui.zoom;
   /* both sets of controls keep their room, so nothing below them jumps */
@@ -761,10 +769,10 @@ function renderControls(v, m) {
   const times = ui.before && ui.before !== v.AB ? fmt(v.AB / ui.before) : null;
   $('times').textContent = times ? `every side ${times.exact ? '' : '≈ '}× ${times.t}` : '';
 
-  $('angleName').textContent = `Angle ${v.corner} = ${m.angle}°`;
+  $('angleName').textContent = `Angle ${v.corner} ${wholeAngle(m.angle) ? '= ' : ''}${degrees(m.angle)}`;
   if (slider.value !== String(m.angle)) slider.value = m.angle;
   slider.setAttribute('aria-label', 'Angle ' + v.corner);
-  slider.setAttribute('aria-valuetext', m.angle + ' degrees');
+  slider.setAttribute('aria-valuetext', sayDegrees(m.angle));
   hypLock.checked = state.hyp;
   $('hypNote').textContent = state.hyp ? `AB stays ${ab.exact ? '' : 'about '}${ab.t}.` : 'Drag B anywhere. The slider keeps AC the same.';
 
@@ -794,7 +802,7 @@ function render() {
 
 function describe(v, m) {
   const say = x => { const f = fmt(x); return (f.exact ? '' : 'about ') + f.t; }, S = SIDES[v.corner];
-  return `Right triangle ABC with the right angle at C. Angle ${v.corner}, ${m.angle} degrees, is selected. ` +
+  return `Right triangle ABC with the right angle at C. Angle ${v.corner}, ${sayDegrees(m.angle)}, is selected. ` +
     `Opposite side ${S.opp} is ${say(m.opp)}, adjacent side ${S.adj} is ${say(m.adj)}, hypotenuse AB is ${say(m.AB)}. The arrow keys move the triangle.`;
 }
 
@@ -809,7 +817,7 @@ function describeSoon() {
   describeTimer = setTimeout(() => {
     const v = shown(), m = solve(v), text = describe(v, m);
     svg.setAttribute('aria-label', text);
-    if (described && described !== text) liveEl.textContent = `Angle ${v.corner} is ${m.angle} degrees. ${capital(inWords(parts(state.main, m)))}.`;
+    if (described && described !== text) liveEl.textContent = `Angle ${v.corner} is ${sayDegrees(m.angle)}. ${capital(inWords(parts(state.main, m)))}.`;
     described = text;
   }, 500);
 }
@@ -1090,6 +1098,7 @@ document.addEventListener('keydown', ev => {
    ------------------------------------------------------------ */
 
 function resize() {
+  if (!stage.clientWidth) return;        // Practice is on the screen instead
   measureStage();
   if (!motion) Object.assign(state, fit(state));
   render();
@@ -1098,3 +1107,40 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
 resize();
+
+/* ------------------------------------------------------------
+   17. For Practice (trig-practice.js and trig-figure.js)
+   ------------------------------------------------------------ */
+
+/** Lend the label engine to another drawing. size: { W, H, fs } in pixels. Afterwards everything here is as it was. */
+function lend(size, job) {
+  const mine = [geo, placed, covered, lockAt];
+  geo = size;
+  placed = [];
+  try { return job({ box, put, wall, square, angleMark, textAt, textWidth, line, path, LINE, taken: b => placed.push(b), labels: () => placed.filter(b => !b.price), last: () => covered }); } finally { [geo, placed, covered, lockAt] = mine; }
+}
+
+/**
+ * Show a triangle from a practice question. What was here before is one Undo away.
+ * Gives true when Auto zoom had to be turned on, because the triangle would have run off the screen.
+ */
+function openTriangle({ AB, A, corner }, note = '') {
+  settle();
+  resize();
+  const { change, hyp, main, saved, tag } = state;
+  commit(() => { state = { ...fresh(), change, hyp, main, saved, tag, AB, A: wholeAngle(A) ? Math.round(A) : A, corner }; });
+  const zoomed = !ui.zoom && (AB > FIT.max || AB < FIT.min);
+  if (zoomed) ui.zoom = true;
+  Object.assign(state, fit(state));
+  Object.assign(ui, { before: null, table: false, hl: null, note: note + (zoomed ? ' Auto zoom is on, so all of it fits.' : '') });
+  render();
+  return zoomed;
+}
+
+window.TrigExplorer = {
+  lend, openTriangle, solve,
+  get names() { return ui.names; },
+  set names(on) { ui.names = on; render(); },
+  get zoom() { return ui.zoom; },
+  set zoom(on) { if (geo && ui.zoom !== on) { ui.zoom = on; ui.note = ''; Object.assign(state, fit(state)); render(); } }
+};

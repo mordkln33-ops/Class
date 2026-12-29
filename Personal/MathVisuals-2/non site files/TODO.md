@@ -12,7 +12,7 @@ Items marked **[blocker]** will break something or cause a real problem if skipp
 - [ ] Optional: delete the old `assets/img/tools/` folder from the server. Nothing uses it now.
 - [ ] Open these and check they say the page isn't here: `/README.md`, `/TODO.md`, `/data/submissions.csv`.
 - [ ] Open `http://mathvisuals.online` and check that it still becomes `https://mathvisuals.online`.
-- [ ] Open all 14 tools from the homepage.
+- [ ] Open all 15 tools from the homepage.
 
 ## In your classroom (nobody else can check these)
 
@@ -21,6 +21,7 @@ Items marked **[blocker]** will break something or cause a real problem if skipp
 - [ ] Lights on, blinds open: which theme is easier to read?
 - [ ] On the whiteboard, drag a tile, a point and the end of a line with a finger and with the pen.
 - [ ] Open one tool on a student Chromebook and one on an iPad.
+- [ ] In the Trig Ratio Explorer, print one worksheet and its answer key, and check both on paper (Practice, then Print).
 
 ## 1. Domain and hosting
 

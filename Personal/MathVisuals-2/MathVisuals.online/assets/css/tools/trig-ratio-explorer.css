@@ -2,7 +2,8 @@
    Trig Ratio Explorer — tool styles
    ---------------------------------------------------------------------
    Side by side when wider than 950px:
-     left   .tr-head   title, Auto zoom
+     left   .tr-modes  Explore | Practice, Auto zoom
+            .tr-head   title
             .tr-panel  what changes → the fractions, or the saved
                        triangles in place of the fractions
      right  .tr-bar    Show sin, cos, tan · Freeze · Saved, then
@@ -44,18 +45,23 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 
 .tr-app {
   display: grid;
-  grid-template: "head bar" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
+  grid-template: "modes bar" auto "head stage" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
   height: 100%;
 }
 
-.tr-head {
-  grid-area: head;
+.tr-modes {
+  grid-area: modes;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3) 0;
+  align-self: start;
 }
+
+.tr-modes .seg button { font-size: var(--fs-md); padding: 0 .8em; }
+
+.tr-head { grid-area: head; padding: var(--space-2) var(--space-3) 0; }
 
 .tr-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
 
@@ -372,7 +378,6 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   .tool-frame { height: auto; overflow: visible; }
   .tr-app { display: flex; flex-direction: column; height: auto; }
   .tr-bar, .tr-stage { border-left: 0; }
-  .tr-head { padding-bottom: var(--space-2); }
   .tr-bar { padding-block: var(--space-2); }
   .tr-stage { flex: none; height: min(92vw, max(19rem, 50vh)); font-size: clamp(1rem, 2.9vw, 1.5rem); }
   .tr-panel { padding-block: var(--space-3) var(--space-5); overflow: visible; }

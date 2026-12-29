@@ -6,7 +6,7 @@
 
   <!-- ===== SEO: title + description are unique to this page ===== -->
   <title>Trig Ratio Explorer: Why Trig Ratios Work | MathVisuals</title>
-  <meta name="description" content="Make a right triangle any size, change its angle, and see which side ratios stay the same and why. Show or hide sin, cos and tan at any time.">
+  <meta name="description" content="See why trig ratios depend only on the angle, then practice: find sides and angles one step at a time, and print worksheets with answer keys.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://mathvisuals.online/tools/trig-ratio-explorer/">
   <meta name="author" content="Mordechai Klein">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MathVisuals">
   <meta property="og:title" content="Trig Ratio Explorer: Why Trig Ratios Work | MathVisuals">
-  <meta property="og:description" content="Make a right triangle any size, change its angle, and see which side ratios stay the same and why. Show or hide sin, cos and tan at any time.">
+  <meta property="og:description" content="See why trig ratios depend only on the angle, then practice: find sides and angles one step at a time, and print worksheets with answer keys.">
   <meta property="og:url" content="https://mathvisuals.online/tools/trig-ratio-explorer/">
   <meta property="og:image" content="https://mathvisuals.online/assets/img/og/trig-ratio-explorer.jpg">
   <meta property="og:image:width" content="1200">
@@ -41,10 +41,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
   <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
-  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=71484bbe">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=5be62dc7">
+  <link rel="stylesheet" href="../../assets/css/tools/practice-sheet.css?v=aef90598">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-practice.css?v=c4e36bbf">
 
   <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
-  <script src="../../assets/js/tools/trig-ratio-explorer.js?v=11424fc1" defer></script>
+  <script src="../../assets/js/tools/trig-ratio-explorer.js?v=089bdec6" defer></script>
+  <script src="../../assets/js/tools/practice-core.js?v=a132cf4d" defer></script>
+  <script src="../../assets/js/tools/practice-controls.js?v=342df9cb" defer></script>
+  <script src="../../assets/js/tools/practice-sheet.js?v=38348f6c" defer></script>
+  <script src="../../assets/js/tools/trig-problems.js?v=f3bd81fe" defer></script>
+  <script src="../../assets/js/tools/trig-figure.js?v=af450ee3" defer></script>
+  <script src="../../assets/js/tools/trig-practice.js?v=04adf792" defer></script>
   <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
 
   <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
@@ -168,18 +176,24 @@
   <main id="main">
   <!-- =============================================================
        TOOL: Trig Ratio Explorer
-       Left: what changes, then the fractions or the saved triangles.
-       Right: the triangle, as big as the screen allows.
+       Two halves on one screen, Explore and Practice. In both:
+       left, what you press and read; right, the triangle, as big as
+       the screen allows. [data-explore] is hidden while Practice is on.
        ============================================================= -->
   <div class="tool-frame" id="tool">
     <div class="tr-app">
 
-      <header class="tr-head">
-        <h1>Trig Ratio Explorer</h1>
-        <label class="names"><input type="checkbox" id="zoomToggle">Auto zoom</label>
-      </header>
+      <div class="tr-modes">
+        <div class="seg" role="group" aria-label="Explore or practice">
+          <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+          <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
+        </div>
+        <label class="names" data-explore><input type="checkbox" id="zoomToggle">Auto zoom</label>
+      </div>
 
-      <div class="tr-bar">
+      <header class="tr-head"><h1>Trig Ratio Explorer</h1></header>
+
+      <div class="tr-bar" data-explore>
         <label class="names"><input type="checkbox" id="namesToggle">Show sin, cos, tan</label>
         <button id="freezeBtn" class="btn btn-ghost" type="button">Freeze</button>
         <button id="savedBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="savedBox"></button>
@@ -191,14 +205,14 @@
       </div>
 
       <!-- ===== the triangle ===== -->
-      <div class="tr-stage" id="stage">
+      <div class="tr-stage" id="stage" data-explore>
         <svg id="fig" role="application" tabindex="0" aria-label="Right triangle ABC with the right angle at C. The arrow keys move it."></svg>
         <p id="scale" class="tr-scale" hidden></p>
         <p id="note" class="tr-note" role="status" hidden></p>
       </div>
 
       <!-- ===== beside it: change, read ===== -->
-      <div class="tr-panel">
+      <div class="tr-panel" data-explore>
         <div class="change">
           <div class="pick">
             <p id="changeName">Change</p>
@@ -254,6 +268,68 @@
         <div id="savedBox" class="saved" role="region" aria-label="Saved triangles" hidden></div>
         <p id="live" class="sr-only" aria-live="polite"></p>
       </div>
+
+      <!-- ===== Practice: one question at a time, on the same screen ===== -->
+      <section class="tp" id="practice" aria-label="Practice" hidden>
+        <label class="names tp-names"><input type="checkbox" id="tpNames">Show sin, cos, tan</label>
+
+        <div class="tp-head">
+          <label class="sr-only" for="tpSkill">Skill</label>
+          <select id="tpSkill" class="form-control"></select>
+          <button id="tpSettingsBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="tpSettings">Settings</button>
+          <button id="tpPrintBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog">Print</button>
+        </div>
+
+        <div class="tr-bar tp-bar">
+          <button id="tpPrev" class="btn btn-ghost btn-icon" type="button" aria-label="Previous question">‹</button>
+          <p id="tpCount" class="tp-count"></p>
+          <button id="tpNext" class="btn" type="button">Next ›</button>
+          <button id="tpLike" class="btn btn-ghost" type="button">Another like this</button>
+          <div class="tool-actions">
+            <button id="tpHelpBtn" class="btn btn-ghost" type="button">How it works</button>
+            <button id="tpUndo" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+            <button id="tpReset" class="btn btn-ghost" type="button">Start over</button>
+          </div>
+        </div>
+
+        <div class="tr-stage tp-stage" id="tpStage"><svg id="tpFig" class="tp-fig" role="img"></svg><button id="tpExplore" class="btn btn-ghost" type="button" hidden>Explore this triangle</button></div>
+
+        <div class="tp-panel" id="tpPanel">
+          <div class="tp-ask">
+            <p id="tpAsk" class="tp-question"></p>
+            <p id="tpNote" class="tp-note" hidden></p>
+          </div>
+          <div class="tp-work" id="tpScroll">
+            <div id="tpReply"></div>
+            <p id="tpMsg" class="tp-msg" hidden></p>
+            <ol id="tpSteps" class="tp-steps"></ol>
+          </div>
+          <div class="tp-acts">
+            <button id="tpHint" class="btn btn-ghost" type="button">Hint</button>
+            <button id="tpBack" class="btn btn-ghost" type="button" aria-disabled="true">Back</button>
+            <button id="tpStep" class="btn" type="button">Next step</button>
+            <button id="tpAll" class="btn btn-ghost" type="button">Show answer</button>
+          </div>
+        </div>
+
+        <div class="tp-panel tp-settings" id="tpSettings" role="region" aria-label="Settings" hidden>
+          <div class="tp-work">
+            <form id="tpForm" onsubmit="return false"></form>
+            <form id="tpCodeForm" class="tp-code">
+              <label for="tpCode">Set code</label>
+              <input id="tpCode" class="size-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+              <button class="btn btn-ghost" type="submit">Open</button>
+              <p>This code brings back these questions. Type another one to open its set.</p>
+            </form>
+          </div>
+          <p id="tpFormSay" class="tp-msg is-wrong" role="alert"></p>
+          <div class="tp-acts">
+            <button id="tpApply" class="btn btn-primary" type="button">Make a new set</button>
+            <button id="tpCancel" class="btn btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+        <p id="tpLive" class="sr-only" aria-live="polite"></p>
+      </section>
     </div>
 
     <!-- ===== help ===== -->
@@ -265,6 +341,28 @@
         <li><strong>Freeze</strong> keeps an outline and the numbers of this triangle while you change it.</li>
       </ol>
       <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+
+    <dialog class="help-dialog" id="tpHelp" aria-labelledby="tpHelpTitle">
+      <h2 id="tpHelpTitle">Practice</h2>
+      <ol>
+        <li><strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light up its sides again.</li>
+        <li><strong>Another like this</strong> keeps the kind of question and changes the numbers.</li>
+        <li><strong>Settings</strong> chooses the numbers, where x goes, and whether students pick or type an answer.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+
+    <dialog class="help-dialog tp-settings" id="tpPrint" aria-labelledby="tpPrintTitle">
+      <h2 id="tpPrintTitle">Print this set</h2>
+      <p id="tpPrintSay"></p>
+      <form id="tpPrintForm" onsubmit="return false"></form>
+      <div class="tp-print">
+        <button id="tpPrintSheet" class="btn btn-primary" type="button">Print worksheet</button>
+        <button id="tpPrintKey" class="btn btn-ghost" type="button">Print answer key</button>
+        <button class="btn btn-ghost" type="button" data-close>Close</button>
+      </div>
+      <p class="pc-note">The print preview of the key shows the answers on this screen.</p>
     </dialog>
   </div>
 
@@ -324,8 +422,57 @@
             three ratios?”</p>
         </div>
 
+        <h2>Practice</h2>
+        <p>Press <em>Practice</em> at the top left. It opens with one worked example, and nothing is given away: the triangle
+          shows 35°, 12 and x. Ask the class, then press <em>Next step</em>. Each step lights up only the sides it uses, and you
+          can press an earlier step to go back to its picture.</p>
+
+        <h3>x/12 or 12/x</h3>
+        <p>The first two questions have the same angle, the same 12 and the same function. Only the place of x is different.</p>
+        <ol>
+          <li><strong>12 is the hypotenuse.</strong> sin(35°) = x/12. One multiplication undoes the division: x = 12 sin(35°) ≈ 6.9.
+            Before you show it, ask, “Can x be more than 12?”</li>
+          <li><strong>12 is the opposite side.</strong> Press <em>Next</em>. sin(35°) = 12/x. Now x is on the bottom, so it takes two
+            moves: x sin(35°) = 12, then x = 12/sin(35°) ≈ 20.9. Ask the same question again.</li>
+          <li><strong>Go back and forth</strong> with ‹ and Next. What you showed is still there. Ask, “What on the triangle tells you
+            which one it is, before you write anything?”</li>
+          <li><strong>One kind at a time.</strong> <em>Settings</em> has <em>x in the fraction</em>: On the top, On the bottom, or Either.
+            <em>Another like this</em> keeps the kind and changes the numbers.</li>
+        </ol>
+
+        <h3>What you can practice</h3>
+        <ul>
+          <li><strong>Before calculating:</strong> name the sides, choose sin, cos or tan, write the ratio, find its value.</li>
+          <li><strong>Calculating:</strong> find a side, find an angle with sin⁻¹, cos⁻¹ or tan⁻¹.</li>
+          <li><strong>Thinking about it:</strong> predict what happens to a ratio when the triangle changes, heights and area in triangles
+            with no right angle, and word problems with ladders, shadows, ramps and eye height.</li>
+          <li><strong>Mixed review</strong> takes turns between all nine.</li>
+        </ul>
+
+        <h3>Three ways to answer</h3>
+        <p>In <em>Settings</em>, choose <em>I show the steps</em>, <em>Multiple choice</em> or <em>Students type</em>. A wrong answer gets a
+          question about that mistake when the number shows what it was, for example a fraction that is upside down or cosine instead of
+          sine. When the number doesn’t show it, the tool doesn’t guess. No scores are kept.</p>
+        <p><em>Supported</em> writes the names of the sides on the drawing. <em>Challenge</em> uses decimals, turns the triangles, and adds a
+          step where it can.</p>
+
+        <h3>Print the same questions</h3>
+        <p><em>Print</em> makes a worksheet from the set on the screen, without answers. The answer key is a separate print with every step.
+          Both have the set code at the bottom. Type that code in <em>Settings</em> on another day, or on another computer, and the same
+          questions come back.</p>
+
         <h2>Frequently asked questions</h2>
         <div class="faq">
+          <details>
+            <summary>Are these real exam questions?</summary>
+            <div><p>No. The page makes them itself from number patterns, so they aren’t copied from any exam, and no exam board has
+              checked or approved them. They use skills that exams like the Regents ask for.</p></div>
+          </details>
+          <details>
+            <summary>A student got a slightly different answer. Why?</summary>
+            <div><p>Usually from rounding too early. The key works with every digit and rounds once, at the end. If the answer is far off,
+              check that the calculator is in degrees.</p></div>
+          </details>
           <details>
             <summary>Why do some numbers have ≈?</summary>
             <div><p>They are rounded, most of them to three decimal places. The tool divides the unrounded lengths and rounds only
@@ -345,7 +492,8 @@
           <details>
             <summary>Can I use it without a mouse?</summary>
             <div><p>Yes. Tab to the drawing and use the arrow keys to move the triangle. The angle has a slider, AB has a box
-              and buttons, and every other control is a button.</p></div>
+              and buttons, and every other control is a button. In Practice, every side you can press on the drawing is also a
+              button.</p></div>
           </details>
         </div>
       </article>
@@ -355,8 +503,8 @@
           <h2>At a glance</h2>
           <dl class="facts">
             <div><dt>Grade level</dt><dd>Grades 8–11, Geometry</dd></div>
-            <div><dt>Topics</dt><dd>Similar triangles, side ratios in right triangles, opposite, adjacent and hypotenuse, sine, cosine and tangent, complementary angles</dd></div>
-            <div><dt>Common Core</dt><dd>8.G.A.5, HSG-SRT.A.2, HSG-SRT.A.3, HSG-SRT.C.6, HSG-SRT.C.7</dd></div>
+            <div><dt>Topics</dt><dd>Similar triangles, side ratios in right triangles, opposite, adjacent and hypotenuse, sine, cosine and tangent, complementary angles, finding sides and angles, area from two sides and an angle</dd></div>
+            <div><dt>Common Core</dt><dd>8.G.A.5, HSG-SRT.A.2, HSG-SRT.A.3, HSG-SRT.C.6, HSG-SRT.C.7, HSG-SRT.C.8, HSG-SRT.D.9</dd></div>
             <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
             <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
           </dl>
@@ -366,6 +514,7 @@
           <ul class="link-list">
             <li><a href="../shape-transformations/">Shape Transformations<small>Dilate a triangle and compare its sides</small></a></li>
             <li><a href="../line-constructions/">Line Constructions<small>Build triangles and measure their angles</small></a></li>
+            <li><a href="../circle-explorer/">Circle Explorer<small>Angles in degrees and radians, arcs and sectors</small></a></li>
             <li><a href="../fraction-visualizer/">Fraction Visualizer<small>What a fraction of a whole looks like</small></a></li>
           </ul>
         </section>
@@ -418,6 +567,7 @@
             <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
             <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
             <li><a href="../../tools/trig-ratio-explorer/">Trig Ratio Explorer</a></li>
+            <li><a href="../../tools/circle-explorer/">Circle Explorer</a></li>
           </ul>
         </nav>
       </div>

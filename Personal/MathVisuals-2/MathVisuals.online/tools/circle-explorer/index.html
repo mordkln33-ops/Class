@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" class="is-tool">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===== SEO: title + description are unique to this page ===== -->
+  <title>Circle Explorer: Arcs, Sectors and Radians | MathVisuals</title>
+  <meta name="description" content="Drag a radius around the circle to measure an arc and its sector. See what a radian is, where s = rθ comes from, and why sector area has a half.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://mathvisuals.online/tools/circle-explorer/">
+  <meta name="author" content="Mordechai Klein">
+
+  <!-- ===== Social sharing (Open Graph + X/Twitter) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MathVisuals">
+  <meta property="og:title" content="Circle Explorer: Arcs, Sectors and Radians | MathVisuals">
+  <meta property="og:description" content="Drag a radius around the circle to measure an arc and its sector. See what a radian is, where s = rθ comes from, and why sector area has a half.">
+  <meta property="og:url" content="https://mathvisuals.online/tools/circle-explorer/">
+  <meta property="og:image" content="https://mathvisuals.online/assets/img/og/circle-explorer.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A circle with radius 4 and a 90° sector, beside its arc length, 2π units, and its sector area, 4π square units">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- ===== Theme + icons ===== -->
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111a2e" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="../../site.webmanifest">
+
+  <!-- Applies saved light/dark mode before the page paints (must not be deferred) -->
+  <script src="../../assets/js/theme-init.js?v=65945602"></script>
+
+  <!-- ===== Styles: font → global style guide → this page ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
+  <link rel="stylesheet" href="../../assets/css/tools/circle-explorer.css?v=bd6b4c96">
+
+  <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
+  <script src="../../assets/js/tools/circle-explorer.js?v=33c6608c" defer></script>
+  <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
+
+  <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "WebApplication",
+      "LearningResource"
+    ],
+    "name": "Circle Explorer",
+    "url": "https://mathvisuals.online/tools/circle-explorer/",
+    "description": "Drag a radius around the circle to measure an arc and its sector. See what a radian is, where s = rθ comes from, and why sector area has a half.",
+    "image": "https://mathvisuals.online/assets/img/og/circle-explorer.jpg",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (runs in a web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "copyrightYear": 2026,
+    "copyrightHolder": { "@id": "https://mathvisuals.online/#person" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "learningResourceType": "Interactive simulation",
+    "educationalUse": [
+      "Classroom demonstration",
+      "Whole-class instruction"
+    ],
+    "educationalLevel": "Grades 7–12 (Geometry, Precalculus)",
+    "teaches": [
+      "Arc length as part of the circumference",
+      "Sector area as part of the area of a circle",
+      "Radian measure and converting between degrees and radians",
+      "The formulas s = rθ and A = ½r²θ"
+    ],
+    "audience": {
+      "@type": "EducationalAudience",
+      "educationalRole": "teacher"
+    },
+    "author": {
+      "@id": "https://mathvisuals.online/#person"
+    },
+    "publisher": {
+      "@id": "https://mathvisuals.online/#person"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mathvisuals.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Geometry",
+        "item": "https://mathvisuals.online/#geometry"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Circle Explorer",
+        "item": "https://mathvisuals.online/tools/circle-explorer/"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#tool">Skip to the tool</a>
+
+  <!-- ===== Site header: brand, breadcrumb, navigation, dark-mode toggle ===== -->
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="../../" aria-label="MathVisuals home">
+        <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+        <span class="brand__name">Math<span>Visuals</span></span>
+      </a>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../">Home</a></li>
+          <li><a href="../../#geometry">Geometry</a></li>
+          <li><span aria-current="page">Circle Explorer</span></li>
+        </ol>
+      </nav>
+
+      <div class="site-nav">
+        <nav aria-label="Main">
+          <ul class="site-nav__list" id="site-nav-list">
+            <li><a class="site-nav__link" href="#about-tool">Teacher notes</a></li>
+            <li><a class="site-nav__link" href="../../#tools">All tools</a></li>
+            <li><a class="site-nav__link" href="../../#contact">Suggest a tool</a></li>
+          </ul>
+        </nav>
+
+        <!-- Dark-mode switch (wired up in site.js) -->
+        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="theme-toggle__thumb">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>
+          </span>
+        </button>
+
+        <!-- Menu button: only visible on narrow screens -->
+        <button class="nav-toggle btn btn-ghost btn-icon" type="button" aria-expanded="false" aria-controls="site-nav-list" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+  <!-- =============================================================
+       TOOL: Circle Explorer
+       Left: the angle and the radius, then the two measurements, or
+       a demonstration, or Compare in their place.
+       Right: the circle, as big as the screen allows.
+       ============================================================= -->
+  <div class="tool-frame" id="tool">
+    <div class="ce-app" id="app">
+
+      <header class="ce-head">
+        <h1>Circle Explorer</h1>
+        <div class="menu-wrap">
+          <button id="whyBtn" class="btn btn-primary" type="button" aria-expanded="false" aria-controls="whyMenu">Show why</button>
+          <div id="whyMenu" class="menu is-right" role="group" aria-label="Show why" hidden>
+            <button type="button" data-demo="wrap" aria-pressed="false"><b>Wrap the radius</b><small>What is 1 radian?</small></button>
+            <button type="button" data-demo="convert" aria-pressed="false"><b>Convert</b><small>Degrees, radians and both formulas</small></button>
+            <button type="button" data-demo="half" aria-pressed="false"><b>Why area has a half</b><small>Where ½r²θ comes from</small></button>
+          </div>
+        </div>
+      </header>
+
+      <div class="ce-bar">
+        <label class="names"><input type="checkbox" id="snapToggle" checked>Snap</label>
+        <label class="names"><input type="checkbox" id="tickToggle">Ticks</label>
+        <div class="menu-wrap">
+          <button id="hideBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="hideMenu" aria-pressed="false">Hide</button>
+          <div id="hideMenu" class="menu" role="group" aria-label="Hide an answer" hidden>
+            <label class="names"><input type="checkbox" value="deg">Degrees</label>
+            <label class="names"><input type="checkbox" value="rad">Radians</label>
+            <label class="names"><input type="checkbox" value="turn">Part of a turn</label>
+            <label class="names"><input type="checkbox" value="arc">Arc length</label>
+            <label class="names"><input type="checkbox" value="area">Sector area</label>
+            <button id="revealAll" class="btn btn-ghost" type="button">Show all</button>
+          </div>
+        </div>
+        <button id="pinBtn" class="btn btn-ghost" type="button" aria-pressed="false">Compare</button>
+        <div class="tool-actions">
+          <button id="helpBtn" class="btn btn-ghost" type="button">How it works</button>
+          <button id="undoBtn" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
+          <button id="resetBtn" class="btn btn-ghost" type="button">Start over</button>
+        </div>
+      </div>
+
+      <!-- ===== the circle ===== -->
+      <div class="ce-stage" id="stage">
+        <svg id="fig" role="img" aria-label="Circle with a sector"></svg>
+        <p id="scale" class="ce-scale" hidden></p>
+        <p id="cue" class="ce-cue">Drag the dot around the circle.</p>
+        <div id="knob" class="knob" role="slider" tabindex="0" aria-label="Angle" aria-valuemin="0" aria-valuemax="360" aria-valuenow="90"></div>
+      </div>
+
+      <!-- ===== beside it: set, read, explain ===== -->
+      <div class="ce-panel">
+        <div class="angle">
+          <div id="reading" class="reading" role="group" aria-label="Angle">
+            <span class="unit"><span class="box box-deg"><input id="degBox" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Angle in degrees"><span id="degShown" class="shown" aria-hidden="true"></span></span><button type="button" class="reveal" data-reveal="deg" aria-label="Show the degrees" hidden>?</button>°</span>
+            <span id="sign1" class="sign">=</span>
+            <span class="unit"><span class="box box-rad"><input id="radBox" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Angle in radians"><span id="radShown" class="shown" aria-hidden="true"></span></span><button type="button" class="reveal" data-reveal="rad" aria-label="Show the radians" hidden>?</button> rad</span>
+            <span id="sign2" class="sign">=</span>
+            <span class="unit"><span id="turnCell" class="cell-turn"></span> turn</span>
+          </div>
+          <div class="under">
+            <div id="piKeys" class="keys" role="group" aria-label="Keys for radians" hidden>
+              <button type="button" data-type="π" tabindex="-1" aria-label="pi">π</button><button type="button" data-type="/" tabindex="-1" aria-label="over">/</button><button type="button" data-set tabindex="-1">Set</button>
+            </div>
+            <p id="angleNote" class="msg" role="alert" hidden></p>
+          </div>
+          <div class="ctl-row">
+            <button id="lessBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Previous standard angle">−</button>
+            <label class="step"><span>Step</span>
+              <select id="stepBox">
+                <option value="std">Standard angles</option>
+                <option value="deg">1°</option>
+                <option value="rad">1 rad</option>
+                <option value="p6">π/6</option>
+                <option value="p4">π/4</option>
+                <option value="p2">π/2</option>
+              </select>
+            </label>
+            <button id="moreBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Next standard angle">+</button>
+            <span class="ends">
+              <button id="emptyBtn" class="btn btn-ghost" type="button">Empty</button>
+              <button id="fullBtn" class="btn btn-ghost" type="button">Full turn</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="size">
+          <div class="ctl-row">
+            <span class="size-sign" aria-hidden="true">r =</span>
+            <button id="smallerBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Radius 1 shorter">−</button>
+            <input id="sizeBox" class="size-box" type="text" inputmode="decimal" autocomplete="off" value="4" aria-label="Radius">
+            <button id="biggerBtn" class="btn btn-ghost btn-icon" type="button" aria-label="Radius 1 longer">+</button>
+            <input id="slider" type="range" min="1" max="8" step="0.5" value="4" aria-label="Radius">
+            <button id="unitBtn" class="btn btn-ghost" type="button" aria-pressed="false" aria-label="Unit circle, radius 1">r = 1</button>
+          </div>
+          <div class="under"><p id="sizeNote" class="msg" role="alert" hidden></p></div>
+        </div>
+
+        <!-- one place for three things: the measurements, Compare, a demonstration -->
+        <div id="rows" class="rows">
+          <section class="row" id="arcRow" data-row="arc">
+            <div class="row-top"><button type="button" class="row-name" data-row="arc" aria-expanded="false" aria-controls="work">Arc length</button><span class="whole"><i>C</i> = 2π<b class="v-r">r</b> = π<b class="v-r">d</b></span></div>
+            <div class="eq" id="arcEq"></div>
+          </section>
+          <section class="row" id="areaRow" data-row="area">
+            <div class="row-top"><button type="button" class="row-name" data-row="area" aria-expanded="false" aria-controls="work">Sector area</button><span class="whole"><i>A</i> = π<b class="v-r">r</b>²</span></div>
+            <div class="eq" id="areaEq"></div>
+          </section>
+          <div class="work" id="work"></div>
+        </div>
+        <div id="compare" class="compare-box" role="region" aria-label="Compare" hidden></div>
+        <div id="demo" class="demo" role="region" aria-label="Show why" hidden></div>
+        <p id="live" class="sr-only" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- ===== help ===== -->
+    <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">How it works</h2>
+      <ol>
+        <li><strong>Drag the blue dot</strong>, or press − and +. Step sets how far one press goes. You can also type an angle or a radius.</li>
+        <li><strong>Press Arc length or Sector area</strong> to see its work and find it on the circle.</li>
+        <li><strong>Show why</strong> opens three demonstrations. <strong>Hide</strong> keeps an answer back until you press its ?.</li>
+      </ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+  </div>
+
+  <!-- =============================================================
+       TEACHER NOTES (below the tool)
+       ============================================================= -->
+  <section class="tool-info" id="about-tool" aria-labelledby="about-tool-title">
+    <div class="container tool-info__grid">
+      <article class="prose">
+        <p class="overline">Teacher notes</p>
+        <h2 id="about-tool-title">One part of a turn gives the arc and the sector</h2>
+        <p class="lead">One question runs through the tool: how much of the circle have I swept out? A quarter turn gives a
+          quarter of the distance around and a quarter of the area inside.</p>
+
+        <h3>A question to ask first</h3>
+        <p>The tool opens at 90° with radius 4. Before you touch it, ask: “If I double the angle, what happens to the arc? What
+          happens to the sector?” Take answers, then drag the dot to 180°. Both double, because both use the same part of a
+          turn.</p>
+
+        <h3>Set the angle and the radius</h3>
+        <p>Drag the blue dot. With <em>Snap</em> on it catches on the standard angles; turn it off for tenths of a degree. The − and
+          + buttons move by the step you pick. <em>Standard angles</em> goes to the next one on the list, so from π/6 it goes to
+          π/4 and then π/3. The step <em>π/6</em> adds π/6 every time.</p>
+        <p>You can type in either angle. Radians can be a number or a multiple of π: 2, π/3, pi/2 or 5π/6. The radius goes from
+          0.5 to 100. From 2 to 8 the scale stays the same, so a radius twice as long looks twice as long. A smaller or larger
+          circle is drawn at another scale, and a label in the corner says so. <em>Compare</em> always keeps one scale.</p>
+
+        <h3>Wrap the radius: what 1 radian is</h3>
+        <p>Press <em>Show why</em>, then <em>Wrap the radius</em>. A copy of the radius swings up and bends onto the rim. Its length
+          doesn’t change. The angle it covers is 1 radian, about 57.3°.</p>
+        <p>In <em>Build</em>, press +1 rad six times and stop. Ask, “Will one more fit?” <em>Finish turn</em> fills the gap: 2π − 6, about
+          0.283 of a radian. <em>Unroll</em> lays the rim out straight, so the class can count: 6 radius lengths and a bit more. That
+          count is 2π, so C = 2πr. <em>Resize</em> shows that a bigger circle still fits the same number.</p>
+
+        <h3>Convert, both ways</h3>
+        <p>Both rules come from one line: D/360 and θ/2π are the same part of a turn. The strip under the circle is the rim unrolled,
+          so its colored part matches the colored part of the circle. The <em>Arc</em> and <em>Sector</em> tabs work out each answer twice,
+          from degrees and from radians. The short formulas s = rθ and A = ½r²θ work only when θ is in radians.</p>
+
+        <h3>From 1 radian to the whole circle</h3>
+        <ol>
+          <li>Open <em>Why area has a half</em> with radius 4. If the circle isn’t empty, press <em>Start from 0</em>. Press +1 rad and ask how
+            much arc was added, and how much area. Then press <em>Show the amounts</em>: 4 units and 8 square units.</li>
+          <li>Press +1 rad again. The totals are 8 units and 16 square units. Every radian adds r of arc and ½r² of area.</li>
+          <li>Open <em>Rearrange</em>, then press <em>Cut</em> and <em>Rearrange</em>. Half of the arc is now on top and half is on the bottom.
+            Go from 8 slices to 64. The shape gets closer to a rectangle that is s/2 wide and r tall, so its area is
+            s/2 × r = ½r²θ. The slices never become a perfect rectangle, and the table shows how much is still missing.</li>
+          <li>Open <em>Full turn</em>. Now θ = 2π, so A = ½r² × 2π. The ½ and the 2 cancel, and πr² is left.</li>
+        </ol>
+
+        <h3>Predict, then reveal</h3>
+        <p>Press <em>Hide</em> and pick what to keep back. A ? takes its place in the reading, in the work and on the drawing. Hide
+          more than one when one answer gives away another. For example, the degrees give away the radians. Press a ? to show that answer.
+          Nothing appears by itself.</p>
+
+        <h3>Compare</h3>
+        <p><em>Compare</em> keeps the circle you have as a dashed outline and saves its numbers. Press <em>Double radius</em>: the arc is
+          twice as long, and the area is four times as large. Clear it, press Compare again, and press <em>Double angle</em>: both are
+          twice as large.</p>
+
+        <h2>Questions for the class</h2>
+        <div class="faq">
+          <details>
+            <summary>At 270°, which part is missing?</summary>
+            <div><p>One quarter: a quarter of the rim and a quarter of the area.</p></div>
+          </details>
+          <details>
+            <summary>Does a bigger circle need more radians for one turn?</summary>
+            <div><p>No. Its radius is longer, but so is its rim. One turn is always 2π radians.</p></div>
+          </details>
+          <details>
+            <summary>If the arc is 9 units and the radius is 3, what is the angle?</summary>
+            <div><p>3 radians. The radius fits along the arc 9 ÷ 3 = 3 times. In general, θ = s/r.</p></div>
+          </details>
+        </div>
+
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Why do some numbers have ≈?</summary>
+            <div><p>They are rounded. The tool keeps the exact angle and rounds only what it prints, so twelve steps of π/6 make
+              exactly one turn. If students calculate with the printed numbers, their last digit may differ.</p></div>
+          </details>
+          <details>
+            <summary>Why do 0 and 360° look the same at the dot?</summary>
+            <div><p>The dot is in the same place, but the sweep is different. At 0 nothing is filled in. At 360° the whole
+              circle is. Dragging past the starting line stops at 0 or at 360°, so one never turns into the other.</p></div>
+          </details>
+          <details>
+            <summary>Can I use it without a mouse?</summary>
+            <div><p>Yes. Tab to the dot and use the arrow keys, which move by the chosen step. Home empties the circle and End fills
+              it. Every other control is a button, a box or a slider.</p></div>
+          </details>
+        </div>
+
+        <h2>Exit ticket</h2>
+        <p>A circle has radius 6. The sweep is 120°. Find the radians, the fraction of a turn, the arc length and the sector
+          area.</p>
+        <div class="faq">
+          <details>
+            <summary>Answers</summary>
+            <div><p>2π/3 rad, 1/3 of a turn, 4π units, 12π square units.</p></div>
+          </details>
+        </div>
+      </article>
+
+      <aside aria-label="About this tool">
+        <section class="aside-card">
+          <h2>At a glance</h2>
+          <dl class="facts">
+            <div><dt>Grade level</dt><dd>Grades 7–12, Geometry and Precalculus</dd></div>
+            <div><dt>Topics</dt><dd>Circumference and area, arc length, sector area, radian measure, degrees and radians, the unit circle</dd></div>
+            <div><dt>Common Core</dt><dd>7.G.B.4, HSG-C.B.5, HSF-TF.A.1</dd></div>
+            <div><dt>Works on</dt><dd>Projectors, smartboards, laptops, tablets</dd></div>
+            <div><dt>Cost</dt><dd><span class="tag tag--free">Free</span></dd></div>
+          </dl>
+        </section>
+        <section class="aside-card">
+          <h2>Related tools</h2>
+          <ul class="link-list">
+            <li><a href="../trig-ratio-explorer/">Trig Ratio Explorer<small>Why sine, cosine and tangent depend only on the angle</small></a></li>
+            <li><a href="../fraction-visualizer/">Fraction Visualizer<small>What a fraction of a whole looks like</small></a></li>
+            <li><a href="../shape-transformations/">Shape Transformations<small>Rotate and dilate a triangle on a grid</small></a></li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ===== Site footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__grid">
+        <div class="site-footer__about">
+          <a class="brand" href="../../">
+            <img class="brand__mark" src="../../assets/img/logo.svg" alt="" width="32" height="32">
+            <span class="brand__name">Math<span>Visuals</span></span>
+          </a>
+          <p>Free math tools to project while you teach.</p>
+        </div>
+        <nav aria-label="Number Sense & Operations tools">
+          <h2>Number Sense</h2>
+          <ul>
+            <li><a href="../../tools/integer-number-line/">Integer Number Line</a></li>
+            <li><a href="../../tools/fraction-visualizer/">Fraction Visualizer</a></li>
+            <li><a href="../../tools/pemdas-balance/">PEMDAS Balance</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Algebra & Graphing tools">
+          <h2>Algebra & Graphing</h2>
+          <ul>
+            <li><a href="../../tools/equation-balance/">Equation Balance</a></li>
+            <li><a href="../../tools/polynomial-playground/">Polynomial Playground</a></li>
+            <li><a href="../../tools/graphing-explorer/">Graphing Explorer</a></li>
+            <li><a href="../../tools/real-life-graphs/">Graphs in Real Life</a></li>
+            <li><a href="../../tools/linear-functions/">Linear Functions</a></li>
+            <li><a href="../../tools/exponential-growth/">Exponential Growth</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Probability & Statistics tools">
+          <h2>Statistics</h2>
+          <ul>
+            <li><a href="../../tools/probability-manipulator/">Probability Manipulator</a></li>
+            <li><a href="../../tools/bell-curve-simulator/">Bell Curve Simulator</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Geometry tools">
+          <h2>Geometry</h2>
+          <ul>
+            <li><a href="../../tools/shape-transformations/">Shape Transformations</a></li>
+            <li><a href="../../tools/line-constructions/">Line Constructions</a></li>
+            <li><a href="../../tools/trig-ratio-explorer/">Trig Ratio Explorer</a></li>
+            <li><a href="../../tools/circle-explorer/">Circle Explorer</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>© <span data-year>2026</span> Mordechai Klein. All rights reserved. The tools are free to use for now, but their design and code are my copyright and may not be copied or republished.</p>
+        <p><a href="../../#about">About</a> · <a href="../../#contact">Suggest a tool</a> · <a href="../../privacy.html">Privacy</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

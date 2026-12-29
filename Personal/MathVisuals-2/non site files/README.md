@@ -46,7 +46,8 @@ MathVisuals.online/
 │   ├── bell-curve-simulator/
 │   ├── shape-transformations/
 │   ├── line-constructions/
-│   └── trig-ratio-explorer/   Why sine, cosine and tangent depend only on the angle
+│   ├── trig-ratio-explorer/   Why sine, cosine and tangent depend only on the angle, and practice with worksheets
+│   └── circle-explorer/       Arcs, sectors and radians
 ├── assets/
 │   ├── css/
 │   │   ├── site.css           THE style guide in code: tokens + shared components
@@ -81,6 +82,35 @@ Linear Functions and Exponential Growth share `assets/css/tools/function-graph.c
 the scale itself, and the animation pace timer). PEMDAS Balance and Equation Balance each load the core first,
 then their own `pemdas-balance.*` / `equation-balance.*` files.
 
+## Practice parts
+
+The Practice half of the Trig Ratio Explorer is the first question generator on the site. It was built for this one tool, but the parts
+that know nothing about trigonometry are in files of their own (`practice-*`), so they can become the shared framework later.
+
+| File | What it does | For the shared framework |
+| --- | --- | --- |
+| `practice-core.js` | Random numbers from a seed, sets without repeats, set codes, history (previous, next, Another like this, Undo), hints and steps, checking typed answers, the small math markup | **Move as it is.** No page, no trigonometry, also runs in Node. `speech()` has a short list of function names to read aloud; a subject should hand that in |
+| `practice-controls.js` | The settings form, from a list of fields. A field is only shown when it does something | **Move as it is** |
+| `practice-sheet.js`, `practice-sheet.css` | The worksheet and the separate answer key, from ready-made HTML | **Move as it is** |
+| `trig-practice.js` | The screen: connects the parts, the answer buttons, messages, steps, printing | **Split.** Sections 3, 4, 6 and 7 are nearly general. The fraction builder, "Explore this triangle", pressing sides and the sin, cos, tan switch are trigonometry |
+| `trig-practice.css` | Layout and drawing | **Split** the same way: everything but "The drawing" is general |
+| `trig-problems.js` | The nine kinds of question, their answers, known mistakes, hints and steps | Stays. It is the example of what a subject has to supply |
+| `trig-figure.js` | Draws a question's triangle, on the screen or on paper | Stays. It borrows the label placement from `trig-ratio-explorer.js` |
+
+What a subject supplies: `build(settings)`, `like(question, random, settings)` and `key(settings)`, and questions with the fields listed at
+the top of `trig-problems.js`. Rules worth keeping:
+
+- A question starts from the numbers that are printed, and the answer is worked out from those. It is rounded once, at the end.
+- A wrong choice comes from a known mistake, and says something about that mistake without giving the answer.
+- When too few questions fit the settings, the set is shorter and says so. It never fills up with another skill.
+- What a step shows on the drawing is data (`show`), so the screen, the key and the tests all see the same thing.
+- If `FIELDS` changes, change the letter in `core.codec('T', FIELDS)`. Old codes are then refused instead of read wrong.
+
+To add a kind of question: a line in `SKILLS`, its name in the `skills` flags, `make`, `first` and `build`, and a solver of its own in
+`tests/trig-problems.js` that finds the answer again from the printed words and numbers.
+
+`…/tools/trig-ratio-explorer/#practice` opens Practice, and `#` with a set code opens that set.
+
 ## Portable (offline) copies
 
 `portable/build.js` makes one `portable/<Tool Name>.html` per tool, with every stylesheet, script, the logo and the font inside it.
@@ -95,6 +125,8 @@ The scripts in `tests/` open the site in a separate, throw-away browser. They ne
 - `node server.js` opens the site at http://127.0.0.1:8137. It never runs PHP, so the form can't send or save anything.
 - `node site.js` checks every link, contrast in both themes, requests to other sites, and the offline copies.
 - `node pemdas.js` (or any other tool's file) checks one tool's layout and math. Screenshots go to `tests/screens`.
+- The Trig Ratio Explorer has three: `trig.js` (the explorer), `trig-practice.js` (Practice, on the screen and on paper) and `trig-problems.js`
+  (the questions, about 200,000 checks in two seconds, no browser).
 
 ## Before going live
 

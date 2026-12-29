@@ -1,0 +1,3 @@
+/* Example 2: the two digits a step points at. It has no picture. */
+.c-place { color: var(--data-1); }
+.c-next { color: var(--data-5); }

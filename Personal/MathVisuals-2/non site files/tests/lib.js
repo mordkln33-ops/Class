@@ -28,6 +28,19 @@ async function open(browser, url, { vp = 'laptop', theme = 'light', dsf, init } 
   await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(250);
   return { page, ctx, problems, status: res ? res.status() : null };
 }
+/* Contrast on a practice screen, for a page that has a T (see trig-practice.js): const { look, sum } = T.contrast(); look() after every press; sum() at the end. */
+const CONTRAST = () => { T.contrast = () => {
+    const rgb = (s) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, memo = {}, col = (s) => (memo[s] = memo[s] || rgb(s)), lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const under = (e) => { const stack = []; for (let n = e; n; n = n.parentElement) { const c = col(getComputedStyle(n).backgroundColor); if (c[3] > 0) stack.push(c); if (c[3] === 1) break; } return stack.reverse().reduce((t, c) => t.map((v, i) => v * (1 - c[3]) + c[i] * c[3]), [255, 255, 255]); };
+    const low = {}; let n = 0, least = 99; const look = () => { const root = T.$('practiceBox'), dialogs = [...document.querySelectorAll('dialog[open]')], stage = under(T.$('prStage')); const walk = document.createTreeWalker(dialogs[0] || root, NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (!walk.currentNode.data.trim() || !T.seen(e) || e.closest('[aria-disabled=true],.sr-only,option')) continue; const svg = e.closest('svg'), s = getComputedStyle(e), c = ratio(col(svg ? s.fill : s.color), svg ? stage : under(e)); n++; least = Math.min(least, c); if (c < 4.5) low[e.className.baseVal ?? e.className ?? e.tagName] = [walk.currentNode.data.trim().slice(0, 24), Math.round(c * 100) / 100]; } };
+    return { look, sum: () => ({ n, least: Math.round(least * 100) / 100, low }) };
+}; };
+/* What a PDF says, in the order it was drawn. pdftotext comes with Git for Windows; without it this gives null */
+function pdfText(pdf) {
+  const file = path.join(require('os').tmpdir(), 'mv-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.pdf'); fs.writeFileSync(file, pdf);
+  const got = ['pdftotext', 'C:/Program Files/Git/mingw64/bin/pdftotext.exe'].map((exe) => require('child_process').spawnSync(exe, ['-raw', '-enc', 'UTF-8', file, '-'], { encoding: 'utf8' })).find((r) => r.status === 0); fs.unlinkSync(file);
+  return got ? got.stdout : null;
+}
 const SHOTS = path.join(__dirname, 'screens');
 const shot = (page, name, o = {}) => page.screenshot({ path: path.join(SHOTS, name + '.png'), ...o });
 const txt = (page, sel) => page.evaluate((s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, sel);
@@ -41,4 +54,4 @@ async function run(jobs, size = 5) {
   setTimeout(() => process.exit(0), 300);
   return out;
 }
-module.exports = { H, VP, open, shot, txt, run, base, fs, path, SHOTS };
+module.exports = { H, VP, CONTRAST, pdfText, open, shot, txt, run, base, fs, path, SHOTS };

@@ -65,11 +65,12 @@ MathVisuals.online/
 
 non site files/
 ├── README.md, TODO.md         These notes and the launch checklist
+├── PRACTICE.md                How to add Practice to a tool
 ├── CHANGES.md                 What changed from the old MathVisuals folder
 ├── stamp-version.js           Version codes on the css and js links (portable/build.js runs it)
 ├── portable/                  One self-contained file per tool, and build.js, which makes them
 ├── pictures/                  make-pictures.js takes the homepage and sharing pictures from the real tools
-├── practice-examples/         A small tool that uses the practice parts. Only for the tests
+├── practice-examples/         Two small tools that use the practice parts. Only for the tests
 └── tests/                     A read-only local server and one check script per tool
 ```
 
@@ -85,38 +86,26 @@ then their own `pemdas-balance.*` / `equation-balance.*` files.
 
 ## Practice parts
 
-Any tool can have a Practice half: questions one at a time, steps the teacher reveals, answers students pick or type, settings, a worksheet and
-an answer key. The shared parts are the `practice-*` files. They know nothing about any subject. The Trig Ratio Explorer uses them.
+Any tool can have a Practice half: questions one at a time, steps the teacher shows, answers students choose, type or press on the picture,
+settings, links to a set, a worksheet and an answer key. The shared parts are the `practice-*` files. They know nothing about any subject.
+The Trig Ratio Explorer uses them.
+
+**[PRACTICE.md](PRACTICE.md) says how to add Practice to a tool**, from the smallest one that works to the tests it needs.
 
 | File | What it does |
 | --- | --- |
 | `practice-core.js` | Random numbers from a seed, set codes, sets without repeats, the check on every question, history (Undo, Another like this), hints and steps, checking typed answers, the small math markup. No page; also runs in Node |
 | `practice-controls.js` | The settings form, from a list of fields. A field is only shown when it does something |
 | `practice-screen.js`, `practice.css` | The screen. `PracticeScreen.mount({ … })` makes it inside an empty `<section>`; everything it takes is listed at the top of the file |
-| `practice-sheet.js`, `practice-sheet.css` | The worksheet and the separate answer key |
+| `practice-sheet.js`, `practice-sheet.css` | The worksheet, and the answer key as a short list or with every step |
 
-A tool adds its own files. In trig they are:
+Trig adds its own files:
 
 | File | What it does |
 | --- | --- |
 | `trig-problems.js` | The nine kinds of question, their answers, known mistakes, hints and steps. Only math |
 | `trig-figure.js` | Draws a question's triangle, on the screen or on paper. It borrows the label placement from `trig-ratio-explorer.js` |
 | `trig-practice.js`, `trig-practice.css` | What the shared screen can't know: the settings, the fraction to build, "Explore this triangle", Show sin, cos, tan |
-
-The smallest complete example is `practice-examples/fraction-strip.*`. It isn't on the site. `node server.js` in `tests/` shows it at
-`/practice-examples/fraction-strip.html`.
-
-Rules worth keeping:
-
-- A question starts from the numbers that are printed, and the answer is worked out from those. It is rounded once, at the end.
-- A wrong choice comes from a known mistake, and says something about that mistake without giving the answer.
-- Exactly one choice is right, and no two are worth the same. The core refuses a question that breaks this, and the tests look for refusals.
-- When too few questions fit the settings, the set is shorter and says so. It never fills up with another skill.
-- What a step shows on the drawing is data (`show`), so the screen, the key and the tests all see the same thing.
-- "Another like this" stands beside the set. The set keeps its numbers, its order and its paper copy.
-- The first character of a set code stands for one version of one tool: **T** trig, **F** the fraction strip. Never give two tools the same one.
-  When a tool's `FIELDS` or questions change, take a new letter and put the old one in `codec(…, { old: 'T' })`. Old codes are then refused with a
-  reason instead of opening other questions.
 
 To add a kind of trig question: a line in `SKILLS`, its name in the `skills` flags, `make`, `first` and `build`, and a solver of its own in
 `tests/trig-problems.js` that finds the answer again from the printed words and numbers.
@@ -140,7 +129,8 @@ The scripts in `tests/` open the site in a separate, throw-away browser. They ne
 - The Trig Ratio Explorer has three: `trig.js` (the explorer), `trig-practice.js` (Practice, on the screen and on paper) and `trig-problems.js`
   (the questions, about 200,000 checks in two seconds, no browser). `trig-golden.json` is a recording of 1,650 questions: if one of them changes,
   a set code on a printed worksheet no longer opens the same questions. After a change you meant, `node trig-problems.js save` records them again.
-- The shared practice parts have two: `practice-core.js` (no browser) and `practice-screen.js` (the fraction strip).
+- The shared practice parts have two: `practice-core.js` (no browser) and `practice-screen.js` (the two examples and the code in
+  PRACTICE.md). To compare the text of worksheets and keys it uses `pdftotext`, which comes with Git; without it, it says that part wasn't checked.
 
 ## Before going live
 

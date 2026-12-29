@@ -1,7 +1,7 @@
 /* ============================================================
    Practice core: the parts of a practice set that know nothing
    about the subject and nothing about the page. Also loads in
-   Node, for the tests. How a tool uses it: "Practice parts" in
+   Node, for the tests. How a tool uses it: PRACTICE.md, beside
    the README.
 
      1. Random numbers from a seed    the same key gives the same questions
@@ -15,6 +15,7 @@
      sig           text that is the same for two questions with the same content
      choices       [{ text, ok, id }], exactly one ok. id: a name that stays; without one, its text
      number        what a typed answer is checked against (section 5)
+     build         anything: the tool checks this answer itself. A question needs choices, number or build
      steps, hints  lists; only their length matters here
    Everything else belongs to whoever makes the question.
    ============================================================ */
@@ -263,6 +264,9 @@
         return result;
       },
 
+      /** A half-made answer: a side put in its place, a part shaded. Each press of it can be taken back. */
+      draft(value) { remember(); work().draft = value; },
+
       /** Each question of the set counted once, the way it was first solved. Extra questions aren't counted. */
       tally() {
         const n = { independent: 0, assisted: 0, revealed: 0, open: 0 };
@@ -305,6 +309,7 @@
 
   /**
    * want: { value, dp }            a number rounded to dp places
+   *       { value, dp, places: true }   the same, and the zeros have to be there: 7.0, not 7
    *       { value, exact: true }   a fraction, or any number that is exactly equal
    *       { value, exact: true, lowest: true }   the same, but only in lowest terms
    *       units: ['ft', 'feet']    words that may follow the number
@@ -329,8 +334,11 @@
       if (roundsHere && got.dp >= 2) return { ok: false, form: true, say: 'That is the right number, but rounded. Write it as a fraction.' };
     } else {
       const target = roundTo(value, want.dp);
-      if (near(v, target)) return { ok: true };
       const place = 'to the nearest ' + PLACES[want.dp];
+      if (near(v, target)) {
+        if (!want.places || got.dp === want.dp) return { ok: true };
+        return { ok: false, form: true, say: `That is the right amount. When you round ${place}, write ${['no digits', 'one digit', 'two digits', 'three digits'][want.dp]} after the decimal point.` };
+      }
       if (near(v, value)) return { ok: false, form: true, say: `That is the right number. Now write it ${want.dp ? 'as a decimal ' : ''}${place}.` };
       if (roundsHere && got.dp > want.dp) return { ok: false, form: true, say: `That is the right number. Now round it ${place}.` };
       if (roundsHere && got.dp < want.dp && Math.abs(v - value) < 0.06 * Math.abs(value)) return { ok: false, form: true, say: `That is rounded too far. Give it ${place}.` };

@@ -97,6 +97,15 @@ questions, the drawings and the look of trig Practice are the same. What you wil
 - A set code from another tool, an old one, a mistyped one and an empty box each get their own message.
 - "Type a fraction like 3/5" could show the answer when the answer was 3/5. It now uses another example.
 - A hint or message under a long word problem always comes into view.
+- **The answer key is now a short list on one page.** For every step, press **With every step** in the Print window.
+- **Copy link** is in Settings, beside the set code. The link opens the same set with nothing shown. The offline copy has no address to share, so there you
+  use the code.
+- A link with a damaged code, or a code from another tool, says so. Before, it opened the page and said nothing.
+- Undo also takes back one side at a time while students build a fraction.
+- Worksheets and keys always come out on Letter paper.
+
+`PRACTICE.md` says how to add Practice to another tool. Two small examples, a fraction strip and rounding, prove that the parts work without
+a triangle. They stay in `practice-examples`, off the site.
 
 ## Added on 2026-12-29: Circle Explorer
 

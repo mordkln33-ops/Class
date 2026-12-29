@@ -3,10 +3,16 @@
 .stacked > .c-shaded { border-color: var(--color-ink); }
 
 .strip .part { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: max(3px, .08em); }
-.strip .part.is-shaded { fill: var(--data-4); }
+.strip .part:is(.is-shaded, .is-put) { fill: var(--data-4); }
 .strip .part.is-lit { stroke-width: max(6px, .18em); }
 .strip text { font-family: var(--font-sans); font-size: 1em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; fill: var(--color-ink); }
 
+/* the same parts as buttons */
+.strip-parts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
+.strip-parts .btn { min-width: var(--tap-target); padding-inline: .3em; }
+.strip-parts .btn[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.strip-check { margin: var(--space-2) 3px 3px; }
+
 /* on paper the shaded parts have to survive a black and white printer */
 .sheet .strip .part { stroke-width: 1.2px; }
-.sheet .strip .part.is-shaded { fill: #777; }
+.sheet .strip .part:is(.is-shaded, .is-put) { fill: #777; }

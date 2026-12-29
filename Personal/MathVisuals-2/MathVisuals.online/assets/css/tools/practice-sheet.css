@@ -52,7 +52,10 @@
   .sheet-steps li { padding: .015in 0; }
   .sheet-steps b { display: inline-block; font-weight: 700; }
   .sheet-answer { font-size: 12pt; font-weight: 700; }
+  /* answers only: down the left column, then the right */
+  .sheet-answers { columns: 2; column-gap: .4in; margin: 0; padding: 0; list-style: none; }
+  .sheet-answers li { display: flex; align-items: baseline; gap: .1in; padding: .06in 0; break-inside: avoid; }
   .sheet-foot { display: flex; justify-content: space-between; margin-top: .1in; padding-top: .06in; font-size: 9pt; color: #333; border-top: .75pt solid #888; }
 
-  @page sheet { margin: .5in; }
+  @page sheet { size: letter; margin: .5in; }
 }

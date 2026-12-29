@@ -3,16 +3,17 @@
    Knows nothing about the subject. It makes its own page parts and
    connects the others: history and checking (practice-core.js), the
    settings form (practice-controls.js), the paper (practice-sheet.js).
-   See "Practice parts" in the README. The smallest working example is
-   practice-examples/fraction-strip.js in "non site files".
+   How a tool uses it, with the smallest one that works: PRACTICE.md,
+   beside the README.
 
-     PracticeScreen.mount(tool) → { set, ui, show, openCode, render }
+     PracticeScreen.mount(tool) → { set, ui, show, openCode, render, problems }
 
    What a tool hands in. Only the first four are needed.
      into       the empty <section> that practice goes in, inside .tool-frame. Its id can't be "practice": a link that
                 ends in #practice would scroll to it
      name       'Trig Ratio Explorer'
-     problems   { build, like, key, codes, FIELDS, DEFAULTS, SKILLS, describe, math }
+     problems   { build, like, key, codes, FIELDS, DEFAULTS, SKILLS, describe, math, clash }
+                  clash(spec) → '' or why these settings don't go together. Asked before any question is made
      settings   fields for practice-controls.js. 'style', 'count' and 'skills' stand for the shared ones
 
      app        the tool's own screen. It is hidden, not changed, while Practice is on
@@ -24,12 +25,15 @@
      text       t => the text to show now, when the questions carry more than one version of it
      note       q => one more line under the question
      figure     (q, view, size) → { svg, at }. Draws the picture for the screen and for paper; without it there is none
-                  view   { shown: steps that are out, focus: the lit one or −1, lit: part under the pointer, spec, paper }
+                  view   { shown: steps that are out, focus: the lit one or −1, lit: part under the pointer,
+                           draft: what own has half done, spec, paper }
                   size   { W, H, fs }, in pixels. font changes when the page's font has arrived
                   at     (x, y) → the part of the picture there, or null. Only for answers given by pressing it
      figureClass   a class for the svg
      own        the tool's own way to answer: { when(q), html(q, work), press(data, q, work), tap(part, q, work), before(q) }
                   press and tap give { draft, speak } to keep something half done, or { result: { ok, say }, more } to check it
+                  html has a button for all that tap can do: not everyone can press a picture
+                  before: what stands before the line to write on, on paper. Without it there is no line: the picture is the answer
      explore    { label, open(q, name) }: the same example on the tool's own screen
      enter      runs when Practice comes on.   sync   runs before every drawing
 
@@ -78,7 +82,8 @@
           <label for="prCode">Set code</label>
           <input id="prCode" class="pr-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button class="btn btn-ghost" type="submit">Open</button>
-          <p>This code brings back these questions. Type another one to open its set.</p>
+          ${btn('prLink', 'Copy link')}
+          <p>The code and the link bring back these questions, with nothing shown. Type another code to open its set.</p>
         </form>
       </div>
       <p id="prFormSay" class="pr-msg is-wrong" role="alert"></p>
@@ -187,8 +192,8 @@
 
     /** How this question is answered: reveal, choice or type. */
     function styleOf(q, style = ui.style) {
-      const s = style === 'mix' ? (C.hash(q.sig) % 2 ? 'type' : 'choice') : style;
-      return s === 'type' && !q.number && !own(q) ? 'choice' : s;
+      const s = style === 'mix' ? (C.hash(q.sig) % 2 ? 'type' : 'choice') : style, typed = !!q.number || own(q);
+      return s === 'type' && !typed ? 'choice' : s === 'choice' && !q.choices ? 'type' : s;       // a question that can't be asked this way is asked the other way
     }
 
     const letters = m => M.words(m).length;
@@ -239,9 +244,8 @@
     function owned(out) {
       if (!out) return;
       if (out.result) { judge(out.result, out.more); return; }
-      const w = set.work;
-      w.draft = out.draft;
-      if (out.speak) { w.msg = null; ui.flash = ''; }
+      set.draft(out.draft);
+      if (out.speak) { set.work.msg = null; ui.flash = ''; }
       render();
       if (out.speak) speak(out.speak);
     }
@@ -320,7 +324,7 @@
       const px = el => parseFloat(getComputedStyle(el).fontSize), W = stage.clientWidth;
       const strip = tool.explore && q.explore ? 1.7 * px(document.documentElement) + 34 : 0, H = stage.clientHeight - strip;       // room for "Explore this …"
       if (!W || H <= 0) return;
-      const focus = ui.look === null ? w.steps - 1 : ui.look, out = tool.figure(q, { shown: w.steps, focus, lit: ui.hover, spec: set.spec, paper: false }, { W, H, fs: px(stage), font: ui.font });
+      const focus = ui.look === null ? w.steps - 1 : ui.look, out = tool.figure(q, { shown: w.steps, focus, lit: ui.hover, draft: w.draft, spec: set.spec, paper: false }, { W, H, fs: px(stage), font: ui.font });
       at = out.at || null;
       svg.setAttribute('viewBox', `0 0 ${W} ${H + strip}`);
       svg.innerHTML = out.svg;
@@ -411,8 +415,12 @@
 
     $('prMsg').addEventListener('click', ev => { if (ev.target.closest('[data-repeat]')) { start({ ...set.spec, repeats: true }); $('prNext').focus({ preventScroll: true }); } });
 
-    /** Open a set, unless nothing fits. */
+    /** Why these settings give no questions. */
+    const clash = spec => (P.clash ? P.clash(spec) : ''), nothing = spec => clash(spec) || 'No question fits these settings. Change one and try again.';
+
+    /** Open a set, unless nothing fits. Then nothing has changed. */
     function start(spec) {
+      if (clash(spec)) return false;
       const { items, faults = [] } = P.build(spec);
       if (faults.length) console.error('Questions left out of this set:', faults);
       if (!items.length) return false;
@@ -462,7 +470,8 @@
       const v = ev.target.value;
       if (v === 'own') { openSettings(true); return; }
       if (!ui.chosen) ui.style = v === 'all' ? 'mix' : 'reveal';
-      start(again({ ...set.spec, skills: v === 'all' ? EVERY : [v], seed: 0 }));
+      const next = again({ ...set.spec, skills: v === 'all' ? EVERY : [v], seed: 0 });
+      if (!start(next)) { ui.flash = esc(nothing(next)); render(); }
     });
 
     const SHARED = {
@@ -486,6 +495,7 @@
       if (unfold) form.unfold();
       applyLabel(form.get());
       $('prCode').value = P.codes.encode(set.spec);
+      $('prLink').textContent = 'Copy link';
       render();
       const first = $('prForm').querySelector(unfold ? '[name="pc-skills"]' : 'input:checked');
       if (first) first.focus({ preventScroll: !unfold });
@@ -498,14 +508,14 @@
     act('prApply', () => {
       const { style, ...spec } = form.get(), other = differs(spec);
       if (style !== ui.style) { ui.style = style; ui.chosen = true; if (!other) { closeSettings(); return; } }
-      if (!(other ? start(again({ ...spec, seed: 0 })) : newSet())) { $('prFormSay').textContent = 'No question fits these settings. Change one and try again.'; return; }
+      if (!(other ? start(again({ ...spec, seed: 0 })) : newSet())) { $('prFormSay').textContent = nothing(spec); return; }
       $('prSettingsBtn').focus({ preventScroll: true });
     });
 
     /** Open the set behind a code. Gives '' when it worked, or what is wrong with the code. Then nothing has changed. */
     function openCode(text) {
       const got = P.codes.open(text);
-      return got.say || (start(got.values) ? '' : 'No question fits the settings in that code.');
+      return got.say || (start(got.values) ? '' : clash(got.values) || 'No question fits the settings in that code.');
     }
 
     $('prCodeForm').addEventListener('submit', ev => {
@@ -513,6 +523,15 @@
       const wrong = openCode($('prCode').value);
       $('prFormSay').textContent = wrong;
       if (wrong) $('prCode').select(); else $('prSettingsBtn').focus({ preventScroll: true });
+    });
+
+    /* the part after # never leaves the browser. A copy opened from a disk has no address to share */
+    $('prLink').hidden = location.protocol === 'file:';
+    act('prLink', async () => {
+      const link = location.href.split('#')[0] + '#' + P.codes.encode(set.spec);
+      try { await navigator.clipboard.writeText(link); } catch (e) { $('prFormSay').textContent = 'This browser didn’t copy it. The link is ' + link; return; }
+      $('prLink').textContent = 'Link copied';
+      speak('Link copied.');
     });
 
     into.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.settings) { ev.preventDefault(); closeSettings(); } });
@@ -525,25 +544,26 @@
     const printBox = $('prPrint'), help = $('prHelp'), PAPER = { W: 300, H: 138, fs: 14.5 };
     const paper = window.PracticeControls.controls($('prPrintForm'), [
       { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'write', text: 'Students write' }, { v: 'choice', text: 'Multiple choice' }] },
-      { key: 'room', title: 'Room to work', kind: 'one', options: [{ v: 0.35, text: 'A little' }, { v: 0.8, text: 'Some' }, { v: 1.7, text: 'A lot' }] }
+      { key: 'room', title: 'Room to work', kind: 'one', options: [{ v: 0.35, text: 'A little' }, { v: 0.8, text: 'Some' }, { v: 1.7, text: 'A lot' }] },
+      { key: 'key', title: 'Answer key', kind: 'one', options: [{ v: 'answers', text: 'Answers only' }, { v: 'key', text: 'With every step' }] }
     ]);
-    paper.set({ style: 'write', room: 0.8 });
+    paper.set({ style: 'write', room: 0.8, key: 'answers' });
 
     function figureOnPaper(q, shown) {
       if (!tool.figure) return '';
       const size = { ...PAPER, H: q.story ? 165 : PAPER.H, font: ui.font };
-      return `<svg class="${tool.figureClass || ''}" viewBox="0 0 ${size.W} ${size.H}" width="${size.W}" height="${size.H}" style="font-size:${size.fs}px" role="img" aria-label="${esc(P.describe(q))}">${tool.figure(q, { shown, focus: -1, lit: null, spec: set.spec, paper: true }, size).svg}</svg>`;
+      return `<svg class="${tool.figureClass || ''}" viewBox="0 0 ${size.W} ${size.H}" width="${size.W}" height="${size.H}" style="font-size:${size.fs}px" role="img" aria-label="${esc(P.describe(q))}">${tool.figure(q, { shown, focus: -1, lit: null, draft: null, spec: set.spec, paper: true }, size).svg}</svg>`;
     }
 
-    /** What to write on. The steps and the answer are only made for a key. */
+    /** kind: 'worksheet', 'key' or 'answers'. The steps and the answer are only made for a key. */
     function onPaper(q, kind, { style, room }) {
-      const choice = style === 'choice', n = q.number, mine = own(q), right = q.choices.findIndex(c => c.ok), texts = q.choices.map(c => M.html(say(c.text)));
-      const line = n ? `${M.html(say(n.before))} ____ ${n.after || ''}` : mine ? `${M.html(say(tool.own.before(q)))} ____` : 'Answer: ____';
+      const list = q.choices || [], choice = list.length > 0 && style === 'choice', n = q.number, mine = own(q), right = list.findIndex(c => c.ok), texts = list.map(c => M.html(say(c.text)));
+      const line = n ? `${M.html(say(n.before)) || 'Answer:'} ____ ${n.after || ''}` : mine ? (tool.own.before ? `${M.html(say(tool.own.before(q)))} ____` : '') : 'Answer: ____';
       const out = {
         ask: (q.story ? `<span class="pr-story">${M.html(q.story)} </span>` : '') + M.html(say(q.ask)), note: M.html(say(q.note)),
-        figure: figureOnPaper(q, kind === 'key' ? q.steps.length : 0), choices: choice ? texts : null, room: n ? room : Math.min(room, 0.35), reply: choice ? 'Answer: ____' : line
+        figure: figureOnPaper(q, kind === 'worksheet' ? 0 : q.steps.length), choices: choice ? texts : null, room: n ? room : Math.min(room, 0.35), reply: choice ? 'Answer: ____' : line
       };
-      if (kind !== 'key') return out;
+      if (kind === 'worksheet') return out;
       const last = !choice && (n || mine);       // the last step is the answer itself
       return {
         ...out, answer: last ? M.html(ending(q)) : (choice ? `(${right + 1}) ` : '') + texts[right],
@@ -560,7 +580,7 @@
       printBox.showModal();
     });
     act('prPrintSheet', () => print('worksheet'));
-    act('prPrintKey', () => print('key'));
+    act('prPrintKey', () => print(paper.get().key));
 
     /* ------------------------------------------------------------
        10. Start
@@ -573,17 +593,27 @@
     new ResizeObserver(redraw).observe(stage);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ui.font++; redraw(); });
 
-    /* …/<tool>/#practice opens here, and # with a set code opens that set */
+    /** Is this a set code that got damaged on the way, and not the name of a place on the page? */
+    const meant = hash => !document.getElementById(hash) && (/^[0-9a-z]{4}(-[0-9a-z]{1,4})+$/i.test(hash) || /^(?=.*\d)[0-9a-z]{4,}$/i.test(hash));
+
+    /* …/<tool>/#practice opens here, and # with a set code opens that set. A bad code says so and leaves an open set alone */
     function fromLink() {
-      const hash = location.hash.slice(1);
-      if (hash === 'practice') show('practice');
-      else if (P.codes.open(hash).values) { show('practice'); openCode(hash); }
+      const hash = location.hash.slice(1).replace(/%20/g, ' ').trim();
+      if (hash === 'practice') { show('practice'); return; }
+      if (!P.codes.open(hash).values && !meant(hash)) return;
+      show('practice');
+      const wrong = openCode(hash);
+      if (!wrong) return;
+      const text = 'That link didn’t open its set. ' + wrong;
+      ui.flash = esc(text);
+      render();
+      speak(text);
     }
     window.addEventListener('hashchange', fromLink);
     fromLink();
     if (!app) show('practice');
 
-    return { set, ui, show, openCode, render };
+    return { set, ui, show, openCode, render, problems: P };
   }
 
   window.PracticeScreen = { mount };

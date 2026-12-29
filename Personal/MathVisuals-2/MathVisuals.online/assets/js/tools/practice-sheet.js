@@ -1,7 +1,6 @@
 /* ============================================================
    Practice sheet: a set of questions on paper
-   Knows nothing about the subject. Used by the Trig Ratio Explorer;
-   see "Practice parts" in the README.
+   Knows nothing about the subject. See "Practice parts" in the README.
 
    print({ title, kind, code, source, items })
      kind     'worksheet' or 'key'. Only a key gets answers and steps

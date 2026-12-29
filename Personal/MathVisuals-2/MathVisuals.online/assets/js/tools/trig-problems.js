@@ -51,6 +51,12 @@
   const SIDES = { A: { opp: 'BC', adj: 'AC', hyp: 'AB' }, B: { opp: 'AC', adj: 'BC', hyp: 'AB' } };
   const LIMIT = { min: 15, max: 75 };        // thinner than this can't be labeled at a size the class can read
 
+  /* how the names of the functions are written and read aloud. {inv:tan} is an inverse function */
+  const math = core.math({
+    aloud: Object.fromEntries(FNS.map(f => [f, FN[f].name])),
+    marks: { inv: { words: f => f + '⁻¹', html: f => f + '<sup>−1</sup>', speech: f => `inverse ${FN[f].name} of ` } }
+  });
+
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   const trig = (fn, d) => FN[fn].of(rad(d));
   const angleOf = (fn, ratio) => deg(FN[fn].back(ratio));
@@ -100,7 +106,7 @@
     { key: 'count', options: [5, 10, 15, 20] },
     { key: 'seed', max: 2 ** 20 }
   ];
-  const codes = core.codec('T', FIELDS);
+  const codes = core.codec('T', FIELDS);      // its letter stands for these fields and these questions
 
   /* what a level sets; each of these can still be changed by itself */
   const LEVELS = {
@@ -799,7 +805,7 @@
       const id = order[i % order.length], n = Math.floor(i / order.length);
       let ready = queue[id].shift();
       return r => { const q = ready || make(id, s, n)(r); ready = null; return q; };
-    }), key);
+    }), key, { words: math.words, repeats: s.repeats });
   }
 
   /** Another question with the same skill, function and arrangement, and other numbers. */
@@ -811,5 +817,5 @@
   /** The same text for the same settings and seed. */
   const key = s => codes.encode(s);
 
-  return { key, FN, FNS, ROLE, SIDES, SKILLS, SKILL, FIELDS, DEFAULTS, LEVELS, codes, rad, triangle, trig, angleOf, describe, show, build, like, filtersFor, make, judgeRatio };
+  return { key, math, FN, FNS, ROLE, SIDES, SKILLS, SKILL, FIELDS, DEFAULTS, LEVELS, codes, rad, triangle, trig, angleOf, describe, show, build, like, filtersFor, make, judgeRatio };
 });

@@ -59,8 +59,6 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   align-self: start;
 }
 
-.tr-modes .seg button { font-size: var(--fs-md); padding: 0 .8em; }
-
 .tr-head { grid-area: head; padding: var(--space-2) var(--space-3) 0; }
 
 .tr-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }

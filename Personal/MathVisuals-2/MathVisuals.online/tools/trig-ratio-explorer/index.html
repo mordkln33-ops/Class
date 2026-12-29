@@ -41,18 +41,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
   <link rel="stylesheet" href="../../assets/css/site.css?v=cd1b1fdc">
-  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=5be62dc7">
-  <link rel="stylesheet" href="../../assets/css/tools/practice-sheet.css?v=aef90598">
-  <link rel="stylesheet" href="../../assets/css/tools/trig-practice.css?v=c4e36bbf">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-ratio-explorer.css?v=6deb372e">
+  <link rel="stylesheet" href="../../assets/css/tools/practice.css?v=09dba030">
+  <link rel="stylesheet" href="../../assets/css/tools/practice-sheet.css?v=bcfa850f">
+  <link rel="stylesheet" href="../../assets/css/tools/trig-practice.css?v=62ab2dc8">
 
   <!-- ===== Scripts (deferred: run after the HTML is parsed) ===== -->
   <script src="../../assets/js/tools/trig-ratio-explorer.js?v=089bdec6" defer></script>
-  <script src="../../assets/js/tools/practice-core.js?v=a132cf4d" defer></script>
-  <script src="../../assets/js/tools/practice-controls.js?v=342df9cb" defer></script>
-  <script src="../../assets/js/tools/practice-sheet.js?v=38348f6c" defer></script>
-  <script src="../../assets/js/tools/trig-problems.js?v=f3bd81fe" defer></script>
+  <script src="../../assets/js/tools/practice-core.js?v=85bea8cb" defer></script>
+  <script src="../../assets/js/tools/practice-controls.js?v=c5af454a" defer></script>
+  <script src="../../assets/js/tools/practice-sheet.js?v=93ebc2b3" defer></script>
+  <script src="../../assets/js/tools/practice-screen.js?v=58d196ea" defer></script>
+  <script src="../../assets/js/tools/trig-problems.js?v=570712dc" defer></script>
   <script src="../../assets/js/tools/trig-figure.js?v=af450ee3" defer></script>
-  <script src="../../assets/js/tools/trig-practice.js?v=04adf792" defer></script>
+  <script src="../../assets/js/tools/trig-practice.js?v=6e771bee" defer></script>
   <script src="../../assets/js/site.js?v=9342cdd1" defer></script>
 
   <!-- ===== Structured data (schema.org JSON-LD) for search engines ===== -->
@@ -176,24 +178,24 @@
   <main id="main">
   <!-- =============================================================
        TOOL: Trig Ratio Explorer
-       Two halves on one screen, Explore and Practice. In both:
+       Two screens in one place, Explore and Practice. In both:
        left, what you press and read; right, the triangle, as big as
-       the screen allows. [data-explore] is hidden while Practice is on.
+       the screen allows. practice-screen.js makes the Practice screen.
        ============================================================= -->
   <div class="tool-frame" id="tool">
     <div class="tr-app">
 
       <div class="tr-modes">
-        <div class="seg" role="group" aria-label="Explore or practice">
+        <div class="mode-switch" id="modes" role="group" aria-label="Explore or practice">
           <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
           <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
         </div>
-        <label class="names" data-explore><input type="checkbox" id="zoomToggle">Auto zoom</label>
+        <label class="names"><input type="checkbox" id="zoomToggle">Auto zoom</label>
       </div>
 
       <header class="tr-head"><h1>Trig Ratio Explorer</h1></header>
 
-      <div class="tr-bar" data-explore>
+      <div class="tr-bar">
         <label class="names"><input type="checkbox" id="namesToggle">Show sin, cos, tan</label>
         <button id="freezeBtn" class="btn btn-ghost" type="button">Freeze</button>
         <button id="savedBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="savedBox"></button>
@@ -205,14 +207,14 @@
       </div>
 
       <!-- ===== the triangle ===== -->
-      <div class="tr-stage" id="stage" data-explore>
+      <div class="tr-stage" id="stage">
         <svg id="fig" role="application" tabindex="0" aria-label="Right triangle ABC with the right angle at C. The arrow keys move it."></svg>
         <p id="scale" class="tr-scale" hidden></p>
         <p id="note" class="tr-note" role="status" hidden></p>
       </div>
 
       <!-- ===== beside it: change, read ===== -->
-      <div class="tr-panel" data-explore>
+      <div class="tr-panel">
         <div class="change">
           <div class="pick">
             <p id="changeName">Change</p>
@@ -269,68 +271,10 @@
         <p id="live" class="sr-only" aria-live="polite"></p>
       </div>
 
-      <!-- ===== Practice: one question at a time, on the same screen ===== -->
-      <section class="tp" id="practice" aria-label="Practice" hidden>
-        <label class="names tp-names"><input type="checkbox" id="tpNames">Show sin, cos, tan</label>
-
-        <div class="tp-head">
-          <label class="sr-only" for="tpSkill">Skill</label>
-          <select id="tpSkill" class="form-control"></select>
-          <button id="tpSettingsBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="tpSettings">Settings</button>
-          <button id="tpPrintBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog">Print</button>
-        </div>
-
-        <div class="tr-bar tp-bar">
-          <button id="tpPrev" class="btn btn-ghost btn-icon" type="button" aria-label="Previous question">‹</button>
-          <p id="tpCount" class="tp-count"></p>
-          <button id="tpNext" class="btn" type="button">Next ›</button>
-          <button id="tpLike" class="btn btn-ghost" type="button">Another like this</button>
-          <div class="tool-actions">
-            <button id="tpHelpBtn" class="btn btn-ghost" type="button">How it works</button>
-            <button id="tpUndo" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
-            <button id="tpReset" class="btn btn-ghost" type="button">Start over</button>
-          </div>
-        </div>
-
-        <div class="tr-stage tp-stage" id="tpStage"><svg id="tpFig" class="tp-fig" role="img"></svg><button id="tpExplore" class="btn btn-ghost" type="button" hidden>Explore this triangle</button></div>
-
-        <div class="tp-panel" id="tpPanel">
-          <div class="tp-ask">
-            <p id="tpAsk" class="tp-question"></p>
-            <p id="tpNote" class="tp-note" hidden></p>
-          </div>
-          <div class="tp-work" id="tpScroll">
-            <div id="tpReply"></div>
-            <p id="tpMsg" class="tp-msg" hidden></p>
-            <ol id="tpSteps" class="tp-steps"></ol>
-          </div>
-          <div class="tp-acts">
-            <button id="tpHint" class="btn btn-ghost" type="button">Hint</button>
-            <button id="tpBack" class="btn btn-ghost" type="button" aria-disabled="true">Back</button>
-            <button id="tpStep" class="btn" type="button">Next step</button>
-            <button id="tpAll" class="btn btn-ghost" type="button">Show answer</button>
-          </div>
-        </div>
-
-        <div class="tp-panel tp-settings" id="tpSettings" role="region" aria-label="Settings" hidden>
-          <div class="tp-work">
-            <form id="tpForm" onsubmit="return false"></form>
-            <form id="tpCodeForm" class="tp-code">
-              <label for="tpCode">Set code</label>
-              <input id="tpCode" class="size-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
-              <button class="btn btn-ghost" type="submit">Open</button>
-              <p>This code brings back these questions. Type another one to open its set.</p>
-            </form>
-          </div>
-          <p id="tpFormSay" class="tp-msg is-wrong" role="alert"></p>
-          <div class="tp-acts">
-            <button id="tpApply" class="btn btn-primary" type="button">Make a new set</button>
-            <button id="tpCancel" class="btn btn-ghost" type="button">Cancel</button>
-          </div>
-        </div>
-        <p id="tpLive" class="sr-only" aria-live="polite"></p>
-      </section>
     </div>
+
+    <!-- ===== Practice: one question at a time, in the same place ===== -->
+    <section id="practiceBox" aria-label="Practice" hidden></section>
 
     <!-- ===== help ===== -->
     <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
@@ -343,27 +287,6 @@
       <button class="btn btn-primary" type="button" data-close>Got it</button>
     </dialog>
 
-    <dialog class="help-dialog" id="tpHelp" aria-labelledby="tpHelpTitle">
-      <h2 id="tpHelpTitle">Practice</h2>
-      <ol>
-        <li><strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light up its sides again.</li>
-        <li><strong>Another like this</strong> keeps the kind of question and changes the numbers.</li>
-        <li><strong>Settings</strong> chooses the numbers, where x goes, and whether students pick or type an answer.</li>
-      </ol>
-      <button class="btn btn-primary" type="button" data-close>Got it</button>
-    </dialog>
-
-    <dialog class="help-dialog tp-settings" id="tpPrint" aria-labelledby="tpPrintTitle">
-      <h2 id="tpPrintTitle">Print this set</h2>
-      <p id="tpPrintSay"></p>
-      <form id="tpPrintForm" onsubmit="return false"></form>
-      <div class="tp-print">
-        <button id="tpPrintSheet" class="btn btn-primary" type="button">Print worksheet</button>
-        <button id="tpPrintKey" class="btn btn-ghost" type="button">Print answer key</button>
-        <button class="btn btn-ghost" type="button" data-close>Close</button>
-      </div>
-      <p class="pc-note">The print preview of the key shows the answers on this screen.</p>
-    </dialog>
   </div>
 
   <!-- =============================================================

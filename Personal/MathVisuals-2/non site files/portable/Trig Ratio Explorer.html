@@ -1377,8 +1377,6 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   align-self: start;
 }
 
-.tr-modes .seg button { font-size: var(--fs-md); padding: 0 .8em; }
-
 .tr-head { grid-area: head; padding: var(--space-2) var(--space-3) 0; }
 
 .tr-head h1 { font-size: var(--fs-xl); line-height: var(--lh-tight); }
@@ -1723,6 +1721,238 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 }
 
 /* =====================================================================
+   Practice: the shared screen (practice-screen.js)
+   ---------------------------------------------------------------------
+   Knows nothing about the subject. .pr takes the place of the tool's own
+   screen inside .tool-frame, with a layout of its own:
+     left   .pr-modes  Explore | Practice, and a control of the tool's own
+            .pr-head   skill, Settings, Print
+            .pr-panel  question → answer or steps → Hint, Back, Next step
+                       (or the settings, in the same place)
+     right  .pr-bar    ‹ 1 of 10 ›, Another like this, How it works …
+            .pr-stage  the picture
+   Narrower than 950px: one column.
+
+   A tool adds the colors of its steps ({name:text} gets the class
+   c-name) and the styles of its picture in a stylesheet of its own.
+   The paper has its own: practice-sheet.css.
+   ===================================================================== */
+
+.pr {
+  display: grid;
+  grid-template: "modes bar" auto "head stage" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
+  height: 100%;
+}
+
+.pr.has-no-figure { grid-template: "modes bar" auto "head bar" auto "panel panel" minmax(0, 1fr) / 42% minmax(0, 1fr); }
+.has-no-figure .pr-stage { display: none; }
+
+.pr :is(h1, h2, p), .pr-dialog p { margin: 0; }
+.tool-frame > [hidden], .pr [hidden] { display: none !important; }
+
+.pr-modes { grid-area: modes; align-self: start; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+
+/* Explore | Practice. The same buttons on both screens, in the same corner */
+.mode-switch { display: flex; flex: none; }
+.mode-switch button { min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); white-space: nowrap; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); cursor: pointer; }
+.mode-switch button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.mode-switch button:last-child { border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.mode-switch button:hover { background: var(--color-surface-2); }
+.mode-switch button[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.mode-switch button:focus-visible { position: relative; z-index: 1; }
+
+.pr-head { grid-area: head; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+.pr-head select { flex: 1 1 8rem; min-width: 0; padding-block: 0; font-weight: var(--fw-bold); border-color: var(--color-border-strong); }
+.pr-head .btn { flex: none; padding-inline: .8em; font-size: var(--fs-sm); }
+
+.pr-title { flex: 1; align-self: center; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+
+.pr-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; background: var(--color-surface); border-left: var(--border-width) solid var(--color-border-soft); }
+.pr-bar .btn { font-size: var(--fs-sm); }
+/* one width for all it ever says, from "1 of 5" to "20 of 20" and "Back to 20", so the buttons after it hold still */
+.pr-nav { display: flex; align-items: center; gap: .4rem; min-width: 12.5rem; }
+/* narrow enough for one row at 1366 pixels, also in the wider font that stands in when a school blocks the web font */
+.pr-bar .btn { padding-inline: .6em; }
+.pr-nav .btn { padding-inline: .56em; }
+.pr-bar .btn-icon { min-width: var(--tap-target); font-size: var(--fs-xl); }
+.pr-count { min-width: 4.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+
+
+/* ---------- The panel ---------- */
+
+.pr-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.pr-work { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.pr-work > * { flex: none; }
+
+.pr-question { font-size: calc(var(--fs-board-label) * 1.12); font-weight: var(--fw-bold); line-height: 1.15; text-wrap: balance; }
+.pr-question.is-long { font-size: var(--fs-board-label); line-height: 1.2; text-wrap: pretty; }
+.pr-story { display: block; margin-bottom: .15em; font-size: .92em; font-weight: var(--fw-regular); }
+.pr-note { margin-top: var(--space-1); font-size: var(--fs-md); color: var(--color-ink-soft); }
+
+/* one row for the buttons that move a question along; it never changes place */
+.pr-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-soft); }
+.pr-acts .btn { padding-inline: .9em; }
+
+/* ---------- Steps ---------- */
+
+.pr-steps li { scroll-margin: 1rem 0; }
+.pr-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.pr-step {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: .08em .35em .12em .5em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  line-height: 1.14;
+  text-align: left;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  border-left: var(--border-width-accent) solid transparent;
+  cursor: pointer;
+}
+
+.pr-step:hover { background: var(--color-surface-2); }
+.pr-step[aria-pressed="true"] { background: var(--color-surface); border-left-color: var(--color-accent); }
+.pr-step:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.pr-say, .pr-math { display: block; }
+/* the reason for a line of algebra, beside it */
+.pr-step:has(.pr-why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6em; }
+.pr-why { font-size: var(--fs-md); color: var(--color-ink-soft); }
+.pr-say { font-size: .82em; line-height: 1.2; }
+.pr-math { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.pr-math .stacked { font-size: .8em; margin-block: .06em; }
+.pr-step.is-end .pr-math { font-size: var(--fs-board); }
+.pr-panel sup { font-size: .6em; line-height: 0; }
+
+/* ---------- Answers ---------- */
+
+/* a place to type */
+.pr-box { flex: 0 1 8.5rem; min-width: 0; height: var(--tap-target); padding: 0 .4em; font: inherit; font-size: var(--fs-xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+
+.pr-choices { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); padding: 3px; }
+.pr-choices.is-list { grid-template-columns: 1fr; }
+
+.pr-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: max(var(--tap-target), 1.7em);
+  padding: .15em .3em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.is-list .pr-choice { justify-content: flex-start; padding-inline: .6em; text-align: left; }
+.pr-choice:hover:not([aria-disabled="true"], .is-wrong) { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.pr-choice[aria-disabled="true"] { cursor: default; }
+.pr-choice i { font-style: normal; }
+.pr-choice.is-right { color: var(--color-success); background: var(--color-success-soft); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.pr-choice.is-wrong { color: var(--color-danger); background: var(--color-danger-soft); border-color: currentColor; }
+
+.pr-type { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: 3px; font-size: var(--fs-board); font-weight: var(--fw-bold); }
+.pr-type .pr-box { flex: 0 1 4.6em; height: 1.45em; font-size: 1em; }
+.pr-type .btn { margin-left: .3em; font-size: var(--fs-lg); }
+
+.pr-msg { padding: .45em .7em; font-size: var(--fs-lg); line-height: 1.32; background: var(--color-surface); border-left: var(--border-width-accent) solid var(--color-accent); }
+.pr-msg:empty { display: none; }
+.pr-msg.is-wrong { border-color: var(--color-danger); }
+.pr-msg.is-form { border-color: var(--color-warning); }
+.pr-msg.is-right { font-size: var(--fs-board-label); font-weight: var(--fw-bold); border-color: var(--color-success); }
+
+/* ---------- Settings ---------- */
+
+.pr-settings fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.pr-settings legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.pill input:hover + span { background: var(--color-surface-2); }
+.pill input:checked + span { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.pill input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.pc-note { font-size: var(--fs-sm); color: var(--color-ink-soft); padding-top: var(--space-1); }
+.pr-settings summary { display: flex; align-items: center; min-height: var(--tap-target); padding: 3px; font-weight: var(--fw-bold); color: var(--color-accent); cursor: pointer; }
+.pr-settings summary::before { content: "+"; width: 1.1em; font-size: 1.3em; line-height: 1; }
+.pr-settings details[open] summary::before { content: "−"; }
+.pr-settings summary::-webkit-details-marker { display: none; }
+.pr-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) 3px 3px; border-top: var(--border-width) solid var(--color-border-soft); }
+.pr-code label { font-weight: var(--fw-bold); }
+.pr-code .pr-box { flex: 1 1 11rem; font-size: var(--fs-lg); }
+.pr-code p { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-ink-soft); }
+
+#prPrint { width: min(34rem, calc(100vw - 2rem)); }
+.pr-print { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- The picture ---------- */
+
+.pr-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; font-size: calc(var(--fs-board-label) * 1.2); background: var(--color-surface); border-left: var(--border-width) solid var(--color-border-soft); }
+#prFig { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.is-tap #prFig { cursor: pointer; }
+/* the script keeps this strip free */
+#prExplore { position: absolute; right: var(--space-4); bottom: var(--space-3); }
+
+/* ---------- A bar of two rows: it stands beside both rows on the left ---------- */
+
+@media (min-width: 951px) and (max-width: 1365px) {
+  .pr { grid-template-areas: "modes bar" "head bar" "panel stage"; }
+}
+
+/* ---------- Tablets held upright, and phones: one column ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame:has(> .pr) { height: auto; overflow: visible; }
+  .pr { display: flex; flex-direction: column; height: auto; }
+  .pr-bar { padding-block: var(--space-2); border-left: 0; }
+  .pr-stage { flex: none; order: 2; height: clamp(15rem, 38vh, 30rem); border-left: 0; }
+  .pr-head { padding-bottom: var(--space-1); }
+  /* question, picture, then the rest */
+  .pr-panel:not(.pr-settings) { display: contents; }
+  .pr-ask { padding: var(--space-3); order: 1; }
+  .pr-work { overflow: visible; }
+  .pr-steps li { scroll-margin-bottom: 5rem; }
+  .pr-panel:not(.pr-settings) > .pr-work { order: 3; padding: var(--space-3); }
+  .pr-panel:not(.pr-settings) > .pr-acts { order: 4; position: sticky; bottom: 0; z-index: 5; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
+  .pr-question { font-size: var(--fs-xl); }
+  .pr-question.is-long { font-size: var(--fs-lg); }
+  .pr-step, .pr-choice, .pr-msg.is-right { font-size: var(--fs-lg); }
+  .pr-step.is-end .pr-math, .pr-type { font-size: var(--fs-xl); }
+  .pr-say { font-size: 1em; }
+  .pr-msg { font-size: var(--fs-md); scroll-margin-bottom: 5rem; }
+}
+
+/* the picture stays in view while the steps under it come out */
+@media (max-width: 950px) and (min-height: 700px) {
+  .pr-stage { position: sticky; top: 0; z-index: 4; border-bottom: var(--border-width-thick) solid var(--color-border-soft); }
+}
+
+@media (max-width: 620px) {
+  .pr-bar .tool-actions { order: 2; width: 100%; }
+  .pr-bar .tool-actions .btn { flex: 1; padding-inline: .3em; }
+  .pr-acts .btn { flex: 1; padding-inline: .3em; font-size: var(--fs-sm); }
+}
+
+/* =====================================================================
    Practice sheet: the worksheet and the answer key (practice-sheet.js)
    ---------------------------------------------------------------------
    Never on the screen. While it prints, <html> has .is-printing and
@@ -1767,7 +1997,7 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   .sheet-no { min-width: .2in; font-size: 12pt; line-height: 1.24; }
   .sheet-body { display: flex; flex-direction: column; min-width: 0; }
   .sheet-ask { font-weight: 700; }
-  .sheet-ask .tp-story { font-size: 1em; font-weight: 400; }
+  .sheet-ask .pr-story { font-size: 1em; font-weight: 400; }
   .sheet-note { font-size: 9.5pt; color: #333; }
   .sheet-body svg { display: block; max-width: 100%; margin: .06in 0; }
   .sheet-choices { display: flex; flex-wrap: wrap; gap: .06in .2in; margin: .04in 0 0; padding: 0; list-style: none; }
@@ -1782,125 +2012,12 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 }
 
 /* =====================================================================
-   Trig practice — the other half of the Trig Ratio Explorer page
+   Trig practice: the triangle and the fraction to build
    ---------------------------------------------------------------------
-   Same grid as the explorer (.tr-app):
-     left   .tr-modes  Explore | Practice, Show sin, cos, tan
-            .tp-head   skill, Settings
-            .tp-panel  question → answer or steps → Hint, Back, Next step
-                       (or the settings, in the same place)
-     right  .tp-bar    ‹ 1 of 10 ›, Another like this, How it works …
-            .tp-stage  the drawing
-   Sides stay plain until a step names them. Then they get the colors
-   the explorer uses: opposite violet, adjacent teal, hypotenuse ink,
-   the angle orange.
+   The screen around them is practice.css. Sides stay plain until a step
+   names them. Then they get the colors the explorer uses: opposite
+   violet, adjacent teal, hypotenuse ink, the angle orange.
    ===================================================================== */
-
-.tp { display: contents; }
-
-.tp-names { grid-area: modes; align-self: start; justify-self: end; margin: var(--space-2) var(--space-3) 0 0; }
-
-.is-practice .tr-head { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-
-.tp-head { grid-area: head; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
-.tp-head select { flex: 1 1 8rem; min-width: 0; padding-block: 0; font-weight: var(--fw-bold); border-color: var(--color-border-strong); }
-.tp-head .btn { flex: none; padding-inline: .8em; font-size: var(--fs-sm); }
-
-.tp-bar .btn-icon { min-width: var(--tap-target); font-size: var(--fs-xl); }
-.tp-count { min-width: 4.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
-
-/* ---------- The panel ---------- */
-
-.tp-panel {
-  grid-area: panel;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  min-height: 0;
-  padding: var(--space-3);
-}
-
-.tp-work { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; }
-.tp-work > * { flex: none; }
-
-.tp-question { font-size: calc(var(--fs-board-label) * 1.12); font-weight: var(--fw-bold); line-height: 1.15; text-wrap: balance; }
-.tp-question.is-long { font-size: var(--fs-board-label); line-height: 1.2; text-wrap: pretty; }
-.tp-story { display: block; margin-bottom: .15em; font-size: .92em; font-weight: var(--fw-regular); }
-.tp-note { margin-top: var(--space-1); font-size: var(--fs-md); color: var(--color-ink-soft); }
-
-/* one row for the buttons that move a question along; it never changes place */
-.tp-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-soft); }
-.tp-acts .btn { padding-inline: .9em; }
-
-/* ---------- Steps ---------- */
-
-.tp-steps li { scroll-margin: 1rem 0; }
-.tp-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-
-.tp-step {
-  display: block;
-  width: 100%;
-  min-height: var(--tap-target);
-  padding: .08em .35em .12em .5em;
-  font: inherit;
-  font-size: var(--fs-board-label);
-  line-height: 1.14;
-  text-align: left;
-  color: var(--color-ink);
-  background: none;
-  border: 0;
-  border-left: var(--border-width-accent) solid transparent;
-  cursor: pointer;
-}
-
-.tp-step:hover { background: var(--color-surface-2); }
-.tp-step[aria-pressed="true"] { background: var(--color-surface); border-left-color: var(--color-accent); }
-.tp-step:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
-.tp-say, .tp-math { display: block; }
-/* the reason for a line of algebra, beside it */
-.tp-step:has(.tp-why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6em; }
-.tp-why { font-size: var(--fs-md); color: var(--color-ink-soft); }
-.tp-say { font-size: .82em; line-height: 1.2; }
-.tp-math { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
-.tp-math .stacked { font-size: .8em; margin-block: .06em; }
-.tp-step.is-end .tp-math { font-size: var(--fs-board); }
-.tp-panel sup { font-size: .6em; line-height: 0; }
-
-/* ---------- Answers ---------- */
-
-.tp-choices { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); padding: 3px; }
-.tp-choices.is-list { grid-template-columns: 1fr; }
-
-.tp-choice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .3em;
-  min-height: max(var(--tap-target), 1.7em);
-  padding: .15em .3em;
-  font: inherit;
-  font-size: var(--fs-board-label);
-  font-weight: var(--fw-bold);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  color: var(--color-ink);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-
-.is-list .tp-choice { justify-content: flex-start; padding-inline: .6em; text-align: left; }
-.tp-choice:hover:not([aria-disabled="true"], .is-wrong) { background: var(--color-accent-soft); border-color: var(--color-accent); }
-.tp-choice[aria-disabled="true"] { cursor: default; }
-.tp-choice i { font-style: normal; }
-.tp-choice.is-right { color: var(--color-success); background: var(--color-success-soft); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
-.tp-choice.is-wrong { color: var(--color-danger); background: var(--color-danger-soft); border-color: currentColor; }
-
-.tp-type { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: 3px; font-size: var(--fs-board); font-weight: var(--fw-bold); }
-.tp-type .size-box { flex: 0 1 4.6em; height: 1.45em; font-size: 1em; }
-.tp-type .btn { margin-left: .3em; font-size: var(--fs-lg); }
 
 /* building a fraction: a place for the top, a place for the bottom, and the three sides */
 .tp-build { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .4em; padding: 3px; font-size: var(--fs-board-label); font-weight: var(--fw-bold); }
@@ -1910,46 +2027,10 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 .tp-slot[aria-pressed="true"] { background: var(--color-accent-soft); border: 3px solid var(--color-accent); }
 .tp-slot[aria-disabled="true"] { cursor: default; border-style: solid; }
 .tp-sides { display: inline-flex; gap: var(--space-2); }
-.tp-sides .tp-choice { min-width: 2.4em; }
+.tp-sides .pr-choice { min-width: 2.4em; }
 .tp-build .btn { font-size: var(--fs-lg); }
 
-.tp-msg { padding: .45em .7em; font-size: var(--fs-lg); line-height: 1.32; background: var(--color-surface); border-left: var(--border-width-accent) solid var(--color-accent); }
-.tp-msg:empty { display: none; }
-.tp-msg.is-wrong { border-color: var(--color-danger); }
-.tp-msg.is-form { border-color: var(--color-warning); }
-.tp-msg.is-right { font-size: var(--fs-board-label); font-weight: var(--fw-bold); border-color: var(--color-success); }
-
-/* ---------- Settings ---------- */
-
-.tp-settings fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
-.tp-settings legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
-.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
-.pill { position: relative; display: inline-flex; }
-.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.pill span { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
-.pill input:hover + span { background: var(--color-surface-2); }
-.pill input:checked + span { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
-.pill input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
-.pc-note { font-size: var(--fs-sm); color: var(--color-ink-soft); padding-top: var(--space-1); }
-.tp-settings summary { display: flex; align-items: center; min-height: var(--tap-target); padding: 3px; font-weight: var(--fw-bold); color: var(--color-accent); cursor: pointer; }
-.tp-settings summary::before { content: "+"; width: 1.1em; font-size: 1.3em; line-height: 1; }
-.tp-settings details[open] summary::before { content: "−"; }
-.tp-settings summary::-webkit-details-marker { display: none; }
-.tp-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) 3px 3px; border-top: var(--border-width) solid var(--color-border-soft); }
-.tp-code label { font-weight: var(--fw-bold); }
-.tp-code .size-box { flex: 1 1 11rem; font-size: var(--fs-lg); }
-.tp-code p { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-ink-soft); }
-
-#tpPrint { width: min(34rem, calc(100vw - 2rem)); }
-.tp-print { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
 /* ---------- The drawing ---------- */
-
-.tp-stage { font-size: calc(var(--fs-board-label) * 1.2); }
-#tpFig { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
-.is-tap #tpFig { cursor: pointer; }
-/* the script keeps this strip free */
-#tpExplore { position: absolute; right: var(--space-4); bottom: var(--space-3); }
 
 /* also used on paper, so nothing here depends on the stage */
 .sheet { --tr-opp: #6d28d9; --tr-adj: #0f766e; --tr-hyp: #000; --tr-angle: #c2410c; }
@@ -1995,39 +2076,8 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
 .tp-fig .right-mark { stroke: var(--color-ink); stroke-width: max(2px, .07em); }
 .tp-fig .right-mark.is-hl { stroke: var(--color-accent); stroke-width: max(4px, .15em); }
 
-/* ---------- A bar of two rows: it stands beside both rows on the left ---------- */
-
-@media (min-width: 951px) and (max-width: 1320px) {
-  .is-practice { grid-template-areas: "modes bar" "head bar" "panel stage"; }
-}
-
-/* ---------- Tablets held upright, and phones: one column ---------- */
-
-@media (max-width: 950px) {
-  .is-practice .tr-stage { height: clamp(15rem, 38vh, 30rem); }
-  .tr-app { position: relative; }
-  .tp-names { position: absolute; top: 0; right: 0; }
-  .tp-head { padding-bottom: var(--space-1); }
-  /* question, drawing, then the rest */
-  .tp-panel:not(.tp-settings) { display: contents; }
-  .tp-ask { padding: var(--space-3); order: 1; }
-  .tp-stage { order: 2; }
-  .tp-work { overflow: visible; }
-  .tp-steps li { scroll-margin-bottom: 5rem; }
-  .tp-panel:not(.tp-settings) > .tp-work { order: 3; padding: var(--space-3); }
-  .tp-panel:not(.tp-settings) > .tp-acts { order: 4; position: sticky; bottom: 0; z-index: 5; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
-  .tp-question { font-size: var(--fs-xl); }
-  .tp-question.is-long { font-size: var(--fs-lg); }
-  .tp-step, .tp-choice, .tp-msg.is-right { font-size: var(--fs-lg); }
-  .tp-step.is-end .tp-math, .tp-type { font-size: var(--fs-xl); }
-  .tp-say { font-size: 1em; }
-  .tp-msg { font-size: var(--fs-md); }
-}
-
 @media (max-width: 620px) {
-  .tp-names { padding: 0 .5em; }
-  .tp-bar .tool-actions { order: 2; }
-  .tp-acts .btn { flex: 1; padding-inline: .3em; font-size: var(--fs-sm); }
+  .pr-modes .names { padding: 0 .5em; }
 }
 
   </style>
@@ -2069,24 +2119,24 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
   <main id="main">
   <!-- =============================================================
        TOOL: Trig Ratio Explorer
-       Two halves on one screen, Explore and Practice. In both:
+       Two screens in one place, Explore and Practice. In both:
        left, what you press and read; right, the triangle, as big as
-       the screen allows. [data-explore] is hidden while Practice is on.
+       the screen allows. practice-screen.js makes the Practice screen.
        ============================================================= -->
   <div class="tool-frame" id="tool">
     <div class="tr-app">
 
       <div class="tr-modes">
-        <div class="seg" role="group" aria-label="Explore or practice">
+        <div class="mode-switch" id="modes" role="group" aria-label="Explore or practice">
           <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
           <button type="button" data-mode="practice" aria-pressed="false">Practice</button>
         </div>
-        <label class="names" data-explore><input type="checkbox" id="zoomToggle">Auto zoom</label>
+        <label class="names"><input type="checkbox" id="zoomToggle">Auto zoom</label>
       </div>
 
       <header class="tr-head"><h1>Trig Ratio Explorer</h1></header>
 
-      <div class="tr-bar" data-explore>
+      <div class="tr-bar">
         <label class="names"><input type="checkbox" id="namesToggle">Show sin, cos, tan</label>
         <button id="freezeBtn" class="btn btn-ghost" type="button">Freeze</button>
         <button id="savedBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="savedBox"></button>
@@ -2098,14 +2148,14 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
       </div>
 
       <!-- ===== the triangle ===== -->
-      <div class="tr-stage" id="stage" data-explore>
+      <div class="tr-stage" id="stage">
         <svg id="fig" role="application" tabindex="0" aria-label="Right triangle ABC with the right angle at C. The arrow keys move it."></svg>
         <p id="scale" class="tr-scale" hidden></p>
         <p id="note" class="tr-note" role="status" hidden></p>
       </div>
 
       <!-- ===== beside it: change, read ===== -->
-      <div class="tr-panel" data-explore>
+      <div class="tr-panel">
         <div class="change">
           <div class="pick">
             <p id="changeName">Change</p>
@@ -2162,68 +2212,10 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
         <p id="live" class="sr-only" aria-live="polite"></p>
       </div>
 
-      <!-- ===== Practice: one question at a time, on the same screen ===== -->
-      <section class="tp" id="practice" aria-label="Practice" hidden>
-        <label class="names tp-names"><input type="checkbox" id="tpNames">Show sin, cos, tan</label>
-
-        <div class="tp-head">
-          <label class="sr-only" for="tpSkill">Skill</label>
-          <select id="tpSkill" class="form-control"></select>
-          <button id="tpSettingsBtn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="tpSettings">Settings</button>
-          <button id="tpPrintBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog">Print</button>
-        </div>
-
-        <div class="tr-bar tp-bar">
-          <button id="tpPrev" class="btn btn-ghost btn-icon" type="button" aria-label="Previous question">‹</button>
-          <p id="tpCount" class="tp-count"></p>
-          <button id="tpNext" class="btn" type="button">Next ›</button>
-          <button id="tpLike" class="btn btn-ghost" type="button">Another like this</button>
-          <div class="tool-actions">
-            <button id="tpHelpBtn" class="btn btn-ghost" type="button">How it works</button>
-            <button id="tpUndo" class="btn btn-ghost" type="button" aria-disabled="true">Undo</button>
-            <button id="tpReset" class="btn btn-ghost" type="button">Start over</button>
-          </div>
-        </div>
-
-        <div class="tr-stage tp-stage" id="tpStage"><svg id="tpFig" class="tp-fig" role="img"></svg><button id="tpExplore" class="btn btn-ghost" type="button" hidden>Explore this triangle</button></div>
-
-        <div class="tp-panel" id="tpPanel">
-          <div class="tp-ask">
-            <p id="tpAsk" class="tp-question"></p>
-            <p id="tpNote" class="tp-note" hidden></p>
-          </div>
-          <div class="tp-work" id="tpScroll">
-            <div id="tpReply"></div>
-            <p id="tpMsg" class="tp-msg" hidden></p>
-            <ol id="tpSteps" class="tp-steps"></ol>
-          </div>
-          <div class="tp-acts">
-            <button id="tpHint" class="btn btn-ghost" type="button">Hint</button>
-            <button id="tpBack" class="btn btn-ghost" type="button" aria-disabled="true">Back</button>
-            <button id="tpStep" class="btn" type="button">Next step</button>
-            <button id="tpAll" class="btn btn-ghost" type="button">Show answer</button>
-          </div>
-        </div>
-
-        <div class="tp-panel tp-settings" id="tpSettings" role="region" aria-label="Settings" hidden>
-          <div class="tp-work">
-            <form id="tpForm" onsubmit="return false"></form>
-            <form id="tpCodeForm" class="tp-code">
-              <label for="tpCode">Set code</label>
-              <input id="tpCode" class="size-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
-              <button class="btn btn-ghost" type="submit">Open</button>
-              <p>This code brings back these questions. Type another one to open its set.</p>
-            </form>
-          </div>
-          <p id="tpFormSay" class="tp-msg is-wrong" role="alert"></p>
-          <div class="tp-acts">
-            <button id="tpApply" class="btn btn-primary" type="button">Make a new set</button>
-            <button id="tpCancel" class="btn btn-ghost" type="button">Cancel</button>
-          </div>
-        </div>
-        <p id="tpLive" class="sr-only" aria-live="polite"></p>
-      </section>
     </div>
+
+    <!-- ===== Practice: one question at a time, in the same place ===== -->
+    <section id="practiceBox" aria-label="Practice" hidden></section>
 
     <!-- ===== help ===== -->
     <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
@@ -2236,27 +2228,6 @@ html[data-theme="dark"] .tool-frame { --tr-grid: #1f2c47; }
       <button class="btn btn-primary" type="button" data-close>Got it</button>
     </dialog>
 
-    <dialog class="help-dialog" id="tpHelp" aria-labelledby="tpHelpTitle">
-      <h2 id="tpHelpTitle">Practice</h2>
-      <ol>
-        <li><strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light up its sides again.</li>
-        <li><strong>Another like this</strong> keeps the kind of question and changes the numbers.</li>
-        <li><strong>Settings</strong> chooses the numbers, where x goes, and whether students pick or type an answer.</li>
-      </ol>
-      <button class="btn btn-primary" type="button" data-close>Got it</button>
-    </dialog>
-
-    <dialog class="help-dialog tp-settings" id="tpPrint" aria-labelledby="tpPrintTitle">
-      <h2 id="tpPrintTitle">Print this set</h2>
-      <p id="tpPrintSay"></p>
-      <form id="tpPrintForm" onsubmit="return false"></form>
-      <div class="tp-print">
-        <button id="tpPrintSheet" class="btn btn-primary" type="button">Print worksheet</button>
-        <button id="tpPrintKey" class="btn btn-ghost" type="button">Print answer key</button>
-        <button class="btn btn-ghost" type="button" data-close>Close</button>
-      </div>
-      <p class="pc-note">The print preview of the key shows the answers on this screen.</p>
-    </dialog>
   </div>
 
   <!-- =============================================================
@@ -3568,21 +3539,22 @@ window.TrigExplorer = {
 <script>
 /* ============================================================
    Practice core: the parts of a practice set that know nothing
-   about the subject and nothing about the page.
-   Used by the Trig Ratio Explorer. Written so it can move into a
-   shared framework later: see "Practice parts" in the README.
+   about the subject and nothing about the page. Also loads in
+   Node, for the tests. How a tool uses it: "Practice parts" in
+   the README.
 
      1. Random numbers from a seed    the same key gives the same questions
      2. Set codes                     settings and seed, short enough to type
-     3. Sets                          different questions, or fewer when they run out
+     3. Sets                          checked, different questions, or fewer when they run out
      4. Session                       where the class is, what is revealed, Undo
      5. Answers                       reading and checking what a student typed
      6. Math text                     one way to write fractions, for screen, print and speech
 
    A question is a plain object. This file only looks at
-     sig      text that is the same for two questions with the same content
-     steps    a list; its length is all that matters here
-     kind     what "Another like this" keeps
+     sig           text that is the same for two questions with the same content
+     choices       [{ text, ok, id }], exactly one ok. id: a name that stays; without one, its text
+     number        what a typed answer is checked against (section 5)
+     steps, hints  lists; only their length matters here
    Everything else belongs to whoever makes the question.
    ============================================================ */
 'use strict';
@@ -3636,16 +3608,19 @@ window.TrigExplorer = {
    * fields: [{ key, options: [...] }]  one of these
    *         [{ key, flags: [...] }]    any of these
    *         [{ key, max: n }]          a whole number from 0 up to n, n not included
-   * version is one character; change it when the fields change, so an old code is refused instead of misread.
+   * letter: the first character of every code. It stands for one version of one tool, so no two tools share one.
+   *         Never I, L, O or U. Take a new letter when the fields or the questions change, and put the old one in
+   *         `old`: a code from before is then refused with a reason instead of being read wrong.
    */
-  function codec(version, fields) {
+  function codec(letter, fields, { old = '' } = {}) {
     const base = f => BigInt(f.options ? f.options.length : f.flags ? 2 ** f.flags.length : f.max);
     const total = fields.reduce((n, f) => n * base(f), 1n);
     let length = 0;
     for (let n = total - 1n; n > 0n; n /= 32n) length++;
-    const check = text => DIGITS[hash(version + text) % 32];
+    const check = (text, first = letter) => DIGITS[hash(first + text) % 32];
+    const REPEATS = 'Z';      // after the settings, in a set that may ask the same question twice
 
-    function encode(values, extras = []) {
+    function encode(values) {
       let n = 0n;
       for (const f of fields) {
         const v = values[f.key];
@@ -3655,28 +3630,36 @@ window.TrigExplorer = {
       }
       let text = '';
       for (let i = 0; i < length; i++) { text = DIGITS[Number(n % 32n)] + text; n /= 32n; }
-      text += extras.map(e => DIGITS[e]).join('');
-      return (version + text + check(text)).match(/.{1,4}/g).join('-');
+      if (values.repeats) text += REPEATS;
+      return (letter + text + check(text)).match(/.{1,4}/g).join('-');
     }
 
-    /** The settings behind a code, or null when it isn't one. */
-    function decode(code) {
+    /** What someone typed → { values }, or { why, say } when it opens nothing here. why: 'empty', 'typo', 'tool' or 'old'. */
+    function open(code) {
       const text = String(code).toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
-      const body = text.slice(1, -1);
-      if (text[0] !== version || body.length < length || /U/.test(text) || check(body) !== text.slice(-1)) return null;
+      const typo = { why: 'typo', say: 'That isn’t a set code. Check each letter and number.' };
+      const before = { why: 'old', say: 'That code is from an older version of this tool. It can’t bring back the same questions.' };
+      if (!text) return { why: 'empty', say: 'Type a set code first.' };
+      const first = text[0], body = text.slice(1, -1), more = body.slice(length);
+      if (text.length < 4 || /U/.test(text) || check(body, first) !== text.slice(-1)) return typo;
+      if (old.includes(first)) return before;
+      if (first !== letter) return { why: 'tool', say: 'That code is from a different MathVisuals tool.' };
+      if (body.length < length) return typo;
+      if (more && more !== REPEATS) return before;
       let n = 0n;
       for (const c of body.slice(0, length)) n = n * 32n + BigInt(DIGITS.indexOf(c));
-      if (n >= total) return null;
+      if (n >= total) return typo;
       const values = {};
       for (const f of fields.slice().reverse()) {
         const i = Number(n % base(f));
         n /= base(f);
         values[f.key] = f.options ? f.options[i] : f.flags ? f.flags.filter((k, b) => i & 2 ** b) : i;
       }
-      return { values, extras: [...body.slice(length)].map(c => DIGITS.indexOf(c)) };
+      if (more) values.repeats = true;
+      return { values };
     }
 
-    return { encode, decode };
+    return { encode, open };
   }
 
   /* ------------------------------------------------------------
@@ -3692,14 +3675,47 @@ window.TrigExplorer = {
     return null;
   }
 
+  const idOf = c => c.id || (typeof c.text === 'object' ? c.text.on : c.text);
+  /** What a choice is worth when it is a number, or null: 1/2, 0.5 and 50/100 are the same answer. */
+  const worth = text => { const got = read(text); return got && got.value + '|' + got.rest; };
+
+  /**
+   * What is wrong with a question, or ''. words(text) gives the plain text of math text.
+   * Two choices that are worth the same, or a wrong one that would be marked right, can't be asked.
+   */
+  function fault(q, words = plain.words) {
+    const list = q.choices || [], text = c => words(typeof c.text === 'object' ? c.text.on : c.text);
+    if (!q.sig) return 'it has no sig';
+    if (!q.steps || !q.steps.length) return 'it has no steps';
+    if (!list.length) return q.number || q.build ? '' : 'it has no choices and no number';
+    const right = list.filter(c => c.ok).length;
+    if (right !== 1) return right + ' choices are marked right';
+    for (let i = 0; i < list.length; i++) {
+      const b = text(list[i]);
+      for (let j = 0; j < i; j++) {
+        const a = text(list[j]);
+        if (a === b || idOf(list[i]) === idOf(list[j]) || (worth(a) && worth(a) === worth(b))) return `two choices are equal: ${a} and ${b}`;
+      }
+      if (q.number && !list[i].ok && checkNumber(q.number, b).ok) return 'a wrong choice would be marked right: ' + b;
+    }
+    return '';
+  }
+
   /**
    * makers: one make(random) for each place in the set.
    * When a maker has no new question left, its place is dropped and `missing` says how many: nothing else takes its place.
+   * With repeats on, it may ask one again, but not twice in a row if there is another.
+   * A question with a fault is never used; `faults` says which and why, for the tests.
    */
-  function buildSet(makers, key) {
-    const seen = new Set(), items = [];
-    makers.forEach((make, i) => { const q = draw(make, key + '/' + i, seen); if (q) items.push(q); });
-    return { items, missing: makers.length - items.length };
+  function buildSet(makers, key, { words, repeats } = {}) {
+    const seen = new Set(), items = [], faults = new Set();
+    makers.forEach((make, i) => {
+      const at = key + '/' + i, last = items.slice(-1).map(q => q.sig);
+      const sound = r => { const q = make(r), bad = q && fault(q, words); if (bad) faults.add(`${q.sig}: ${bad}`); return bad ? null : q; };
+      const q = draw(sound, at, seen) || (repeats && (draw(sound, at + ' again', new Set(last)) || draw(sound, at + ' again', new Set())));
+      if (q) items.push(q);
+    });
+    return { items, missing: makers.length - items.length, faults: [...faults] };
   }
 
   /* ------------------------------------------------------------
@@ -3709,74 +3725,89 @@ window.TrigExplorer = {
   const freshWork = () => ({ steps: 0, hints: 0, tries: [], solved: false });
 
   /**
-   * build(spec) → { items, missing }.   like(question, random, spec) → a question of the same kind, or null.
+   * build(spec) → { items, missing, faults }.   like(question, random, spec) → a question of the same kind, or null.
    * key(spec) → text that is the same for the same settings and seed.
    * spec is plain data (settings and seed). Everything the session keeps is plain data too, so Undo is a copy.
+   * "Another like this" stands beside the set: the set keeps its numbers, its order and its paper copy.
    */
-  function session({ build, like, key, max = 31 }) {
-    let state = null, items = [], missing = 0;
+  function session({ build, like, key }) {
+    let state = null, items = [], missing = 0, faults = [], extra = null;
     const past = [];
 
-    /** The questions a state stands for. "Another like this" is replayed in the order it was pressed. */
-    function questions(s) {
-      const set = build(s.spec), list = set.items.slice(), seen = new Set(list.map(q => q.sig));
-      s.extras.forEach((at, n) => {
-        if (at >= list.length) return;
-        const q = draw(r => like(list[at], r, s.spec), key(s.spec) + '+' + n, seen);
-        if (q) list.splice(at + 1, 0, q);
-      });
-      return { list, missing: set.missing };
+    /** The newest extra question. All of them are drawn again in the order they were pressed, so none comes twice. */
+    function newest(s) {
+      const seen = new Set(items.map(q => q.sig));
+      let q = null;
+      s.extras.forEach((at, n) => { q = draw(r => like(items[at], r, s.spec), key(s.spec) + '+' + n, seen); });
+      return q;
     }
 
     function use(next) {
+      if (!state || JSON.stringify(next.spec) !== JSON.stringify(state.spec)) ({ items, missing, faults = [] } = build(next.spec));
       state = next;
-      const got = questions(state);
-      items = got.list;
-      missing = got.missing;
       while (state.work.length < items.length) state.work.push(freshWork());
       state.at = Math.max(0, Math.min(state.at, items.length - 1));
+      extra = state.side ? newest(state) : null;
     }
 
     const remember = () => { if (state) past.push(JSON.stringify(state)); if (past.length > 50) past.shift(); };
-    const work = () => state.work[state.at];
+    const work = () => state.side || state.work[state.at];
+    /** All the steps are out. Unless it was answered before that, the answer was revealed, and it stays so. */
+    const ended = w => { w.solved = true; w.how = w.how || 'revealed'; };
 
     const me = {
       get items() { return items; },
       get missing() { return missing; },
+      get faults() { return faults; },
       get at() { return state.at; },
       get spec() { return state.spec; },
-      get extras() { return state.extras; },
-      get question() { return items[state.at]; },
+      get question() { return extra || items[state.at]; },
+      /** True while an extra question is on, beside question `at` of the set. */
+      get aside() { return !!extra; },
       get work() { return work(); },
       get canUndo() { return past.length > 0; },
 
       /** Start a set. */
-      open(spec, extras = []) { remember(); use({ spec, extras, at: 0, work: [] }); },
+      open(spec) { remember(); use({ spec, at: 0, work: [], extras: [], side: null }); },
 
-      /** Go to a question. What was revealed there is still revealed. */
-      go(at) { if (at < 0 || at >= items.length) return false; state.at = at; return true; },
+      /** Go to a question of the set, also from an extra one. What was revealed there is still revealed. */
+      go(at) { if (at < 0 || at >= items.length) return false; state.at = at; state.side = extra = null; return true; },
 
-      /** Put a question of the same kind after this one. False when there isn't another. */
+      /** Ask one more of the same kind, beside this one. go(at) leads back. False when there isn't another. */
       another() {
-        if (items.length >= max) return false;
-        const at = state.at, was = items.length, next = { ...JSON.parse(JSON.stringify(state)), extras: [...state.extras, at], at: at + 1 };
-        if (questions(next).list.length === was) return false;
-        next.work.splice(at + 1, 0, freshWork());
+        const q = newest({ ...state, extras: [...state.extras, state.at] });
+        if (!q) return false;
         remember();
-        use(next);
+        state.extras.push(state.at);
+        state.side = freshWork();
+        extra = q;
         return true;
       },
 
       /** The same questions, nothing answered and nothing revealed. */
-      again() { remember(); use({ ...state, at: 0, work: [] }); },
+      again() { remember(); use({ ...state, at: 0, work: [], extras: [], side: null }); },
+      /** Take back the last press: a step, a hint, an answer, Another like this, Start over or a new set. */
       undo() { if (!past.length) return false; use(JSON.parse(past.pop())); return true; },
 
-      /* one question: hints, steps, answers */
-      hint() { const w = work(), n = (me.question.hints || []).length; if (w.hints >= n) return false; w.hints++; return true; },
-      step() { const w = work(), n = me.question.steps.length; if (w.steps >= n) return false; w.steps++; if (w.steps === n) w.solved = true; return true; },
-      back() { const w = work(); if (!w.steps) return false; w.steps--; w.solved = w.tries.some(t => t.ok); return true; },
-      reveal() { const w = work(); w.steps = me.question.steps.length; w.solved = true; },
-      answer(result) { const w = work(); w.tries.push(result); if (result.ok) w.solved = true; return result; }
+      /* one question: hints, steps, answers. After the last hint comes the first again */
+      hint() { const w = work(), n = (me.question.hints || []).length; if (!n) return false; remember(); w.hints = w.hints % n + 1; w.helped = true; return true; },
+      step() { const w = work(), n = me.question.steps.length; if (w.steps >= n) return false; remember(); w.steps++; w.helped = true; if (w.steps === n) ended(w); return true; },
+      back() { const w = work(); if (!w.steps) return false; remember(); w.steps--; w.solved = w.tries.some(t => t.ok); return true; },
+      reveal() { const w = work(), n = me.question.steps.length; if (w.steps >= n) return false; remember(); w.steps = n; ended(w); return true; },
+      answer(result) {
+        const w = work();
+        remember();
+        w.tries.push(result);
+        if (result.ok) { w.solved = true; w.how = w.how || (w.helped || w.tries.length > 1 ? 'assisted' : 'independent'); }
+        return result;
+      },
+
+      /** Each question of the set counted once, the way it was first solved. Extra questions aren't counted. */
+      tally() {
+        const n = { independent: 0, assisted: 0, revealed: 0, open: 0 };
+        state.work.slice(0, items.length).forEach(w => { n[w.how || 'open']++; });
+        return n;
+      }
     };
     return me;
   }
@@ -3787,13 +3818,15 @@ window.TrigExplorer = {
 
   const PLACES = ['whole number', 'tenth', 'hundredth', 'thousandth'];
 
-  /** Rounded once, half up. The tiny nudge undoes what binary fractions do to numbers like 1.005. */
-  const roundTo = (v, dp) => Math.round(v * 10 ** dp + 1e-9 * Math.max(1, Math.abs(v))) / 10 ** dp;
+  /** Rounded once, a half away from zero. The tiny nudge undoes what binary fractions do to numbers like 1.005. */
+  const roundTo = (v, dp) => { const a = Math.abs(v), r = Math.round(a * 10 ** dp + 1e-9 * Math.max(1, a)) / 10 ** dp; return v < 0 && r ? -r : r; };
   const isExact = (v, dp) => Math.abs(v - roundTo(v, dp)) < 1e-9 * Math.max(1, Math.abs(v));
   /** So close to halfway that two careful people could round it differently. */
   const isTie = (v, dp) => Math.abs(v * 10 ** dp - Math.floor(v * 10 ** dp) - 0.5) < 1e-4;
 
-  /** "6.9", "x = 6.9 ft", "≈ 6.9", "3/5", "1 1/2" → { value, dp, fraction, rest }, or null. */
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+
+  /** "6.9", "x = 6.9 ft", "≈ 6.9", "3/5", "1 1/2" → { value, dp, fraction, lowest, rest }, or null. */
   function read(text) {
     let s = String(text).trim().replace(/[−–]/g, '-').replace(/^[a-z]+\s*\(?[a-z°\d]*\)?\s*(?=[=≈])/i, '').replace(/^[=≈~\s]+/, '').replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
     const NUM = '\\d+(?:\\.\\d*)?|\\.\\d+';
@@ -3801,7 +3834,8 @@ window.TrigExplorer = {
     if (m) {
       const n = +m[3], d = +m[4], whole = m[2] ? +m[2] : 0;
       if (!d) return null;
-      return { value: (m[1] ? -1 : 1) * (whole + n / d), dp: null, fraction: true, rest: m[5].trim() };
+      const lowest = Number.isInteger(n) && Number.isInteger(d) && d > 1 && gcd(n, d) === 1 && !(whole && n > d);
+      return { value: (m[1] ? -1 : 1) * (whole + n / d), dp: null, fraction: true, lowest, rest: m[5].trim() };
     }
     m = s.match(new RegExp(`^(-?(?:${NUM}))(.*)$`));
     if (!m) return null;
@@ -3811,21 +3845,26 @@ window.TrigExplorer = {
   /**
    * want: { value, dp }            a number rounded to dp places
    *       { value, exact: true }   a fraction, or any number that is exactly equal
+   *       { value, exact: true, lowest: true }   the same, but only in lowest terms
    *       units: ['ft', 'feet']    words that may follow the number
    *       wrongs: [{ value, say }] what to say when the answer is what a known mistake gives
    *       check: value => text     a sanity check, for example "x must be shorter than 12"
    * Gives { ok, form, say }. form is true when the number is right but not written the way the question asks.
    */
   function checkNumber(want, text) {
-    const got = read(text), { value } = want;
+    const got = read(text), { value } = want, near = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
+    const sample = list => list.find(x => x && !near(read(x).value, want.exact ? value : roundTo(value, want.dp)));     // never the answer itself
     if (!String(text).trim()) return { ok: false, empty: true, say: 'Type an answer first.' };
     const units = (want.units || []).map(u => u.toLowerCase());
-    if (!got || (got.rest && !units.includes(got.rest.toLowerCase().replace(/\.$/, '')))) return { ok: false, empty: true, say: want.exact ? 'Type a fraction like 3/5.' : 'Type only the number, like ' + want.sample + '.' };
-    const v = got.value, near = (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b));
+    if (!got || (got.rest && !units.includes(got.rest.toLowerCase().replace(/\.$/, '')))) return { ok: false, empty: true, say: want.exact ? `Type a fraction like ${sample(['3/5', '2/7'])}.` : `Type only the number, like ${sample([want.sample, '7.5', '24'])}.` };
+    const v = got.value;
     const roundsHere = got.dp !== null && near(v, roundTo(value, got.dp));     // value, correctly rounded to as many places as were typed
 
     if (want.exact) {
-      if (near(v, value)) return { ok: true };
+      if (near(v, value)) {
+        if (!want.lowest || got.lowest || (!got.fraction && Number.isInteger(value))) return { ok: true };
+        return { ok: false, form: true, say: got.fraction ? 'That is the right value. Now simplify the fraction.' : 'That is the right value. Now write it as a fraction in lowest terms.' };
+      }
       if (roundsHere && got.dp >= 2) return { ok: false, form: true, say: 'That is the right number, but rounded. Write it as a fraction.' };
     } else {
       const target = roundTo(value, want.dp);
@@ -3850,36 +3889,41 @@ window.TrigExplorer = {
 
      [[top|bottom]]   a stacked fraction
      {name:text}      text in the color called name (class c-name)
-     {inv:tan}        an inverse function
      ------------------------------------------------------------ */
 
   const escape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const FULL = { sin: 'sine', cos: 'cosine', tan: 'tangent' };
 
-  function words(m) {
-    return m.replace(/\{inv:(\w+)\}/g, '$1⁻¹').replace(/\{\w+:([^{}]*)\}/g, '$1').replace(/\[\[(.*?)\|(.*?)\]\]/g, (all, a, b) => `${/[ ·]/.test(a) ? `(${a})` : a}/${/[ ·]/.test(b) ? `(${b})` : b}`);
+  /**
+   * words (plain text), speech (for screen readers) and html, for one subject.
+   * aloud: { abbreviation: 'the whole word' }, for what is read another way than it is written
+   * marks: { name: { words, speech, html } }, each a function of the text in {name:text}, for a mark that isn't a color
+   */
+  function math({ aloud = {}, marks = {} } = {}) {
+    const either = o => Object.keys(o).join('|') || '(?!)', own = new RegExp(`\\{(${either(marks)}):([^{}]*)\\}`, 'g'), short = new RegExp(`\\b(${either(aloud)})\\b`, 'g');
+    const mark = (m, how) => m.replace(own, (all, name, text) => marks[name][how](text));
+    const COLOR = /\{\w+:([^{}]*)\}/g, FRACTION = /\[\[(.*?)\|(.*?)\]\]/g, group = t => (/[ ·]/.test(t) ? `(${t})` : t);
+
+    const words = m => mark(m, 'words').replace(COLOR, '$1').replace(FRACTION, (all, a, b) => group(a) + '/' + group(b));
+
+    const speech = m => mark(m, 'speech').replace(COLOR, '$1').replace(FRACTION, '$1 over $2')
+      .replace(/∠/g, 'angle ').replace(/°/g, ' degrees').replace(/≈/g, ' is about ').replace(/=/g, ' equals ').replace(/·|×/g, ' times ').replace(/÷/g, ' divided by ')
+      .replace(short, (all, w) => aloud[w] + ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    const html = m => mark(escape(m).replace(FRACTION, (all, a, b) => `<span class="stacked" role="img" aria-label="${speech(a)} over ${speech(b)}"><span>${a}</span><span>${b}</span></span>`), 'html')
+      .replace(/\{(\w+):([^{}]*)\}/g, '<span class="c-$1">$2</span>');
+
+    return { words, speech, html };
   }
+  const plain = math();
 
-  /** For screen readers. */
-  function speech(m) {
-    return m.replace(/\{inv:(\w+)\}/g, (all, f) => 'inverse ' + FULL[f] + ' of ').replace(/\{\w+:([^{}]*)\}/g, '$1').replace(/\[\[(.*?)\|(.*?)\]\]/g, '$1 over $2')
-      .replace(/∠/g, 'angle ').replace(/°/g, ' degrees').replace(/≈/g, ' is about ').replace(/=/g, ' equals ').replace(/·|×/g, ' times ').replace(/÷/g, ' divided by ').replace(/\b(sin|cos|tan)\b/g, (all, f) => FULL[f] + ' ').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-
-  function html(m) {
-    const color = s => s.replace(/\{inv:(\w+)\}/g, '$1<sup>−1</sup>').replace(/\{(\w+):([^{}]*)\}/g, '<span class="c-$1">$2</span>');
-    return color(escape(m).replace(/\[\[(.*?)\|(.*?)\]\]/g, (all, a, b) => `<span class="stacked" role="img" aria-label="${speech(a)} over ${speech(b)}"><span>${a}</span><span>${b}</span></span>`));
-  }
-
-  return { hash, random, codec, draw, buildSet, session, PLACES, roundTo, isExact, isTie, read, checkNumber, escape, words, speech, html };
+  return { hash, random, codec, draw, idOf, fault, buildSet, session, PLACES, roundTo, isExact, isTie, read, checkNumber, escape, math, ...plain };
 });
 
 </script>
 <script>
 /* ============================================================
    Practice controls: a settings form made from a list
-   Knows nothing about the subject. Used by the Trig Ratio Explorer;
-   see "Practice parts" in the README.
+   Knows nothing about the subject. See "Practice parts" in the README.
 
    A field:
      { key, title, kind: 'one' | 'many', options: [{ v, text, say }],
@@ -3941,8 +3985,7 @@ window.TrigExplorer = {
 <script>
 /* ============================================================
    Practice sheet: a set of questions on paper
-   Knows nothing about the subject. Used by the Trig Ratio Explorer;
-   see "Practice parts" in the README.
+   Knows nothing about the subject. See "Practice parts" in the README.
 
    print({ title, kind, code, source, items })
      kind     'worksheet' or 'key'. Only a key gets answers and steps
@@ -3994,6 +4037,599 @@ window.TrigExplorer = {
   }
 
   window.PracticeSheet = { print, clear };
+})();
+
+</script>
+<script>
+/* ============================================================
+   Practice screen: one question at a time, beside a tool
+   Knows nothing about the subject. It makes its own page parts and
+   connects the others: history and checking (practice-core.js), the
+   settings form (practice-controls.js), the paper (practice-sheet.js).
+   See "Practice parts" in the README. The smallest working example is
+   practice-examples/fraction-strip.js in "non site files".
+
+     PracticeScreen.mount(tool) → { set, ui, show, openCode, render }
+
+   What a tool hands in. Only the first four are needed.
+     into       the empty <section> that practice goes in, inside .tool-frame. Its id can't be "practice": a link that
+                ends in #practice would scroll to it
+     name       'Trig Ratio Explorer'
+     problems   { build, like, key, codes, FIELDS, DEFAULTS, SKILLS, describe, math }
+     settings   fields for practice-controls.js. 'style', 'count' and 'skills' stand for the shared ones
+
+     app        the tool's own screen. It is hidden, not changed, while Practice is on
+     modes      the Explore | Practice buttons ([data-mode]). They go along to whichever screen is on
+     extra      an element of the tool's own, beside those buttons
+     help       the lines of "How it works", as html
+     mixed      what to call a set of several skills on paper
+     onSetting  (values, key) → values, when one setting changes others
+     text       t => the text to show now, when the questions carry more than one version of it
+     note       q => one more line under the question
+     figure     (q, view, size) → { svg, at }. Draws the picture for the screen and for paper; without it there is none
+                  view   { shown: steps that are out, focus: the lit one or −1, lit: part under the pointer, spec, paper }
+                  size   { W, H, fs }, in pixels. font changes when the page's font has arrived
+                  at     (x, y) → the part of the picture there, or null. Only for answers given by pressing it
+     figureClass   a class for the svg
+     own        the tool's own way to answer: { when(q), html(q, work), press(data, q, work), tap(part, q, work), before(q) }
+                  press and tap give { draft, speak } to keep something half done, or { result: { ok, say }, more } to check it
+     explore    { label, open(q, name) }: the same example on the tool's own screen
+     enter      runs when Practice comes on.   sync   runs before every drawing
+
+   Nothing here moves on by itself, and nothing about the answer is on the page before it is time.
+   ============================================================ */
+'use strict';
+
+(function () {
+  const C = window.PracticeCore, esc = C.escape;
+
+  /* ------------------------------------------------------------
+     1. The page parts
+     ------------------------------------------------------------ */
+
+  const btn = (id, text, more = '') => `<button id="${id}" class="btn btn-ghost" type="button"${more}>${text}</button>`;
+
+  const PARTS = tool => `
+    <h1 class="sr-only">${esc(tool.name)}: practice</h1>
+    <div class="pr-modes" id="prModes"></div>
+    <div class="pr-head">
+      <label class="sr-only" for="prSkill">Skill</label>
+      <select id="prSkill" class="form-control"></select>
+      <p id="prTitle" class="pr-title" hidden></p>
+      ${btn('prSettingsBtn', 'Settings', ' aria-expanded="false" aria-controls="prSettings"')}
+      ${btn('prPrintBtn', 'Print', ' aria-haspopup="dialog"')}
+    </div>
+    <div class="pr-bar">
+      <div class="pr-nav">
+        <button id="prPrev" class="btn btn-ghost btn-icon" type="button" aria-label="Previous question">‹</button>
+        <p id="prCount" class="pr-count"></p>
+        <button id="prNext" class="btn" type="button">Next ›</button>
+      </div>
+      ${btn('prLike', 'Another like this')}
+      <div class="tool-actions">${btn('prHelpBtn', 'How it works')}${btn('prUndo', 'Undo')}${btn('prReset', 'Start over')}</div>
+    </div>
+    <div class="pr-stage" id="prStage"><svg id="prFig" class="${tool.figureClass || ''}" role="img"></svg>${btn('prExplore', tool.explore ? esc(tool.explore.label) : '', ' hidden')}</div>
+    <div class="pr-panel" id="prPanel">
+      <div class="pr-ask"><p id="prAsk" class="pr-question"></p><p id="prNote" class="pr-note" hidden></p></div>
+      <div class="pr-work" id="prScroll"><div id="prReply"></div><p id="prMsg" class="pr-msg" hidden></p><ol id="prSteps" class="pr-steps"></ol></div>
+      <div class="pr-acts">${btn('prHint', 'Hint')}${btn('prBack', 'Back')}<button id="prStep" class="btn" type="button">Next step</button>${btn('prAll', 'Show answer')}</div>
+    </div>
+    <div class="pr-panel pr-settings" id="prSettings" role="region" aria-label="Settings" hidden>
+      <div class="pr-work">
+        <form id="prForm" onsubmit="return false"></form>
+        <form id="prCodeForm" class="pr-code">
+          <label for="prCode">Set code</label>
+          <input id="prCode" class="pr-box" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn btn-ghost" type="submit">Open</button>
+          <p>This code brings back these questions. Type another one to open its set.</p>
+        </form>
+      </div>
+      <p id="prFormSay" class="pr-msg is-wrong" role="alert"></p>
+      <div class="pr-acts"><button id="prApply" class="btn btn-primary" type="button">Make a new set</button>${btn('prCancel', 'Cancel')}</div>
+    </div>
+    <p id="prLive" class="sr-only" aria-live="polite"></p>`;
+
+  const DIALOGS = tool => `
+    <dialog class="help-dialog pr-dialog" id="prHelp" aria-labelledby="prHelpTitle">
+      <h2 id="prHelpTitle">Practice</h2>
+      <ol>${(tool.help || HELP).map(line => `<li>${line}</li>`).join('')}</ol>
+      <button class="btn btn-primary" type="button" data-close>Got it</button>
+    </dialog>
+    <dialog class="help-dialog pr-dialog pr-settings" id="prPrint" aria-labelledby="prPrintTitle">
+      <h2 id="prPrintTitle">Print this set</h2>
+      <p id="prPrintSay"></p>
+      <form id="prPrintForm" onsubmit="return false"></form>
+      <div class="pr-print">
+        <button id="prPrintSheet" class="btn btn-primary" type="button">Print worksheet</button>
+        ${btn('prPrintKey', 'Print answer key')}
+        <button class="btn btn-ghost" type="button" data-close>Close</button>
+      </div>
+      <p class="pc-note">The print preview of the key shows the answers on this screen.</p>
+    </dialog>`;
+
+  const HELP = [
+    '<strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light it up again.',
+    '<strong>Another like this</strong> asks one more of the same kind. The set stays as it is.',
+    '<strong>Settings</strong> chooses the questions, and whether students pick or type an answer.'
+  ];
+
+  function mount(tool) {
+    const P = tool.problems, M = P.math || C, { into } = tool, $ = id => document.getElementById(id);
+    into.classList.add('pr');
+    into.innerHTML = PARTS(tool);
+    into.insertAdjacentHTML('afterend', DIALOGS(tool));
+    const stage = $('prStage'), svg = $('prFig');
+    if (tool.extra) $('prModes').append(tool.extra);
+    if (!tool.figure) into.classList.add('has-no-figure');
+
+    /* ------------------------------------------------------------
+       2. What is on
+       ------------------------------------------------------------ */
+
+    const set = C.session(P);
+
+    /* all of this is kept until the page closes */
+    const ui = {
+      mode: 'explore',
+      style: 'reveal',      // reveal: the teacher shows steps. choice, type: students answer. mix: some of each
+      chosen: false,        // the teacher picked a style, so it stays
+      look: null,           // the step that is lit; null is the newest
+      hover: null,          // a part of the picture under the pointer
+      settings: false,      // the settings are open
+      flash: '',            // html: a message about the set, until the next press
+      font: 0
+    };
+
+    const say = t => (tool.text ? tool.text(t) : t) || '';
+    const setOff = (b, off) => b.setAttribute('aria-disabled', String(!!off));
+    const isOff = b => b.getAttribute('aria-disabled') === 'true';
+    const speak = text => { const live = $('prLive'); live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+    /** Replace the inside of a box only when it changed, without losing the keyboard's place in it. */
+    const written = new WeakMap();
+    function fill(el, html) {
+      if (written.get(el) === html) return false;
+      const f = document.activeElement, key = f && el.contains(f) ? f.dataset.key : null;
+      el.innerHTML = html;
+      written.set(el, html);
+      if (key) { const again = el.querySelector(`[data-key="${key}"]`); if (again) again.focus({ preventScroll: true }); }
+      return true;
+    }
+
+    /* ------------------------------------------------------------
+       3. Explore or Practice
+       ------------------------------------------------------------ */
+
+    const { app, modes } = tool, home = modes && { box: modes.parentElement, next: modes.nextSibling };
+
+    function show(mode) {
+      if (mode === ui.mode) return;
+      ui.mode = mode;
+      const on = mode === 'practice', held = modes && modes.contains(document.activeElement) ? document.activeElement : null;
+      if (modes) {
+        if (on) $('prModes').prepend(modes); else home.box.insertBefore(modes, home.next);
+        modes.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+      }
+      if (app) app.hidden = on;
+      into.hidden = !on;
+      if (held) held.focus({ preventScroll: true });
+      if (!on) return;
+      if (tool.enter) tool.enter();
+      if (!set.items.length) start({ ...P.DEFAULTS });
+      render();
+    }
+
+    if (modes) modes.addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (b) show(b.dataset.mode); });
+
+    /* ------------------------------------------------------------
+       4. The question and its answer
+       ------------------------------------------------------------ */
+
+    const own = q => !!tool.own && tool.own.when(q);
+
+    /** How this question is answered: reveal, choice or type. */
+    function styleOf(q, style = ui.style) {
+      const s = style === 'mix' ? (C.hash(q.sig) % 2 ? 'type' : 'choice') : style;
+      return s === 'type' && !q.number && !own(q) ? 'choice' : s;
+    }
+
+    const letters = m => M.words(m).length;
+
+    function question(q) {
+      const text = say(q.ask);
+      $('prAsk').innerHTML = (q.story ? `<span class="pr-story">${M.html(q.story)} </span>` : '') + M.html(text);
+      $('prAsk').classList.toggle('is-long', letters(text) > 44);
+      const note = [say(q.note), tool.note && tool.note(q)].filter(Boolean).join(' ');
+      $('prNote').innerHTML = M.html(note);
+      $('prNote').hidden = !note;
+    }
+
+    /** Where a student answers. Which choice is right is not in the page, only in the check. */
+    function reply(q, w) {
+      const style = styleOf(q), done = w.solved, last = w.tries[w.tries.length - 1];
+      if (style === 'type' && q.number) {
+        const n = q.number;
+        return `<form class="pr-type"><label for="prBox">${M.html(say(n.before)) || '<span class="sr-only">Answer</span>'}</label><input id="prBox" data-key="box" class="pr-box" type="text" inputmode="${n.exact ? 'text' : 'decimal'}" autocomplete="off" value="${last ? esc(last.text || '') : ''}"${done ? ' readonly' : ''}>` +
+          `${n.after ? `<span>${n.after}</span>` : ''}<button class="btn btn-primary" data-key="check"${done ? ' aria-disabled="true"' : ''}>Check</button></form>`;
+      }
+      if (style === 'type') return tool.own.html(q, w);
+      if (style !== 'choice' && !q.tap) return '';
+      const wide = Math.max(...q.choices.map(c => letters(say(c.text)))), all = done && w.steps === q.steps.length;
+      const mark = c => (w.tries.some(t => t.pick === C.idOf(c)) ? (c.ok ? ' is-right' : ' is-wrong') : all && c.ok ? ' is-right' : '');
+      return `<div class="pr-choices${wide > 11 ? ' is-list' : ''}" style="--n:${q.choices.length}" role="group" aria-label="Choices">` + q.choices.map((c, i) => {
+        const m = mark(c);
+        return `<button type="button" class="pr-choice${m}" data-key="c${i}" data-choice="${i}"${done ? ' aria-disabled="true"' : ''}>${M.html(say(c.text))}${m ? `<i aria-hidden="true">${m === ' is-right' ? '✓' : '✕'}</i><span class="sr-only">${m === ' is-right' ? ', right' : ', not right'}</span>` : ''}</button>`;
+      }).join('') + '</div>';
+    }
+
+    const ending = q => { const s = q.steps[q.steps.length - 1]; return say(s.math) || say(s.say); };
+
+    /** result: { ok, say, form, empty }, as checkNumber gives it. An empty or unreadable answer isn't counted. */
+    function judge(result, more) {
+      ui.flash = '';
+      if (result.empty) { set.work.msg = { kind: 'info', text: result.say }; render(); speak(M.speech(result.say)); return; }
+      set.answer({ ok: result.ok, ...more });
+      const w = set.work;
+      w.msg = result.ok ? { kind: 'right', text: 'Right. ' + ending(set.question) } : result.form ? { kind: 'form', text: result.say } : { kind: 'wrong', text: 'Not yet. ' + (result.say || 'Check it again, or press Hint.') };
+      render();
+      speak(M.speech(w.msg.text));
+    }
+
+    const pick = c => { if (!set.work.solved) judge({ ok: c.ok, say: say(c.say) }, { pick: C.idOf(c) }); };
+
+    /** What the tool's own way of answering gave back. */
+    function owned(out) {
+      if (!out) return;
+      if (out.result) { judge(out.result, out.more); return; }
+      const w = set.work;
+      w.draft = out.draft;
+      if (out.speak) { w.msg = null; ui.flash = ''; }
+      render();
+      if (out.speak) speak(out.speak);
+    }
+
+    $('prReply').addEventListener('click', ev => {
+      const b = ev.target.closest('button'), q = set.question;
+      if (!b || isOff(b)) return;
+      if (b.dataset.choice) pick(q.choices[+b.dataset.choice]);
+      else if (own(q) && !b.closest('form')) owned(tool.own.press(b.dataset, q, set.work));
+    });
+
+    $('prReply').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const text = $('prBox').value;
+      if (!set.work.solved) judge(C.checkNumber(set.question.number, text), { text });
+      if (!set.work.solved) $('prBox').select();
+    });
+
+    /* ------------------------------------------------------------
+       5. Hints and steps
+       ------------------------------------------------------------ */
+
+    function steps(q, w) {
+      const at = ui.look === null ? w.steps - 1 : ui.look, line = (cls, t) => (t ? `<span class="${cls}">${M.html(say(t))}</span>` : '');
+      return q.steps.slice(0, w.steps).map((s, i) =>
+        `<li><button type="button" class="pr-step${s.end ? ' is-end' : ''}" data-key="s${i}" data-step="${i}" aria-pressed="${i === at}">${line('pr-say', s.say)}${line('pr-math', s.math)}${line('pr-why', s.why)}</button></li>`).join('');
+    }
+
+    function revealed() {
+      const s = set.question.steps[set.work.steps - 1];
+      set.work.msg = null;
+      ui.look = null;
+      ui.flash = '';
+      render();
+      if (s) speak(M.speech([say(s.say), say(s.why), say(s.math)].filter(Boolean).join(' ')));
+    }
+
+    const act = (id, go) => $(id).addEventListener('click', ev => { if (!isOff(ev.currentTarget)) go(); });
+
+    act('prHint', () => {
+      if (!set.hint()) return;
+      const w = set.work;
+      ui.flash = '';
+      w.msg = { kind: 'hint', text: say(set.question.hints[w.hints - 1]) };
+      render();
+      speak(M.speech(w.msg.text));
+    });
+    act('prStep', () => { if (set.step()) revealed(); });
+    act('prAll', () => { if (set.reveal()) revealed(); });
+    act('prBack', () => { if (set.back()) revealed(); });
+    act('prExplore', () => {
+      const q = set.question, name = set.aside ? 'the extra question' : `question ${set.at + 1}`;
+      show('explore');
+      tool.explore.open(q, name);
+      if (modes) modes.querySelector('[data-mode="practice"]').focus({ preventScroll: true });
+    });
+
+    $('prSteps').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-step]');
+      if (!b) return;
+      ui.look = +b.dataset.step;
+      render();
+    });
+
+    /* ------------------------------------------------------------
+       6. The picture
+       ------------------------------------------------------------ */
+
+    let at = null;
+
+    /** Can the picture be pressed now, to pick or to make an answer? */
+    const pressable = (q, w) => !w.solved && !!at && (!!q.tap || (own(q) && styleOf(q) === 'type'));
+
+    function figure(q, w) {
+      if (!tool.figure) return;
+      const px = el => parseFloat(getComputedStyle(el).fontSize), W = stage.clientWidth;
+      const strip = tool.explore && q.explore ? 1.7 * px(document.documentElement) + 34 : 0, H = stage.clientHeight - strip;       // room for "Explore this …"
+      if (!W || H <= 0) return;
+      const focus = ui.look === null ? w.steps - 1 : ui.look, out = tool.figure(q, { shown: w.steps, focus, lit: ui.hover, spec: set.spec, paper: false }, { W, H, fs: px(stage), font: ui.font });
+      at = out.at || null;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H + strip}`);
+      svg.innerHTML = out.svg;
+      svg.setAttribute('aria-label', P.describe(q));
+      stage.classList.toggle('is-tap', pressable(q, w));
+    }
+
+    const partAt = ev => { const r = svg.getBoundingClientRect(); return at(ev.clientX - r.left, ev.clientY - r.top); };
+    const point = part => { if (ui.hover !== part) { ui.hover = part; figure(set.question, set.work); } };
+    svg.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' && pressable(set.question, set.work)) point(partAt(ev)); });
+    svg.addEventListener('pointerleave', () => { if (set.items.length) point(null); });
+    svg.addEventListener('click', ev => {
+      const q = set.question, part = pressable(q, set.work) && partAt(ev);
+      if (!part) return;
+      ui.hover = null;
+      if (!q.tap) { owned(tool.own.tap(part, q, set.work)); return; }
+      const c = q.choices.find(x => C.idOf(x) === part);
+      if (c) pick(c);
+    });
+
+    /* ------------------------------------------------------------
+       7. Moving through the set
+       ------------------------------------------------------------ */
+
+    function render() {
+      if (ui.mode !== 'practice') return;
+      if (tool.sync) tool.sync();
+      const q = set.question, w = set.work, n = set.items.length, { aside } = set, end = set.at === n - 1, all = w.steps === q.steps.length;
+      fillSkills();
+      $('prPanel').hidden = ui.settings;
+      $('prSettings').hidden = !ui.settings;
+      $('prSettingsBtn').setAttribute('aria-expanded', String(ui.settings));
+
+      /* an extra question stands beside the set: its one way on is back */
+      $('prPrev').hidden = aside;
+      setOff($('prPrev'), set.at === 0);
+      $('prCount').textContent = aside ? 'Extra' : `${set.at + 1} of ${n}`;
+      $('prCount').setAttribute('aria-label', aside ? `An extra question, like question ${set.at + 1}` : `Question ${set.at + 1} of ${n}`);
+      $('prNext').textContent = aside ? `‹ Back to ${set.at + 1}` : end ? 'New set' : 'Next ›';
+      $('prNext').setAttribute('aria-label', aside ? `Back to question ${set.at + 1}` : end ? 'New set' : 'Next question');
+      setOff($('prUndo'), !set.canUndo);
+
+      question(q);
+      fill($('prReply'), reply(q, w));
+      $('prMsg').className = 'pr-msg is-' + (ui.flash ? 'info' : w.msg ? w.msg.kind : 'none');
+      const told = fill($('prMsg'), ui.flash || (w.msg ? M.html(w.msg.text) : ''));
+      $('prMsg').hidden = !$('prMsg').innerHTML;
+      const added = fill($('prSteps'), steps(q, w));
+
+      setOff($('prHint'), all || !(q.hints || []).length);
+      setOff($('prBack'), !w.steps);
+      setOff($('prAll'), all);
+      setOff($('prStep'), all);
+      $('prExplore').hidden = !w.solved || !tool.explore || !q.explore;
+
+      /* one solid button: the next thing to press */
+      const answering = styleOf(q) === 'type' && !w.solved, over = all || (w.solved && !w.steps);
+      $('prStep').classList.toggle('btn-primary', !answering && !over);
+      $('prNext').classList.toggle('btn-primary', over);
+
+      figure(q, w);
+      if (added && w.steps) {
+        const box = $('prScroll'), last = $('prSteps').lastElementChild;
+        box.scrollTop = box.scrollHeight;
+        if (last) last.scrollIntoView({ block: 'nearest' });       // in one column the page scrolls, not the box
+      }
+      if (told && !$('prMsg').hidden) $('prMsg').scrollIntoView({ block: 'nearest' });       // under a long question it can land below the edge
+    }
+
+    /** Something new on the screen: nothing left over from before. flash: { text, html } */
+    function fresh(flash = {}) {
+      Object.assign(ui, { look: null, hover: null, settings: false, flash: flash.html || esc(flash.text || '') });
+      render();
+      $('prScroll').scrollTop = 0;
+      const q = set.question;
+      speak([flash.text, set.aside ? `An extra question, like question ${set.at + 1}.` : `Question ${set.at + 1} of ${set.items.length}.`, M.speech([q.story, say(q.ask)].filter(Boolean).join(' ')), P.describe(q)].filter(Boolean).join(' '));
+    }
+
+    /** What to say about a set that came up short, or that asks something twice. */
+    function about() {
+      const n = set.items.length;
+      if (set.missing) {
+        const text = `Only ${plural(n, 'different question')} ${n === 1 ? 'fits' : 'fit'} these settings.`;
+        return { text, html: `${text} <button type="button" class="btn btn-ghost" data-key="repeat" data-repeat>Repeat some to make ${n + set.missing}</button>` };
+      }
+      return new Set(set.items.map(q => q.sig)).size < n ? { text: 'Some of these questions come more than once.' } : {};
+    }
+
+    $('prMsg').addEventListener('click', ev => { if (ev.target.closest('[data-repeat]')) { start({ ...set.spec, repeats: true }); $('prNext').focus({ preventScroll: true }); } });
+
+    /** Open a set, unless nothing fits. */
+    function start(spec) {
+      const { items, faults = [] } = P.build(spec);
+      if (faults.length) console.error('Questions left out of this set:', faults);
+      if (!items.length) return false;
+      set.open(spec);
+      fresh(about());
+      return true;
+    }
+
+    const newSet = () => start({ ...set.spec, seed: 1 + Math.floor(Math.random() * (P.FIELDS.find(f => f.key === 'seed').max - 1)) });
+
+    act('prPrev', () => { set.go(set.at - 1); fresh(); });
+    act('prNext', () => {
+      if (!set.aside && set.at === set.items.length - 1) { newSet(); return; }
+      set.go(set.aside ? set.at : set.at + 1);
+      fresh();
+    });
+    act('prLike', () => { const got = set.another(); fresh(got ? {} : { text: 'There are no more questions like this one with these settings.' }); });
+    act('prReset', () => { set.again(); fresh(); });
+    act('prUndo', () => {
+      const place = () => [P.key(set.spec), set.question.sig, set.aside].join(), was = place();
+      if (!set.undo()) return;
+      if (place() !== was) { fresh(); return; }
+      Object.assign(ui, { look: null, hover: null, settings: false, flash: '' });
+      render();
+      speak('Taken back.');
+    });
+
+    /* ------------------------------------------------------------
+       8. Settings and set codes
+       ------------------------------------------------------------ */
+
+    const EVERY = P.SKILLS.map(s => s.id), sameList = (a, b) => a.length === b.length && a.every(x => b.includes(x)), options = key => P.FIELDS.find(f => f.key === key).options;
+
+    function fillSkills() {
+      const one = P.SKILLS.length === 1;
+      $('prSkill').hidden = one;
+      $('prTitle').hidden = !one;
+      if (one) { $('prTitle').textContent = P.SKILLS[0].title; return; }
+      const now = set.spec.skills, value = now.length === 1 ? now[0] : sameList(now, EVERY) ? 'all' : 'own';
+      fill($('prSkill'), P.SKILLS.map(s => `<option value="${s.id}">${s.title}</option>`).join('') + `<option value="all">Mixed review</option><option value="own">${value === 'own' ? `My mix of ${now.length} skills` : 'My own mix…'}</option>`);
+      if ($('prSkill').value !== value) $('prSkill').value = value;
+    }
+
+    const again = spec => ({ ...spec, repeats: false });       // other settings: other questions, so ask about repeats again
+
+    $('prSkill').addEventListener('change', ev => {
+      const v = ev.target.value;
+      if (v === 'own') { openSettings(true); return; }
+      if (!ui.chosen) ui.style = v === 'all' ? 'mix' : 'reveal';
+      start(again({ ...set.spec, skills: v === 'all' ? EVERY : [v], seed: 0 }));
+    });
+
+    const SHARED = {
+      style: () => ({ key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'reveal', text: 'I show the steps' }, { v: 'choice', text: 'Multiple choice' }, { v: 'type', text: 'Students type' }, { v: 'mix', text: 'Some of each' }] }),
+      count: () => ({ key: 'count', title: 'Questions in a set', kind: 'one', more: true, options: options('count').map(n => ({ v: n, text: String(n) })) }),
+      skills: () => ({ key: 'skills', title: 'Skills in this set', kind: 'many', more: true, options: P.SKILLS.map(s => ({ v: s.id, text: s.title })) })
+    };
+    const form = window.PracticeControls.controls($('prForm'), tool.settings.map(f => (typeof f === 'string' ? SHARED[f]() : f)), (v, key) => {
+      if (tool.onSetting) v = tool.onSetting(v, key) || v;
+      applyLabel(v);
+      return v;
+    });
+
+    /** Does this make other questions, or only change how they are answered? */
+    const differs = v => P.FIELDS.some(f => f.key !== 'seed' && JSON.stringify([].concat(v[f.key]).sort()) !== JSON.stringify([].concat(set.spec[f.key]).sort()));
+    const applyLabel = v => { $('prApply').textContent = !differs(v) && v.style !== ui.style ? 'Done' : 'Make a new set'; $('prFormSay').textContent = ''; };
+
+    function openSettings(unfold) {
+      ui.settings = true;
+      form.set({ ...set.spec, style: ui.style });
+      if (unfold) form.unfold();
+      applyLabel(form.get());
+      $('prCode').value = P.codes.encode(set.spec);
+      render();
+      const first = $('prForm').querySelector(unfold ? '[name="pc-skills"]' : 'input:checked');
+      if (first) first.focus({ preventScroll: !unfold });
+    }
+
+    function closeSettings() { ui.settings = false; render(); $('prSettingsBtn').focus({ preventScroll: true }); }
+
+    act('prSettingsBtn', () => (ui.settings ? closeSettings() : openSettings()));
+    act('prCancel', closeSettings);
+    act('prApply', () => {
+      const { style, ...spec } = form.get(), other = differs(spec);
+      if (style !== ui.style) { ui.style = style; ui.chosen = true; if (!other) { closeSettings(); return; } }
+      if (!(other ? start(again({ ...spec, seed: 0 })) : newSet())) { $('prFormSay').textContent = 'No question fits these settings. Change one and try again.'; return; }
+      $('prSettingsBtn').focus({ preventScroll: true });
+    });
+
+    /** Open the set behind a code. Gives '' when it worked, or what is wrong with the code. Then nothing has changed. */
+    function openCode(text) {
+      const got = P.codes.open(text);
+      return got.say || (start(got.values) ? '' : 'No question fits the settings in that code.');
+    }
+
+    $('prCodeForm').addEventListener('submit', ev => {
+      ev.preventDefault();
+      const wrong = openCode($('prCode').value);
+      $('prFormSay').textContent = wrong;
+      if (wrong) $('prCode').select(); else $('prSettingsBtn').focus({ preventScroll: true });
+    });
+
+    into.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.settings) { ev.preventDefault(); closeSettings(); } });
+
+    /* ------------------------------------------------------------
+       9. Worksheet and answer key
+       Both are made from the set on the screen, in its order.
+       ------------------------------------------------------------ */
+
+    const printBox = $('prPrint'), help = $('prHelp'), PAPER = { W: 300, H: 138, fs: 14.5 };
+    const paper = window.PracticeControls.controls($('prPrintForm'), [
+      { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'write', text: 'Students write' }, { v: 'choice', text: 'Multiple choice' }] },
+      { key: 'room', title: 'Room to work', kind: 'one', options: [{ v: 0.35, text: 'A little' }, { v: 0.8, text: 'Some' }, { v: 1.7, text: 'A lot' }] }
+    ]);
+    paper.set({ style: 'write', room: 0.8 });
+
+    function figureOnPaper(q, shown) {
+      if (!tool.figure) return '';
+      const size = { ...PAPER, H: q.story ? 165 : PAPER.H, font: ui.font };
+      return `<svg class="${tool.figureClass || ''}" viewBox="0 0 ${size.W} ${size.H}" width="${size.W}" height="${size.H}" style="font-size:${size.fs}px" role="img" aria-label="${esc(P.describe(q))}">${tool.figure(q, { shown, focus: -1, lit: null, spec: set.spec, paper: true }, size).svg}</svg>`;
+    }
+
+    /** What to write on. The steps and the answer are only made for a key. */
+    function onPaper(q, kind, { style, room }) {
+      const choice = style === 'choice', n = q.number, mine = own(q), right = q.choices.findIndex(c => c.ok), texts = q.choices.map(c => M.html(say(c.text)));
+      const line = n ? `${M.html(say(n.before))} ____ ${n.after || ''}` : mine ? `${M.html(say(tool.own.before(q)))} ____` : 'Answer: ____';
+      const out = {
+        ask: (q.story ? `<span class="pr-story">${M.html(q.story)} </span>` : '') + M.html(say(q.ask)), note: M.html(say(q.note)),
+        figure: figureOnPaper(q, kind === 'key' ? q.steps.length : 0), choices: choice ? texts : null, room: n ? room : Math.min(room, 0.35), reply: choice ? 'Answer: ____' : line
+      };
+      if (kind !== 'key') return out;
+      const last = !choice && (n || mine);       // the last step is the answer itself
+      return {
+        ...out, answer: last ? M.html(ending(q)) : (choice ? `(${right + 1}) ` : '') + texts[right],
+        steps: q.steps.slice(0, last ? -1 : undefined).map(s => [s.say && M.html(say(s.say)), s.math && `<b>${M.html(say(s.math))}</b>`].filter(Boolean).join(' '))
+      };
+    }
+
+    const titleOf = () => { const now = set.spec.skills || EVERY; return now.length === 1 ? P.SKILLS.find(s => s.id === now[0]).title : tool.mixed || 'Mixed review'; };
+    const print = kind => window.PracticeSheet.print({ kind, title: titleOf(), code: P.codes.encode(set.spec), source: 'MathVisuals ' + tool.name, items: set.items.map(q => onPaper(q, kind, paper.get())) });
+
+    act('prPrintBtn', () => {
+      paper.set({ ...paper.get(), style: ui.style === 'choice' ? 'choice' : 'write' });
+      $('prPrintSay').textContent = `${titleOf()}, ${plural(set.items.length, 'question')}. The worksheet has no answers on it.`;
+      printBox.showModal();
+    });
+    act('prPrintSheet', () => print('worksheet'));
+    act('prPrintKey', () => print('key'));
+
+    /* ------------------------------------------------------------
+       10. Start
+       ------------------------------------------------------------ */
+
+    act('prHelpBtn', () => help.showModal());
+    [help, printBox].forEach(box => box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('[data-close]')) box.close(); }));
+
+    const redraw = () => { if (ui.mode === 'practice' && set.items.length) figure(set.question, set.work); };
+    new ResizeObserver(redraw).observe(stage);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ui.font++; redraw(); });
+
+    /* …/<tool>/#practice opens here, and # with a set code opens that set */
+    function fromLink() {
+      const hash = location.hash.slice(1);
+      if (hash === 'practice') show('practice');
+      else if (P.codes.open(hash).values) { show('practice'); openCode(hash); }
+    }
+    window.addEventListener('hashchange', fromLink);
+    fromLink();
+    if (!app) show('practice');
+
+    return { set, ui, show, openCode, render };
+  }
+
+  window.PracticeScreen = { mount };
 })();
 
 </script>
@@ -4051,6 +4687,12 @@ window.TrigExplorer = {
   const SIDES = { A: { opp: 'BC', adj: 'AC', hyp: 'AB' }, B: { opp: 'AC', adj: 'BC', hyp: 'AB' } };
   const LIMIT = { min: 15, max: 75 };        // thinner than this can't be labeled at a size the class can read
 
+  /* how the names of the functions are written and read aloud. {inv:tan} is an inverse function */
+  const math = core.math({
+    aloud: Object.fromEntries(FNS.map(f => [f, FN[f].name])),
+    marks: { inv: { words: f => f + '⁻¹', html: f => f + '<sup>−1</sup>', speech: f => `inverse ${FN[f].name} of ` } }
+  });
+
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   const trig = (fn, d) => FN[fn].of(rad(d));
   const angleOf = (fn, ratio) => deg(FN[fn].back(ratio));
@@ -4100,7 +4742,7 @@ window.TrigExplorer = {
     { key: 'count', options: [5, 10, 15, 20] },
     { key: 'seed', max: 2 ** 20 }
   ];
-  const codes = core.codec('T', FIELDS);
+  const codes = core.codec('T', FIELDS);      // its letter stands for these fields and these questions
 
   /* what a level sets; each of these can still be changed by itself */
   const LEVELS = {
@@ -4799,7 +5441,7 @@ window.TrigExplorer = {
       const id = order[i % order.length], n = Math.floor(i / order.length);
       let ready = queue[id].shift();
       return r => { const q = ready || make(id, s, n)(r); ready = null; return q; };
-    }), key);
+    }), key, { words: math.words, repeats: s.repeats });
   }
 
   /** Another question with the same skill, function and arrangement, and other numbers. */
@@ -4811,7 +5453,7 @@ window.TrigExplorer = {
   /** The same text for the same settings and seed. */
   const key = s => codes.encode(s);
 
-  return { key, FN, FNS, ROLE, SIDES, SKILLS, SKILL, FIELDS, DEFAULTS, LEVELS, codes, rad, triangle, trig, angleOf, describe, show, build, like, filtersFor, make, judgeRatio };
+  return { key, math, FN, FNS, ROLE, SIDES, SKILLS, SKILL, FIELDS, DEFAULTS, LEVELS, codes, rad, triangle, trig, angleOf, describe, show, build, like, filtersFor, make, judgeRatio };
 });
 
 </script>
@@ -4978,242 +5620,32 @@ window.TrigExplorer = {
 </script>
 <script>
 /* ============================================================
-   Trig practice: the screen
-   Puts the parts together. The questions come from trig-problems.js,
-   the drawing from trig-figure.js, history and answer checking from
-   practice-core.js, the settings form from practice-controls.js, the
-   worksheet from practice-sheet.js.
+   Trig practice: what the shared practice screen can't know
+   The questions come from trig-problems.js, the drawing from
+   trig-figure.js, the screen itself from practice-screen.js.
 
-     1. What is on
-     2. Explore or Practice
-     3. The question and its answer
-     4. Hints and steps
-     5. The drawing
-     6. Moving through the set
-     7. Settings and set codes
-     8. Worksheet and answer key
-     9. Start
+     1. The drawing
+     2. A fraction to build out of two sides
+     3. The settings
+     4. Start
    ============================================================ */
 'use strict';
 
 (function () {
-  const C = window.PracticeCore, P = window.TrigProblems, X = window.TrigExplorer, F = window.TrigFigure;
+  const M = window.TrigProblems.math, P = window.TrigProblems, X = window.TrigExplorer, F = window.TrigFigure;
   const $ = id => document.getElementById(id);
-  const app = document.querySelector('.tr-app'), practice = $('practice'), stage = $('tpStage'), svg = $('tpFig');
+
+  /* some texts are { on, off }: with and without the words sin, cos and tan */
+  const text = t => (t && typeof t === 'object' ? (X.names ? t.on : t.off) : t);
 
   /* ------------------------------------------------------------
-     1. What is on
-     ------------------------------------------------------------ */
-
-  const set = C.session({ build: P.build, like: P.like, key: P.key });
-
-  /* like the explorer, all of this is kept until the page closes */
-  const ui = {
-    mode: 'explore',
-    style: 'reveal',      // reveal: the teacher shows steps. choice, type: students answer. mix: some of each
-    chosen: false,        // the teacher picked a style, so it stays
-    look: null,           // the step whose sides are heavy; null is the newest
-    hover: null,          // a side under the pointer
-    settings: false,      // the settings are open
-    zoomed: false,        // "Explore this triangle" had to turn Auto zoom on
-    flash: ''             // a message about the set, until the next press
-  };
-
-  const names = () => X.names;
-  const say = t => (t && typeof t === 'object' ? (names() ? t.on : t.off) : t || '');
-  const setOff = (b, off) => b.setAttribute('aria-disabled', String(!!off));
-  const isOff = b => b.getAttribute('aria-disabled') === 'true';
-  const speak = text => { const live = $('tpLive'); live.textContent = ''; requestAnimationFrame(() => { live.textContent = text; }); };
-
-  /** Replace the inside of a box only when it changed, without losing the keyboard's place in it. */
-  const written = new WeakMap();
-  function fill(el, html) {
-    if (written.get(el) === html) return false;
-    const f = document.activeElement, key = f && el.contains(f) ? f.dataset.key : null;
-    el.innerHTML = html;
-    written.set(el, html);
-    if (key) { const again = el.querySelector(`[data-key="${key}"]`); if (again) again.focus({ preventScroll: true }); }
-    return true;
-  }
-
-  /* ------------------------------------------------------------
-     2. Explore or Practice
-     ------------------------------------------------------------ */
-
-  function show(mode) {
-    if (mode === ui.mode) return;
-    ui.mode = mode;
-    const on = mode === 'practice';
-    app.classList.toggle('is-practice', on);
-    practice.hidden = !on;
-    document.querySelectorAll('[data-explore]').forEach(el => { el.hidden = on; });
-    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    if (!on) return;
-    if (ui.zoomed) { X.zoom = false; ui.zoomed = false; }
-    if (!set.items.length) start({ ...P.DEFAULTS });
-    render();
-  }
-
-  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => show(b.dataset.mode)));
-
-  /** The same triangle in the explorer. The question waits here as it is. */
-  function explore() {
-    const q = set.question, n = set.at + 1;
-    show('explore');
-    ui.zoomed = X.openTriangle(q.explore, `This is the triangle from question ${n}. Press Practice to go back.`);
-    document.querySelector('[data-mode="practice"]').focus({ preventScroll: true });
-  }
-
-  /* ------------------------------------------------------------
-     3. The question and its answer
-     ------------------------------------------------------------ */
-
-  /** How this question is answered: reveal, choice or type. */
-  function styleOf(q, style = ui.style) {
-    const s = style === 'mix' ? (C.hash(q.sig) % 2 ? 'type' : 'choice') : style;
-    return s === 'type' && !q.number && !q.build ? 'choice' : s;
-  }
-
-  const skillOf = q => P.SKILL[q.skill];
-  const letters = m => C.words(m).length;
-
-  function question(q) {
-    const text = say(q.ask);
-    $('tpAsk').innerHTML = (q.story ? `<span class="tp-story">${C.html(q.story)} </span>` : '') + C.html(text);
-    $('tpAsk').classList.toggle('is-long', letters(text) > 44);
-    const lines = [say(q.note)];
-    if (!names() && skillOf(q).names === 'needs') lines.push('This skill can’t be done without sin, cos and tan, so they stay.');
-    const note = lines.filter(Boolean).join(' ');
-    $('tpNote').innerHTML = C.html(note);
-    $('tpNote').hidden = !note;
-  }
-
-  /** Where a student answers. Which choice is right is not in the page, only in the check. */
-  function reply(q, w) {
-    const style = styleOf(q), done = w.solved, last = w.tries[w.tries.length - 1];
-    if (style === 'type' && q.number) {
-      const n = q.number;
-      return `<form class="tp-type"><label for="tpBox">${C.html(n.before)}</label><input id="tpBox" data-key="box" class="size-box" type="text" inputmode="${n.exact ? 'text' : 'decimal'}" autocomplete="off" value="${last ? C.escape(last.text || '') : ''}"${done ? ' readonly' : ''}>` +
-        `${n.after ? `<span>${n.after}</span>` : ''}<button class="btn btn-primary" data-key="check"${done ? ' aria-disabled="true"' : ''}>Check</button></form>`;
-    }
-    if (style === 'type' && q.build) return builder(q, w);
-    if (style !== 'choice' && !q.tap) return '';
-    const wide = Math.max(...q.choices.map(c => letters(say(c.text)))), mark = i => (w.tries.some(t => t.pick === i) ? (q.choices[i].ok ? ' is-right' : ' is-wrong') : done && w.steps === q.steps.length && q.choices[i].ok ? ' is-right' : '');
-    return `<div class="tp-choices${wide > 11 ? ' is-list' : ''}" style="--n:${q.choices.length}" role="group" aria-label="Choices">` + q.choices.map((c, i) => {
-      const m = mark(i);
-      return `<button type="button" class="tp-choice${m}" data-key="c${i}" data-choice="${i}"${done ? ' aria-disabled="true"' : ''}>${C.html(say(c.text))}${m ? `<i aria-hidden="true">${m === ' is-right' ? '✓' : '✕'}</i><span class="sr-only">${m === ' is-right' ? ', right' : ', not right'}</span>` : ''}</button>`;
-    }).join('') + '</div>';
-  }
-
-  /* A fraction to build: press sides here or on the drawing. Top first, then bottom; press a place to change it. */
-  const draftOf = w => w.draft || { sides: ['', ''], at: 0 };
-
-  function builder(q, w) {
-    const { sides, at } = draftOf(w), done = w.solved, before = say(q.build.before), off = done ? ' aria-disabled="true"' : '';
-    const place = i => `<button type="button" class="tp-slot" data-key="p${i}" data-place="${i}" aria-pressed="${!done && at === i}" aria-label="${i ? 'Bottom' : 'Top'}: ${sides[i] || 'empty'}"${off}>${sides[i] || '?'}</button>`;
-    return `<div class="tp-build">${before ? `<span>${C.html(before)}</span>` : ''}<span class="tp-frac">${place(0)}${place(1)}</span>` +
-      `<span class="tp-sides" role="group" aria-label="Sides">${q.fig.sides.map(k => `<button type="button" class="tp-choice" data-key="b${k}" data-side="${k}"${off}>${k}</button>`).join('')}</span>` +
-      `<button type="button" class="btn btn-primary" data-key="check" data-check${done || !sides[0] || !sides[1] ? ' aria-disabled="true"' : ''}>Check</button></div>`;
-  }
-
-  /** Put a side in the marked place, and mark the one that is still empty. */
-  function place(side) {
-    const w = set.work, d = draftOf(w), sides = d.sides.slice();
-    if (w.solved) return;
-    sides[d.at] = side;
-    w.draft = { sides, at: sides[1 - d.at] ? d.at : 1 - d.at };
-    w.msg = null;
-    ui.flash = '';
-    render();
-    speak(`${d.at ? 'Bottom' : 'Top'}: ${side}`);
-  }
-
-  /** What to say about the last thing that happened to this question. */
-  function message(w) {
-    const m = w.msg;
-    if (ui.flash) return ['info', C.escape(ui.flash)];
-    return m ? [m.kind, C.html(m.text)] : ['', ''];
-  }
-
-  const ending = q => { const s = q.steps[q.steps.length - 1]; return say(s.math) || say(s.say); };
-
-  function judge(result, more) {
-    const q = set.question, w = set.work;
-    ui.flash = '';
-    if (result.empty) { w.msg = { kind: 'info', text: result.say }; render(); speak(C.speech(result.say)); return; }
-    set.answer({ ok: result.ok, ...more });
-    w.msg = result.ok ? { kind: 'right', text: 'Right. ' + ending(q) } : result.form ? { kind: 'form', text: result.say } : { kind: 'wrong', text: 'Not yet. ' + (result.say || 'Check it again, or press Hint.') };
-    render();
-    speak(C.speech(w.msg.text));
-  }
-
-  const pick = i => { const c = set.question.choices[i]; if (!set.work.solved) judge({ ok: c.ok, say: say(c.say) }, { pick: i }); };
-
-  $('tpReply').addEventListener('click', ev => {
-    const b = ev.target.closest('button'), w = set.work;
-    if (!b || isOff(b)) return;
-    if (b.dataset.choice) pick(+b.dataset.choice);
-    else if (b.dataset.side) place(b.dataset.side);
-    else if (b.dataset.place) { w.draft = { ...draftOf(w), at: +b.dataset.place }; render(); }
-    else if ('check' in b.dataset) { const { sides } = draftOf(w); judge(P.judgeRatio(set.question.build, ...sides), { text: sides.join('/') }); }
-  });
-
-  $('tpReply').addEventListener('submit', ev => {
-    ev.preventDefault();
-    const q = set.question, text = $('tpBox').value;
-    if (!set.work.solved) judge(C.checkNumber(q.number, text), { text });
-    if (!set.work.solved) $('tpBox').select();
-  });
-
-  /* ------------------------------------------------------------
-     4. Hints and steps
-     ------------------------------------------------------------ */
-
-  function steps(q, w) {
-    const at = ui.look === null ? w.steps - 1 : ui.look;
-    return q.steps.slice(0, w.steps).map((s, i) =>
-      `<li><button type="button" class="tp-step${s.end ? ' is-end' : ''}" data-key="s${i}" data-step="${i}" aria-pressed="${i === at}">${s.say ? `<span class="tp-say">${C.html(say(s.say))}</span>` : ''}${s.math ? `<span class="tp-math">${C.html(say(s.math))}</span>` : ''}${s.why ? `<span class="tp-why">${C.html(say(s.why))}</span>` : ''}</button></li>`).join('');
-  }
-
-  function revealed() {
-    const q = set.question, w = set.work, s = q.steps[w.steps - 1];
-    w.msg = null;
-    ui.look = null;
-    ui.flash = '';
-    render();
-    if (s) speak(C.speech([say(s.say), say(s.why), say(s.math)].filter(Boolean).join(' ')));
-  }
-
-  const act = (id, go) => $(id).addEventListener('click', ev => { if (!isOff(ev.currentTarget)) go(); });
-
-  act('tpHint', () => {
-    const w = set.work, q = set.question;
-    if (!set.hint()) w.hints = 1;       // after the last one, the first again
-    ui.flash = '';
-    w.msg = { kind: 'hint', text: say(q.hints[w.hints - 1]) };
-    render();
-    speak(C.speech(w.msg.text));
-  });
-  act('tpStep', () => { if (set.step()) revealed(); });
-  act('tpAll', () => { set.reveal(); revealed(); });
-  act('tpBack', () => { if (set.back()) revealed(); });
-  act('tpExplore', explore);
-
-  $('tpSteps').addEventListener('click', ev => {
-    const b = ev.target.closest('[data-step]');
-    if (!b) return;
-    ui.look = +b.dataset.step;
-    render();
-  });
-
-  /* ------------------------------------------------------------
-     5. The drawing
+     1. The drawing
      ------------------------------------------------------------ */
 
   /** What the class may see once `count` steps are out, with step `focus` heavy. */
-  function lookAt(q, count, focus = count - 1) {
+  function lookAt(q, spec, count, focus = count - 1) {
     const look = { roles: {}, names: [], labels: {}, angles: {}, add: [], hl: [] };
-    if (set.spec.level === 'supported' && q.fig.support) { Object.assign(look.roles, q.fig.support); look.names.push(...Object.keys(q.fig.support)); }
+    if (spec.level === 'supported' && q.fig.support) { Object.assign(look.roles, q.fig.support); look.names.push(...Object.keys(q.fig.support)); }
     q.steps.slice(0, count).forEach(({ show: s }) => {
       ['roles', 'labels', 'angles'].forEach(k => Object.assign(look[k], s[k]));
       ['names', 'add'].forEach(k => look[k].push(...(s[k] || [])));
@@ -5223,30 +5655,21 @@ window.TrigExplorer = {
     return look;
   }
 
-  let planned = { key: '', at: null }, segs = {};
+  let planned = { key: '', at: null };
 
-  /** Sides can be pressed on the drawing: to name one, or to build a fraction. */
-  const building = q => !!q.build && styleOf(q) === 'type', taps = (q, w) => !w.solved && (!!q.tap || building(q));
-
-  function figure(q, w) {
-    const W = stage.clientWidth, fs = parseFloat(getComputedStyle(stage).fontSize), strip = q.explore ? 1.7 * parseFloat(getComputedStyle(document.documentElement).fontSize) + 34 : 0, H = stage.clientHeight - strip;
-    if (!W || H <= 0) return;
-    const size = { W, H, fs }, key = JSON.stringify([q.fig, q.steps.length, set.spec.level, W, H, fs]);
+  function figure(q, { shown, focus, lit, spec, paper }, size) {
+    const look = lookAt(q, spec, shown, focus);
+    if (paper) return F.draw(q.fig, look, size, F.plan(q.fig, [look], size));
     /* one scale for all the steps, so the triangle holds still while they come out */
-    if (planned.key !== key) planned = { key, at: F.plan(q.fig, Array.from({ length: q.steps.length + 1 }, (_, i) => lookAt(q, i)), size) };
-    const look = lookAt(q, w.steps, ui.look === null ? w.steps - 1 : ui.look);
-    look.picked = ui.hover && taps(q, w) ? [ui.hover] : [];
+    const key = JSON.stringify([q.fig, q.steps.length, spec.level, size, X.names]);
+    if (planned.key !== key) planned = { key, at: F.plan(q.fig, Array.from({ length: q.steps.length + 1 }, (_, i) => lookAt(q, spec, i)), size) };
+    look.picked = lit ? [lit] : [];
     const out = F.draw(q.fig, look, size, planned.at);
-    segs = out.segs;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H + strip}`);
-    svg.innerHTML = out.svg;
-    svg.setAttribute('aria-label', P.describe(q.fig));
-    stage.classList.toggle('is-tap', taps(q, w));
+    return { svg: out.svg, at: (x, y) => sideAt(out.segs, x, y) };
   }
 
   /** The side nearest to a point, if one is within reach of a finger. */
-  function sideAt(ev) {
-    const r = svg.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  function sideAt(segs, x, y) {
     let best = null, least = 34;
     for (const [k, [a, b]] of Object.entries(segs)) {
       const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
@@ -5255,114 +5678,43 @@ window.TrigExplorer = {
     return best;
   }
 
-  const point = k => { if (ui.hover !== k) { ui.hover = k; figure(set.question, set.work); } };
-  svg.addEventListener('pointermove', ev => { if (taps(set.question, set.work) && ev.pointerType === 'mouse') point(sideAt(ev)); });
-  svg.addEventListener('pointerleave', () => point(null));
-  svg.addEventListener('click', ev => {
-    const q = set.question, k = taps(q, set.work) && sideAt(ev);
-    if (!k) return;
-    ui.hover = null;
-    if (building(q)) { place(k); return; }
-    const i = q.choices.findIndex(c => c.text === k);
-    if (i >= 0) pick(i);
-  });
-
   /* ------------------------------------------------------------
-     6. Moving through the set
+     2. A fraction to build out of two sides
+     Press sides here or on the drawing. Top first, then bottom;
+     press a place to change it.
      ------------------------------------------------------------ */
 
-  function render() {
-    if (ui.mode !== 'practice') return;
-    const q = set.question, w = set.work, n = set.items.length, end = set.at === n - 1, all = w.steps === q.steps.length;
-    $('tpNames').checked = names();
-    fillSkills();
-    $('tpPanel').hidden = ui.settings;
-    $('tpSettings').hidden = !ui.settings;
-    $('tpSettingsBtn').setAttribute('aria-expanded', String(ui.settings));
+  const draftOf = w => w.draft || { sides: ['', ''], at: 0 };
 
-    $('tpCount').textContent = `${set.at + 1} of ${n}`;
-    $('tpCount').setAttribute('aria-label', `Question ${set.at + 1} of ${n}`);
-    setOff($('tpPrev'), set.at === 0);
-    $('tpNext').textContent = end ? 'New set' : 'Next ›';
-    $('tpNext').setAttribute('aria-label', end ? 'New set' : 'Next question');
-    setOff($('tpUndo'), !set.canUndo);
-
-    question(q);
-    fill($('tpReply'), reply(q, w));
-    const [kind, text] = message(w);
-    $('tpMsg').className = 'tp-msg' + (kind ? ' is-' + kind : '');
-    fill($('tpMsg'), text);
-    $('tpMsg').hidden = !text;
-    const added = fill($('tpSteps'), steps(q, w));
-
-    setOff($('tpHint'), all);
-    setOff($('tpBack'), !w.steps);
-    setOff($('tpAll'), all);
-    setOff($('tpStep'), all);
-    $('tpExplore').hidden = !w.solved || !q.explore;
-
-    /* one solid button: the next thing to press */
-    const answering = styleOf(q) === 'type' && !w.solved;
-    $('tpStep').classList.toggle('btn-primary', !all && !answering && !(w.solved && !w.steps));
-    $('tpNext').classList.toggle('btn-primary', all || (w.solved && !w.steps));
-
-    figure(q, w);
-    if (added && w.steps) {
-      const box = $('tpScroll'), last = $('tpSteps').lastElementChild;
-      box.scrollTop = box.scrollHeight;
-      if (last) last.scrollIntoView({ block: 'nearest' });       // in one column the page scrolls, not the box
-    }
+  /** Put a side in the marked place, and mark the one that is still empty. */
+  function put(side, w) {
+    const { sides: [...sides], at } = draftOf(w);
+    sides[at] = side;
+    return { draft: { sides, at: sides[1 - at] ? at : 1 - at }, speak: `${at ? 'Bottom' : 'Top'}: ${side}` };
   }
 
-  /** Something new on the screen: nothing left over from before. */
-  function fresh(text = '') {
-    ui.look = null;
-    ui.hover = null;
-    ui.flash = text;
-    ui.settings = false;
-    render();
-    $('tpScroll').scrollTop = 0;
-    speak((text ? text + ' ' : '') + `Question ${set.at + 1} of ${set.items.length}. ${C.speech([set.question.story, say(set.question.ask)].filter(Boolean).join(' '))} ${P.describe(set.question.fig)}`);
-  }
-
-  const few = () => (set.missing ? `Only ${set.items.length} different question${set.items.length === 1 ? ' fits' : 's fit'} these settings.` : '');
-
-  /** Open a set, unless nothing fits. */
-  function start(spec, extras = []) {
-    if (!P.build(spec).items.length) return false;
-    set.open(spec, extras);
-    fresh(few());
-    return true;
-  }
-
-  const newSet = () => start({ ...set.spec, seed: 1 + Math.floor(Math.random() * (2 ** 20 - 1)) });
-
-  act('tpPrev', () => { set.go(set.at - 1); fresh(); });
-  act('tpNext', () => { if (set.at === set.items.length - 1) newSet(); else { set.go(set.at + 1); fresh(); } });
-  act('tpLike', () => { const got = set.another(); fresh(got ? '' : 'There are no more questions like this one with these settings.'); });
-  act('tpUndo', () => { set.undo(); fresh(); });
-  act('tpReset', () => { set.again(); fresh(); });
-
-  $('tpNames').addEventListener('change', ev => { X.names = ev.target.checked; planned.key = ''; render(); });
+  const builder = {
+    when: q => !!q.build,
+    before: q => q.build.before,
+    html(q, w) {
+      const { sides, at } = draftOf(w), done = w.solved, before = text(q.build.before), off = done ? ' aria-disabled="true"' : '';
+      const place = i => `<button type="button" class="tp-slot" data-key="p${i}" data-place="${i}" aria-pressed="${!done && at === i}" aria-label="${i ? 'Bottom' : 'Top'}: ${sides[i] || 'empty'}"${off}>${sides[i] || '?'}</button>`;
+      return `<div class="tp-build">${before ? `<span>${M.html(before)}</span>` : ''}<span class="tp-frac">${place(0)}${place(1)}</span>` +
+        `<span class="tp-sides" role="group" aria-label="Sides">${q.fig.sides.map(k => `<button type="button" class="pr-choice" data-key="b${k}" data-side="${k}"${off}>${k}</button>`).join('')}</span>` +
+        `<button type="button" class="btn btn-primary" data-key="check" data-check${done || !sides[0] || !sides[1] ? ' aria-disabled="true"' : ''}>Check</button></div>`;
+    },
+    press(data, q, w) {
+      if (data.side) return put(data.side, w);
+      if (data.place) return { draft: { ...draftOf(w), at: +data.place } };
+      const { sides } = draftOf(w);
+      return 'check' in data ? { result: P.judgeRatio(q.build, ...sides), more: { text: sides.join('/') } } : null;
+    },
+    tap: (side, q, w) => put(side, w)
+  };
 
   /* ------------------------------------------------------------
-     7. Settings and set codes
+     3. The settings
      ------------------------------------------------------------ */
-
-  const EVERY = P.SKILLS.map(s => s.id), sameList = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-
-  function fillSkills() {
-    const now = set.spec.skills, value = now.length === 1 ? now[0] : sameList(now, EVERY) ? 'all' : 'own';
-    fill($('tpSkill'), P.SKILLS.map(s => `<option value="${s.id}">${s.title}</option>`).join('') + `<option value="all">Mixed review</option><option value="own">${value === 'own' ? `My mix of ${now.length} skills` : 'My own mix…'}</option>`);
-    if ($('tpSkill').value !== value) $('tpSkill').value = value;
-  }
-
-  $('tpSkill').addEventListener('change', ev => {
-    const v = ev.target.value;
-    if (v === 'own') { openSettings(true); return; }
-    if (!ui.chosen) ui.style = v === 'all' ? 'mix' : 'reveal';
-    start({ ...set.spec, skills: v === 'all' ? EVERY : [v], seed: 0 });
-  });
 
   const uses = f => v => P.filtersFor(v.skills).includes(f);
   const LEVEL = {
@@ -5370,9 +5722,9 @@ window.TrigExplorer = {
     standard: 'Whole numbers, and the right angle at the bottom.',
     challenge: 'Decimals, turned and flipped triangles, and an extra step where a skill has one.'
   };
-  const form = window.PracticeControls.controls($('tpForm'), [
+  const settings = [
     { key: 'level', title: 'Level', kind: 'one', options: [{ v: 'supported', text: 'Supported' }, { v: 'standard', text: 'Standard' }, { v: 'challenge', text: 'Challenge' }], note: v => LEVEL[v.level] },
-    { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'reveal', text: 'I show the steps' }, { v: 'choice', text: 'Multiple choice' }, { v: 'type', text: 'Students type' }, { v: 'mix', text: 'Some of each' }] },
+    'style',
     { key: 'fn', title: 'Functions', kind: 'many', options: P.FNS.map(f => ({ v: f, text: f })), when: uses('fn') },
     { key: 'place', title: 'x in the fraction', kind: 'one', options: [{ v: 'top', text: 'On the top' }, { v: 'bottom', text: 'On the bottom' }, { v: 'either', text: 'Either' }], when: uses('place') },
     { key: 'as', title: 'Write the ratio as', kind: 'one', options: [{ v: 'fraction', text: 'A fraction' }, { v: 'decimal', text: 'A decimal' }], when: uses('as') },
@@ -5380,122 +5732,37 @@ window.TrigExplorer = {
     { key: 'nums', title: 'Numbers', kind: 'one', more: true, options: [{ v: 'whole', text: 'Whole numbers' }, { v: 'decimal', text: 'Decimals' }, { v: 'special', text: '30°, 45°, 60°' }], when: uses('nums') },
     { key: 'corner', title: 'Look from', kind: 'one', more: true, options: [{ v: 'A', text: '∠A', say: 'Angle A' }, { v: 'B', text: '∠B', say: 'Angle B' }, { v: 'either', text: 'Either' }], when: uses('corner') },
     { key: 'view', title: 'Drawing', kind: 'one', more: true, options: [{ v: 'standard', text: 'Standard' }, { v: 'turned', text: 'Turned' }, { v: 'flipped', text: 'Flipped' }, { v: 'any', text: 'All kinds' }], when: uses('view') },
-    { key: 'count', title: 'Questions in a set', kind: 'one', more: true, options: [5, 10, 15, 20].map(n => ({ v: n, text: String(n) })) },
-    { key: 'skills', title: 'Skills in this set', kind: 'many', more: true, options: P.SKILLS.map(s => ({ v: s.id, text: s.title })) }
-  ], (v, key) => {
-    if (key === 'level') v = { ...v, ...P.LEVELS[v.level] };
-    applyLabel(v);
-    return v;
-  });
-
-  /** Does this make other questions, or only change how they are answered? */
-  const differs = v => P.FIELDS.some(f => f.key !== 'seed' && JSON.stringify([].concat(v[f.key]).sort()) !== JSON.stringify([].concat(set.spec[f.key]).sort()));
-  const applyLabel = v => { $('tpApply').textContent = !differs(v) && v.style !== ui.style ? 'Done' : 'Make a new set'; $('tpFormSay').textContent = ''; };
-
-  function openSettings(unfold) {
-    ui.settings = true;
-    form.set({ ...set.spec, style: ui.style });
-    if (unfold) form.unfold();
-    applyLabel(form.get());
-    $('tpCode').value = P.codes.encode(set.spec, set.extras);
-    render();
-    const first = $('tpForm').querySelector(unfold ? '[name="pc-skills"]' : 'input:checked');
-    first.focus({ preventScroll: !unfold });
-  }
-
-  function closeSettings() { ui.settings = false; render(); $('tpSettingsBtn').focus({ preventScroll: true }); }
-
-  act('tpSettingsBtn', () => (ui.settings ? closeSettings() : openSettings()));
-  act('tpCancel', closeSettings);
-  act('tpApply', () => {
-    const { style, ...spec } = form.get(), other = differs(spec);
-    if (style !== ui.style) { ui.style = style; ui.chosen = true; if (!other) { closeSettings(); return; } }
-    if (!(other ? start({ ...spec, seed: 0 }) : newSet())) { $('tpFormSay').textContent = 'No question fits these settings. Change one and try again.'; return; }
-    $('tpSettingsBtn').focus({ preventScroll: true });
-  });
-
-  /** A code gives back the same questions, with every "Another like this". */
-  function openCode(text) {
-    const got = P.codes.decode(text);
-    return !!got && start(got.values, got.extras);
-  }
-
-  $('tpCodeForm').addEventListener('submit', ev => {
-    ev.preventDefault();
-    if (openCode($('tpCode').value)) $('tpSettingsBtn').focus({ preventScroll: true });
-    else { $('tpFormSay').textContent = 'That isn’t a set code. Check each letter and number.'; $('tpCode').select(); }
-  });
-
-  practice.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.settings) { ev.preventDefault(); closeSettings(); } });
+    'count', 'skills'
+  ];
 
   /* ------------------------------------------------------------
-     8. Worksheet and answer key
-     Both are made from the set on the screen, in its order.
+     4. Start
      ------------------------------------------------------------ */
 
-  const printBox = $('tpPrint'), PAPER = { W: 300, H: 138, fs: 14.5 };
-  const paper = window.PracticeControls.controls($('tpPrintForm'), [
-    { key: 'style', title: 'Answers', kind: 'one', options: [{ v: 'write', text: 'Students write' }, { v: 'choice', text: 'Multiple choice' }] },
-    { key: 'room', title: 'Room to work', kind: 'one', options: [{ v: 0.35, text: 'A little' }, { v: 0.8, text: 'Some' }, { v: 1.7, text: 'A lot' }] }
-  ]);
-  paper.set({ style: 'write', room: 0.8 });
+  /* the explorer has the same check box. Both change the one setting */
+  const names = document.createElement('label');
+  names.className = 'names';
+  names.innerHTML = '<input type="checkbox" id="tpNames">Show sin, cos, tan';
+  names.firstElementChild.addEventListener('change', ev => { X.names = ev.target.checked; practice.render(); });
 
-  function figureOnPaper(q, steps) {
-    const look = { ...lookAt(q, steps), hl: [] }, size = { ...PAPER, H: q.story ? 165 : PAPER.H }, at = F.plan(q.fig, [look], size);
-    return `<svg class="tp-fig" viewBox="0 0 ${size.W} ${size.H}" width="${size.W}" height="${size.H}" style="font-size:${size.fs}px" role="img" aria-label="${C.escape(P.describe(q.fig))}">${F.draw(q.fig, look, size, at).svg}</svg>`;
-  }
+  let zoomed = false;      // "Explore this triangle" had to turn Auto zoom on
 
-  /** What to write on. The steps and the answer are only made for a key. */
-  function onPaper(q, kind, { style, room }) {
-    const choice = style === 'choice', n = q.number, right = q.choices.findIndex(c => c.ok), texts = q.choices.map(c => C.html(say(c.text)));
-    const line = n ? `${C.html(say(n.before))} ____ ${n.after || ''}` : q.build ? `${C.html(say(q.build.before))} ____` : 'Answer: ____';
-    const out = {
-      ask: (q.story ? `<span class="tp-story">${C.html(q.story)} </span>` : '') + C.html(say(q.ask)), note: C.html(say(q.note)),
-      figure: figureOnPaper(q, kind === 'key' ? q.steps.length : 0), choices: choice ? texts : null, room: n ? room : Math.min(room, 0.35), reply: choice ? 'Answer: ____' : line
-    };
-    if (kind !== 'key') return out;
-    const last = !choice && (n || q.build);       // the last step is the answer itself
-    return {
-      ...out, answer: last ? C.html(ending(q)) : (choice ? `(${right + 1}) ` : '') + texts[right],
-      steps: q.steps.slice(0, last ? -1 : undefined).map(s => [s.say && C.html(say(s.say)), s.math && `<b>${C.html(say(s.math))}</b>`].filter(Boolean).join(' '))
-    };
-  }
-
-  const titleOf = () => { const now = set.spec.skills; return now.length === 1 ? P.SKILL[now[0]].title : 'Right triangles: mixed review'; };
-
-  function print(kind) {
-    window.PracticeSheet.print({ kind, title: titleOf(), code: P.codes.encode(set.spec, set.extras), source: 'MathVisuals Trig Ratio Explorer', items: set.items.map(q => onPaper(q, kind, paper.get())) });
-  }
-
-  act('tpPrintBtn', () => {
-    paper.set({ ...paper.get(), style: ui.style === 'choice' ? 'choice' : 'write' });
-    $('tpPrintSay').textContent = `${titleOf()}, ${set.items.length} question${set.items.length === 1 ? '' : 's'}. The worksheet has no answers on it.`;
-    printBox.showModal();
+  const practice = window.TrigPractice = window.PracticeScreen.mount({
+    into: $('practiceBox'), app: document.querySelector('.tr-app'), modes: $('modes'), extra: names,
+    name: 'Trig Ratio Explorer', mixed: 'Right triangles: mixed review',
+    problems: { ...P, describe: q => P.describe(q.fig) },
+    settings, onSetting: (v, key) => (key === 'level' ? { ...v, ...P.LEVELS[v.level] } : v),
+    help: [
+      '<strong>Ask the class,</strong> then press <em>Next step</em>. Press an earlier step to light up its sides again.',
+      '<strong>Another like this</strong> asks one more of the same kind, with other numbers. The set stays as it is.',
+      '<strong>Settings</strong> chooses the numbers, where x goes, and whether students pick or type an answer.'
+    ],
+    text, own: builder, figure, figureClass: 'tp-fig',
+    note: q => (!X.names && P.SKILL[q.skill].names === 'needs' ? 'This skill can’t be done without sin, cos and tan, so they stay.' : ''),
+    explore: { label: 'Explore this triangle', open: (q, name) => { zoomed = X.openTriangle(q.explore, `This is the triangle from ${name}. Press Practice to go back.`); } },
+    enter() { if (zoomed) X.zoom = zoomed = false; },
+    sync() { names.firstElementChild.checked = X.names; }
   });
-  act('tpPrintSheet', () => print('worksheet'));
-  act('tpPrintKey', () => print('key'));
-
-  /* ------------------------------------------------------------
-     9. Start
-     ------------------------------------------------------------ */
-
-  const help = $('tpHelp');
-  $('tpHelpBtn').addEventListener('click', () => help.showModal());
-  [help, printBox].forEach(box => box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('[data-close]')) box.close(); }));
-
-  new ResizeObserver(() => { if (ui.mode === 'practice' && set.items.length) figure(set.question, set.work); }).observe(stage);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { planned.key = ''; if (ui.mode === 'practice') figure(set.question, set.work); });
-
-  /* …/trig-ratio-explorer/#practice opens here, and #T0ZM-7900-004 opens that set */
-  function fromLink() {
-    const hash = decodeURIComponent(location.hash.slice(1));
-    if (hash === 'practice') show('practice');
-    else if (P.codes.decode(hash)) { show('practice'); openCode(hash); }
-  }
-  window.addEventListener('hashchange', fromLink);
-  fromLink();
-
-  window.TrigPractice = { set, ui, show, openCode };
 })();
 
 </script>

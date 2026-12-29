@@ -1,7 +1,6 @@
 /* ============================================================
    Practice controls: a settings form made from a list
-   Knows nothing about the subject. Used by the Trig Ratio Explorer;
-   see "Practice parts" in the README.
+   Knows nothing about the subject. See "Practice parts" in the README.
 
    A field:
      { key, title, kind: 'one' | 'many', options: [{ v, text, say }],

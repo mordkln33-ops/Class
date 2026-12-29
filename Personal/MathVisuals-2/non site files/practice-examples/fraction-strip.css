@@ -1,0 +1,12 @@
+/* Example 1: the colors and the picture. The screen around it is practice.css. */
+.c-shaded { color: var(--data-4); }
+.stacked > .c-shaded { border-color: var(--color-ink); }
+
+.strip .part { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: max(3px, .08em); }
+.strip .part.is-shaded { fill: var(--data-4); }
+.strip .part.is-lit { stroke-width: max(6px, .18em); }
+.strip text { font-family: var(--font-sans); font-size: 1em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; fill: var(--color-ink); }
+
+/* on paper the shaded parts have to survive a black and white printer */
+.sheet .strip .part { stroke-width: 1.2px; }
+.sheet .strip .part.is-shaded { fill: #777; }

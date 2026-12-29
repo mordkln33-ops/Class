@@ -43,7 +43,7 @@
   .sheet-no { min-width: .2in; font-size: 12pt; line-height: 1.24; }
   .sheet-body { display: flex; flex-direction: column; min-width: 0; }
   .sheet-ask { font-weight: 700; }
-  .sheet-ask .tp-story { font-size: 1em; font-weight: 400; }
+  .sheet-ask .pr-story { font-size: 1em; font-weight: 400; }
   .sheet-note { font-size: 9.5pt; color: #333; }
   .sheet-body svg { display: block; max-width: 100%; margin: .06in 0; }
   .sheet-choices { display: flex; flex-wrap: wrap; gap: .06in .2in; margin: .04in 0 0; padding: 0; list-style: none; }

@@ -86,6 +86,18 @@ Tested in Chromium: every question solved a second time from its printed numbers
 drawings on six screen sizes for labels that cover each other, every step for answers that show too early, keyboard, touch, both themes, and
 printed pages. Not tested: Safari, Firefox, a real tablet, a real printer, or students.
 
+### The same day: one Practice screen for every tool
+
+The parts of Practice that aren't about triangles are now shared files, so the next tool that gets Practice doesn't start over. The
+questions, the drawings and the look of trig Practice are the same. What you will notice:
+
+- **Another like this** stands beside the set. Question 4 stays question 4, the worksheet doesn't change, and **‹ Back to 4** returns to it.
+- **Undo** takes back one press at a time: a step, a hint, an answer. Before, it only took back whole sets.
+- When too few questions fit the settings, you can press **Repeat some to make 20**.
+- A set code from another tool, an old one, a mistyped one and an empty box each get their own message.
+- "Type a fraction like 3/5" could show the answer when the answer was 3/5. It now uses another example.
+- A hint or message under a long word problem always comes into view.
+
 ## Added on 2026-12-29: Circle Explorer
 
 A new Geometry tool with one question: how much of the circle have I swept out? The same part of a turn gives the arc and the sector.

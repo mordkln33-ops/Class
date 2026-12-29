@@ -4,6 +4,8 @@
    - Never runs PHP. contact.php is answered with a fake reply, so testing the
      form cannot write data/submissions.csv or send an email. Put the word
      "FAIL" in the idea field to get the error reply.
+   - Also shows ../practice-examples at /practice-examples/. That folder is not
+     part of the site and is never uploaded.
    Usage: node server.js [port]   (default 8137, this computer only) */
 'use strict';
 const http = require('http');
@@ -11,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SITE = path.resolve(__dirname, '../../MathVisuals.online');
+const EXAMPLES = path.resolve(__dirname, '../practice-examples');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
@@ -50,6 +53,9 @@ function handler(req, res) {
   catch { res.writeHead(400).end(); return; }
   if (pathname === '/contact.php') { contact(req, res); return; }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
+
+  const example = pathname.match(/^\/practice-examples\/([\w-]+\.(?:html|css|js))$/);
+  if (example && fs.existsSync(path.join(EXAMPLES, example[1]))) { send(res, 200, path.join(EXAMPLES, example[1])); return; }
 
   let file = path.normalize(path.join(SITE, pathname));
   const inside = file === SITE || file.startsWith(SITE + path.sep);

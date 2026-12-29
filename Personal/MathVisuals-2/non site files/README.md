@@ -69,6 +69,7 @@ non site files/
 ├── stamp-version.js           Version codes on the css and js links (portable/build.js runs it)
 ├── portable/                  One self-contained file per tool, and build.js, which makes them
 ├── pictures/                  make-pictures.js takes the homepage and sharing pictures from the real tools
+├── practice-examples/         A small tool that uses the practice parts. Only for the tests
 └── tests/                     A read-only local server and one check script per tool
 ```
 
@@ -84,29 +85,40 @@ then their own `pemdas-balance.*` / `equation-balance.*` files.
 
 ## Practice parts
 
-The Practice half of the Trig Ratio Explorer is the first question generator on the site. It was built for this one tool, but the parts
-that know nothing about trigonometry are in files of their own (`practice-*`), so they can become the shared framework later.
+Any tool can have a Practice half: questions one at a time, steps the teacher reveals, answers students pick or type, settings, a worksheet and
+an answer key. The shared parts are the `practice-*` files. They know nothing about any subject. The Trig Ratio Explorer uses them.
 
-| File | What it does | For the shared framework |
-| --- | --- | --- |
-| `practice-core.js` | Random numbers from a seed, sets without repeats, set codes, history (previous, next, Another like this, Undo), hints and steps, checking typed answers, the small math markup | **Move as it is.** No page, no trigonometry, also runs in Node. `speech()` has a short list of function names to read aloud; a subject should hand that in |
-| `practice-controls.js` | The settings form, from a list of fields. A field is only shown when it does something | **Move as it is** |
-| `practice-sheet.js`, `practice-sheet.css` | The worksheet and the separate answer key, from ready-made HTML | **Move as it is** |
-| `trig-practice.js` | The screen: connects the parts, the answer buttons, messages, steps, printing | **Split.** Sections 3, 4, 6 and 7 are nearly general. The fraction builder, "Explore this triangle", pressing sides and the sin, cos, tan switch are trigonometry |
-| `trig-practice.css` | Layout and drawing | **Split** the same way: everything but "The drawing" is general |
-| `trig-problems.js` | The nine kinds of question, their answers, known mistakes, hints and steps | Stays. It is the example of what a subject has to supply |
-| `trig-figure.js` | Draws a question's triangle, on the screen or on paper | Stays. It borrows the label placement from `trig-ratio-explorer.js` |
+| File | What it does |
+| --- | --- |
+| `practice-core.js` | Random numbers from a seed, set codes, sets without repeats, the check on every question, history (Undo, Another like this), hints and steps, checking typed answers, the small math markup. No page; also runs in Node |
+| `practice-controls.js` | The settings form, from a list of fields. A field is only shown when it does something |
+| `practice-screen.js`, `practice.css` | The screen. `PracticeScreen.mount({ … })` makes it inside an empty `<section>`; everything it takes is listed at the top of the file |
+| `practice-sheet.js`, `practice-sheet.css` | The worksheet and the separate answer key |
 
-What a subject supplies: `build(settings)`, `like(question, random, settings)` and `key(settings)`, and questions with the fields listed at
-the top of `trig-problems.js`. Rules worth keeping:
+A tool adds its own files. In trig they are:
+
+| File | What it does |
+| --- | --- |
+| `trig-problems.js` | The nine kinds of question, their answers, known mistakes, hints and steps. Only math |
+| `trig-figure.js` | Draws a question's triangle, on the screen or on paper. It borrows the label placement from `trig-ratio-explorer.js` |
+| `trig-practice.js`, `trig-practice.css` | What the shared screen can't know: the settings, the fraction to build, "Explore this triangle", Show sin, cos, tan |
+
+The smallest complete example is `practice-examples/fraction-strip.*`. It isn't on the site. `node server.js` in `tests/` shows it at
+`/practice-examples/fraction-strip.html`.
+
+Rules worth keeping:
 
 - A question starts from the numbers that are printed, and the answer is worked out from those. It is rounded once, at the end.
 - A wrong choice comes from a known mistake, and says something about that mistake without giving the answer.
+- Exactly one choice is right, and no two are worth the same. The core refuses a question that breaks this, and the tests look for refusals.
 - When too few questions fit the settings, the set is shorter and says so. It never fills up with another skill.
 - What a step shows on the drawing is data (`show`), so the screen, the key and the tests all see the same thing.
-- If `FIELDS` changes, change the letter in `core.codec('T', FIELDS)`. Old codes are then refused instead of read wrong.
+- "Another like this" stands beside the set. The set keeps its numbers, its order and its paper copy.
+- The first character of a set code stands for one version of one tool: **T** trig, **F** the fraction strip. Never give two tools the same one.
+  When a tool's `FIELDS` or questions change, take a new letter and put the old one in `codec(…, { old: 'T' })`. Old codes are then refused with a
+  reason instead of opening other questions.
 
-To add a kind of question: a line in `SKILLS`, its name in the `skills` flags, `make`, `first` and `build`, and a solver of its own in
+To add a kind of trig question: a line in `SKILLS`, its name in the `skills` flags, `make`, `first` and `build`, and a solver of its own in
 `tests/trig-problems.js` that finds the answer again from the printed words and numbers.
 
 `…/tools/trig-ratio-explorer/#practice` opens Practice, and `#` with a set code opens that set.
@@ -126,7 +138,9 @@ The scripts in `tests/` open the site in a separate, throw-away browser. They ne
 - `node site.js` checks every link, contrast in both themes, requests to other sites, and the offline copies.
 - `node pemdas.js` (or any other tool's file) checks one tool's layout and math. Screenshots go to `tests/screens`.
 - The Trig Ratio Explorer has three: `trig.js` (the explorer), `trig-practice.js` (Practice, on the screen and on paper) and `trig-problems.js`
-  (the questions, about 200,000 checks in two seconds, no browser).
+  (the questions, about 200,000 checks in two seconds, no browser). `trig-golden.json` is a recording of 1,650 questions: if one of them changes,
+  a set code on a printed worksheet no longer opens the same questions. After a change you meant, `node trig-problems.js save` records them again.
+- The shared practice parts have two: `practice-core.js` (no browser) and `practice-screen.js` (the fraction strip).
 
 ## Before going live
 

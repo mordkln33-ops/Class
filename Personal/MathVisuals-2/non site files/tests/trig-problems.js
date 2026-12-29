@@ -1,17 +1,18 @@
 /* Trig practice: the questions themselves. No browser, so it takes seconds.
    node trig-problems.js            everything
    node trig-problems.js sweep,codes any part of the names at the bottom
+   node trig-problems.js save       after a change to the questions that you meant: records them again (see golden)
 
    The sweep solves every question again from nothing but the words and numbers a student sees, with its own
    trigonometry, and compares. It never looks at the model the question was made from. */
 'use strict';
-const path = require('path');
+const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const SITE = path.resolve(__dirname, '../../MathVisuals.online/assets/js/tools');
 const C = require(path.join(SITE, 'practice-core.js')), P = require(path.join(SITE, 'trig-problems.js'));
 const SEEDS = 120, D = Math.PI / 180;
 
 const lab = () => { const bad = {}; let checks = 0; const t = { ok: (what, pass, got) => { checks++; if (!pass) { const b = bad[what] = bad[what] || { times: 0, got }; b.times++; } }, is: (what, got, want) => t.ok(what + ', want ' + JSON.stringify(want), JSON.stringify(got) === JSON.stringify(want), got), near: (what, got, want, d = 1e-9) => t.ok(what + ', want ' + want, Math.abs(got - want) <= d, got), out: () => ({ checks, bad }) }; return t; };
-const S = (o) => ({ ...P.DEFAULTS, ...o }), W = C.words;
+const S = (o) => ({ ...P.DEFAULTS, ...o }), W = P.math.words;
 const flat = (x, names = true) => (x && typeof x === 'object' ? (names ? x.on : x.off) : x);
 /* every word a student can see before anything is revealed */
 const whole = (q) => [q.story, flat(q.ask)].filter(Boolean).join(' ');
@@ -123,7 +124,18 @@ function question(t, q, s) {
   if (q.explore) t.ok(id + ': can be opened in the explorer', q.explore.A >= 15 - 1e-9 && q.explore.A <= 75 + 1e-9 && q.explore.AB >= 0.001 && q.explore.AB <= 1e6 && /^[AB]$/.test(q.explore.corner), [q.sig, q.explore]);
 }
 
+/* one question in a few letters: what it is, and a fingerprint of everything in it */
+const GOLDEN = path.join(__dirname, 'trig-golden.json'), print = (q) => q && q.sig + ' ' + crypto.createHash('sha1').update(JSON.stringify(q)).digest('hex').slice(0, 10);
+function recorded() {
+  const out = {}, ids = P.SKILLS.map((k) => k.id);
+  for (const seed of [0, 1, 77, 4242, 1048575]) for (const level of ['supported', 'standard', 'challenge']) for (const skills of [...ids.map((k) => [k]), ids]) { const s = S({ ...P.LEVELS[level], level, skills, seed }), { items } = P.build(s); out[`${seed} ${level} ${skills.length > 1 ? 'all' : skills[0]}`] = { code: P.codes.encode(s), items: items.map(print), like: print(P.like(items[0], C.random('like' + seed), s)) }; }
+  return out;
+}
+if (process.argv[2] === 'save') { fs.writeFileSync(GOLDEN, '{\n' + Object.entries(recorded()).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n}\n'); console.log('recorded. If codes from before now open other questions, change the letter in core.codec() too.'); process.exit(0); }
+
 const JOBS = {
+  /* a printed worksheet has a set code on it. The same code must give the same questions next year: five seeds against a recording */
+  golden: (t) => { const want = JSON.parse(fs.readFileSync(GOLDEN, 'utf8')), got = recorded(); t.is('the same sets', Object.keys(got), Object.keys(want)); for (const k of Object.keys(want)) { t.is(k + ': the code', got[k].code, want[k].code); want[k].items.concat(want[k].like).forEach((w, i) => { const g = got[k].items.concat(got[k].like)[i]; t.ok('the same questions as when they were recorded', g === w, [k, i + 1, g, w]); }); } },
   /* the exact numbers the brief asks for */
   examples: (t) => {
     const T = P.triangle(30, 'A', 'hyp', 10), B = P.triangle(60, 'B', 'hyp', 10); t.near('BC', T.BC, 5); t.near('AC', T.AC, 5 * Math.sqrt(3)); t.near('B: BC', B.BC, 5); t.near('B: AC', B.AC, 5 * Math.sqrt(3)); t.near('sin A = cos B', T.opp / T.hyp, B.adj / B.hyp); t.near('cos A = sin B', T.adj / T.hyp, B.opp / B.hyp); t.near('tan A · tan B', (T.opp / T.adj) * (B.opp / B.adj), 1);
@@ -158,24 +170,24 @@ const JOBS = {
   /* set codes */
   codes: (t) => {
     const r = C.random('codes'), some = (l) => l.filter(() => r.chance(0.5)), one = (l) => (l.length ? l : null);
-    for (let i = 0; i < 400; i++) { const v = {}; for (const f of P.FIELDS) v[f.key] = f.options ? r.pick(f.options) : f.flags ? one(some(f.flags)) || [f.flags[0]] : r.int(0, f.max - 1); const extras = Array.from({ length: r.int(0, 3) }, () => r.int(0, 9)), code = P.codes.encode(v, extras), back = P.codes.decode(code); t.ok('there and back', back && P.FIELDS.every((f) => JSON.stringify(back.values[f.key]) === JSON.stringify(v[f.key])) && JSON.stringify(back.extras) === JSON.stringify(extras), [code, v, back]); t.ok('short', code.replace(/-/g, '').length <= 17, code); t.ok('any way of typing it', JSON.stringify(P.codes.decode(' ' + code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1/g, 'l'))) === JSON.stringify(back), code);
-      const at = r.int(1, code.length - 1); if (code[at] !== '-') { const wrong = code.slice(0, at) + (code[at] === '7' ? '8' : '7') + code.slice(at + 1), got = P.codes.decode(wrong); t.typos = (t.typos || 0) + 1; if (got) t.missed = (t.missed || 0) + 1; } }
-    t.ok('nearly every typing mistake is caught', t.missed / t.typos < 0.07, [t.missed, t.typos]); for (const x of ['', 'T', 'hello', 'T0ZM', 'X0ZM-7900-004', '0000-0000-0000']) t.ok('not a code: ' + x, P.codes.decode(x) === null);
-    const s = S({ seed: 4242, level: 'challenge', view: 'any', nums: 'decimal' }), a = P.build(s), b = P.build(P.codes.decode(P.codes.encode(s)).values); t.is('the same code gives the same questions', JSON.stringify(b), JSON.stringify(a));
+    for (let i = 0; i < 400; i++) { const v = {}; for (const f of P.FIELDS) v[f.key] = f.options ? r.pick(f.options) : f.flags ? one(some(f.flags)) || [f.flags[0]] : r.int(0, f.max - 1); const code = P.codes.encode(v), back = P.codes.open(code).values; t.ok('there and back', back && P.FIELDS.every((f) => JSON.stringify(back[f.key]) === JSON.stringify(v[f.key])), [code, v, back]); t.ok('short', code.replace(/-/g, '').length <= 17, code); t.ok('any way of typing it', JSON.stringify(P.codes.open(' ' + code.toLowerCase().replace(/-/g, ' ').replace(/0/g, 'o').replace(/1/g, 'l')).values) === JSON.stringify(back), code);
+      const at = r.int(1, code.length - 1); if (code[at] !== '-') { const wrong = code.slice(0, at) + (code[at] === '7' ? '8' : '7') + code.slice(at + 1), got = P.codes.open(wrong).values; t.typos = (t.typos || 0) + 1; if (got) t.missed = (t.missed || 0) + 1; } }
+    t.ok('nearly every typing mistake is caught', t.missed / t.typos < 0.07, [t.missed, t.typos]); for (const x of ['', 'T', 'hello', 'T0ZM', 'X0ZM-7900-004', '0000-0000-0000']) t.ok('not a code: ' + x, !P.codes.open(x).values, P.codes.open(x));
+    const s = S({ seed: 4242, level: 'challenge', view: 'any', nums: 'decimal' }), a = P.build(s), b = P.build(P.codes.open(P.codes.encode(s)).values); t.is('the same code gives the same questions', JSON.stringify(b), JSON.stringify(a));
   },
   /* history, reveals, Another like this, Undo */
   session: (t) => {
     const mk = () => C.session(P), x = mk(); x.open(S({})); t.is('ten questions', [x.items.length, x.at], [10, 0]); t.ok('step', x.step() && x.step()); t.is('two steps', x.work.steps, 2); x.back(); t.is('one back', x.work.steps, 1); x.back(); t.is('nothing left to take back', x.back(), false); x.reveal(); t.is('all', [x.work.steps, x.work.solved], [5, true]); x.back(); t.is('back again hides the answer', [x.work.steps, x.work.solved], [4, false]);
     x.go(1); t.is('the next one is untouched', x.work.steps, 0); x.hint(); x.go(0); t.is('and the first is as it was', x.work.steps, 4); x.go(1); t.is('hints too', x.work.hints, 1); const second = x.question.sig, third = x.items[2].sig;
-    t.ok('another', x.another()); t.is('it comes right after', [x.items.length, x.at, x.items[1].sig, x.items[3].sig, x.work.steps], [11, 2, second, third, 0]); t.is('same function and arrangement', x.question.kind, x.items[1].kind); t.ok('other numbers', new Set(x.items.map((q) => q.sig)).size === 11); x.go(4); x.step(); x.go(1); x.another(); t.is('two of them', x.items.length, 12); t.is('what was revealed moves along', [x.items[5].sig, (x.go(5), x.work.steps)], [mk().constructor && x.items[5].sig, 1]);
-    const code = P.codes.encode(x.spec, x.extras), y = mk(), d = P.codes.decode(code); y.open(d.values, d.extras); t.is('the code brings back all twelve', y.items.map((q) => q.sig), x.items.map((q) => q.sig)); x.undo(); t.is('Undo takes one away', x.items.length, 11); x.undo(); t.is('and the other', [x.items.length, x.at, x.items[2].sig], [10, 1, third]);
-    x.go(0); x.again(); t.is('Start over', [x.items.length, x.at, x.work.steps], [10, 0, 0]); x.undo(); t.is('Undo', x.work.steps, 4); x.open(S({ seed: 77 })); t.ok('a new set', x.items[0].sig !== mk().sig && x.canUndo); x.undo(); t.is('Undo brings the old one back', [x.work.steps, x.items[0].sig], [4, 'side,sin,top,35,12']); for (let i = 0; i < 60; i++) x.another(); t.ok('there is a limit', x.items.length <= 31, x.items.length); t.is('at the ends', [x.go(-1), x.go(99)], [false, false]);
+    const set = x.items.map((q) => q.sig); t.ok('another', x.another()); t.is('it stands beside question 2', [x.items.length, x.at, x.aside, x.items[1].sig, x.items[2].sig, x.work.steps], [10, 1, true, second, third, 0]); t.is('same function and arrangement', x.question.kind, x.items[1].kind); t.ok('other numbers', !set.includes(x.question.sig)); x.step(); x.go(4); x.step(); t.is('the set is as it was', x.items.map((q) => q.sig), set); x.go(1); t.is('and so is question 2', [x.question.sig, x.work.hints, x.work.steps], [second, 1, 0]);
+    x.undo(); t.is('Undo takes back the step in question 5', [x.at, x.work.steps], [4, 0]); x.undo(); t.is('then the one in the extra question', [x.at, x.aside, x.work.steps], [1, true, 0]); x.undo(); t.is('then the extra question', [x.at, x.aside, x.question.sig], [1, false, second]);
+    x.go(0); x.again(); t.is('Start over', [x.items.length, x.at, x.work.steps], [10, 0, 0]); x.undo(); t.is('Undo', x.work.steps, 4); x.open(S({ seed: 77 })); t.ok('a new set', x.items[0].sig !== set[0] && x.canUndo); x.undo(); t.is('Undo brings the old one back', [x.work.steps, x.items[0].sig], [4, 'side,sin,top,35,12']); t.is('at the ends', [x.go(-1), x.go(99)], [false, false]);
     /* an answer */
     const z = mk(); z.open(S({})); z.answer({ ok: false }); t.is('wrong', z.work.solved, false); z.answer({ ok: true }); t.is('right', z.work.solved, true); z.step(); z.back(); t.is('taking a step back doesn’t undo a right answer', z.work.solved, true);
   },
   /* few questions fit: a shorter set, never a different skill */
   small: (t) => {
-    const s = S({ skills: ['angle'], nums: 'special', fn: ['tan'], count: 20, seed: 3 }), a = P.build(s); t.ok('some, all different', a.items.length > 4 && new Set(a.items.map((q) => q.sig)).size === a.items.length, a.items.length); t.ok('all find an angle with tan, 45°', a.items.every((q) => q.skill === 'angle' && Math.abs(q.number.value - 45) < 1e-9)); t.is('and the rest are counted', a.missing + a.items.length, 20); const x = C.session(P); x.open(s); let n = 0; while (x.another() && n < 40) n++; t.ok('Another like this ends too', x.items.length < 31 && n < 40, [x.items.length, n]);
+    const s = S({ skills: ['angle'], nums: 'special', fn: ['tan'], count: 20, seed: 3 }), a = P.build(s); t.ok('some, all different', a.items.length > 4 && new Set(a.items.map((q) => q.sig)).size === a.items.length, a.items.length); t.ok('all find an angle with tan, 45°', a.items.every((q) => q.skill === 'angle' && Math.abs(q.number.value - 45) < 1e-9)); t.is('and the rest are counted', a.missing + a.items.length, 20); const x = C.session(P); x.open(s); let n = 0; while (x.another() && n < 60) n++; t.ok('Another like this ends too', n < 60, n); const r = P.build({ ...s, repeats: true }); t.is('with repeats it is full', [r.items.length, r.missing], [20, 0]);
   },
   /* the numbers are spread out, not the same few */
   spread: (t) => { const a = [], L = []; for (let seed = 1; seed <= 60; seed++) for (const q of P.build(S({ seed })).items) { a.push(q.fig.angles[0].text); L.push(Object.values(q.fig.labels).find((v) => v !== 'x')); } const top = (l) => Math.max(...Object.values(l.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {}))) / l.length; t.ok('no angle more than 5% of the time', top(a) < 0.05, top(a)); t.ok('no length more than 9%', top(L) < 0.09, top(L)); t.ok('many of each', new Set(a).size > 45 && new Set(L).size > 20, [new Set(a).size, new Set(L).size]); },
@@ -186,7 +198,7 @@ for (const { id, filters } of P.SKILLS) JOBS['sweep-' + id] = (t) => {
   const r = C.random('sweep ' + id), subsets = [['sin'], ['cos'], ['tan'], ['sin', 'cos'], ['sin', 'tan'], ['cos', 'tan'], P.FNS]; let n = 0, short = 0;
   for (let seed = 1; seed <= SEEDS; seed++) {
     const s = S({ skills: [id], seed, count: 5, level: r.pick(['supported', 'standard', 'challenge']), fn: r.pick(subsets), place: r.pick(['top', 'bottom', 'either']), corner: r.pick(['A', 'B', 'either']), view: r.pick(['standard', 'turned', 'flipped', 'any']), nums: r.pick(['whole', 'decimal', 'special']), round: r.pick([0, 1, 2]), as: r.pick(['fraction', 'decimal']) });
-    const { items, missing } = P.build(s); short += missing; t.ok(id + ': there is a question for these settings', items.length > 0, s); t.ok(id + ': no question twice', new Set(items.map((q) => q.sig)).size === items.length); t.ok(id + ': the same again', JSON.stringify(P.build(s).items) === JSON.stringify(items));
+    const { items, missing, faults } = P.build(s); short += missing; t.is(id + ': no question had to be thrown away', faults, []); t.ok(id + ': there is a question for these settings', items.length > 0, s); t.ok(id + ': no question twice', new Set(items.map((q) => q.sig)).size === items.length); t.ok(id + ': the same again', JSON.stringify(P.build(s).items) === JSON.stringify(items));
     for (const q of items) { n++; t.is(id + ': the skill that was asked for', q.skill, id); question(t, q, s); const V = q.fig.view, at = q.fig.angles[0] && q.fig.angles[0].at; if (filters.includes('corner') && s.corner !== 'either') t.is(id + ': the corner that was asked for', at, s.corner); if (filters.includes('view')) t.ok(id + ': turned the way it was asked', s.view === 'any' || ((V.turn !== 0) === (s.view === 'turned') && V.flip === (s.view === 'flipped')), [s.view, V]);
       if (filters.includes('nums')) { const g = Object.values(q.fig.labels).concat(q.fig.angles.map((a) => a.text)).filter((x) => /^\d/.test(x) && !/°/.test(x)).map(parseFloat); if (s.nums !== 'decimal') t.ok(id + ': whole numbers', g.every((x) => Number.isInteger(x)), [q.sig, g]); if (s.nums === 'special' && q.fig.angles.length) { const a = q.skill === 'angle' || q.solvesAngle ? q.number.value : parseFloat(q.fig.angles[0].text); t.ok(id + ': 30, 45 or 60', [30, 45, 60].some((x) => Math.abs(x - a) < 1e-9), [q.sig, a]); } } }
     const like = P.like(items[0], C.random('like' + seed), s); if (like) { t.is(id + ': one like it has the same skill', like.skill, id); question(t, like, s); }

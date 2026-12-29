@@ -1,0 +1,231 @@
+/* =====================================================================
+   Practice: the shared screen (practice-screen.js)
+   ---------------------------------------------------------------------
+   Knows nothing about the subject. .pr takes the place of the tool's own
+   screen inside .tool-frame, with a layout of its own:
+     left   .pr-modes  Explore | Practice, and a control of the tool's own
+            .pr-head   skill, Settings, Print
+            .pr-panel  question → answer or steps → Hint, Back, Next step
+                       (or the settings, in the same place)
+     right  .pr-bar    ‹ 1 of 10 ›, Another like this, How it works …
+            .pr-stage  the picture
+   Narrower than 950px: one column.
+
+   A tool adds the colors of its steps ({name:text} gets the class
+   c-name) and the styles of its picture in a stylesheet of its own.
+   The paper has its own: practice-sheet.css.
+   ===================================================================== */
+
+.pr {
+  display: grid;
+  grid-template: "modes bar" auto "head stage" auto "panel stage" minmax(0, 1fr) / 42% minmax(0, 1fr);
+  height: 100%;
+}
+
+.pr.has-no-figure { grid-template: "modes bar" auto "head bar" auto "panel panel" minmax(0, 1fr) / 42% minmax(0, 1fr); }
+.has-no-figure .pr-stage { display: none; }
+
+.pr :is(h1, h2, p), .pr-dialog p { margin: 0; }
+.tool-frame > [hidden], .pr [hidden] { display: none !important; }
+
+.pr-modes { grid-area: modes; align-self: start; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+
+/* Explore | Practice. The same buttons on both screens, in the same corner */
+.mode-switch { display: flex; flex: none; }
+.mode-switch button { min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font: inherit; font-size: var(--fs-md); font-weight: var(--fw-bold); white-space: nowrap; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); cursor: pointer; }
+.mode-switch button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.mode-switch button:last-child { border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.mode-switch button:hover { background: var(--color-surface-2); }
+.mode-switch button[aria-pressed="true"] { color: var(--color-accent-strong); background: var(--color-accent-soft); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.mode-switch button:focus-visible { position: relative; z-index: 1; }
+
+.pr-head { grid-area: head; display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
+.pr-head select { flex: 1 1 8rem; min-width: 0; padding-block: 0; font-weight: var(--fw-bold); border-color: var(--color-border-strong); }
+.pr-head .btn { flex: none; padding-inline: .8em; font-size: var(--fs-sm); }
+
+.pr-title { flex: 1; align-self: center; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+
+.pr-bar { grid-area: bar; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4) 0; background: var(--color-surface); border-left: var(--border-width) solid var(--color-border-soft); }
+.pr-bar .btn { font-size: var(--fs-sm); }
+/* one width for all it ever says, from "1 of 5" to "20 of 20" and "Back to 20", so the buttons after it hold still */
+.pr-nav { display: flex; align-items: center; gap: .4rem; min-width: 12.5rem; }
+/* narrow enough for one row at 1366 pixels, also in the wider font that stands in when a school blocks the web font */
+.pr-bar .btn { padding-inline: .6em; }
+.pr-nav .btn { padding-inline: .56em; }
+.pr-bar .btn-icon { min-width: var(--tap-target); font-size: var(--fs-xl); }
+.pr-count { min-width: 4.2em; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+
+
+/* ---------- The panel ---------- */
+
+.pr-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.pr-work { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; overflow-y: auto; }
+.pr-work > * { flex: none; }
+
+.pr-question { font-size: calc(var(--fs-board-label) * 1.12); font-weight: var(--fw-bold); line-height: 1.15; text-wrap: balance; }
+.pr-question.is-long { font-size: var(--fs-board-label); line-height: 1.2; text-wrap: pretty; }
+.pr-story { display: block; margin-bottom: .15em; font-size: .92em; font-weight: var(--fw-regular); }
+.pr-note { margin-top: var(--space-1); font-size: var(--fs-md); color: var(--color-ink-soft); }
+
+/* one row for the buttons that move a question along; it never changes place */
+.pr-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-soft); }
+.pr-acts .btn { padding-inline: .9em; }
+
+/* ---------- Steps ---------- */
+
+.pr-steps li { scroll-margin: 1rem 0; }
+.pr-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.pr-step {
+  display: block;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: .08em .35em .12em .5em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  line-height: 1.14;
+  text-align: left;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  border-left: var(--border-width-accent) solid transparent;
+  cursor: pointer;
+}
+
+.pr-step:hover { background: var(--color-surface-2); }
+.pr-step[aria-pressed="true"] { background: var(--color-surface); border-left-color: var(--color-accent); }
+.pr-step:focus-visible { outline-offset: calc(-1 * var(--focus-width)); }
+.pr-say, .pr-math { display: block; }
+/* the reason for a line of algebra, beside it */
+.pr-step:has(.pr-why) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .6em; }
+.pr-why { font-size: var(--fs-md); color: var(--color-ink-soft); }
+.pr-say { font-size: .82em; line-height: 1.2; }
+.pr-math { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.pr-math .stacked { font-size: .8em; margin-block: .06em; }
+.pr-step.is-end .pr-math { font-size: var(--fs-board); }
+.pr-panel sup { font-size: .6em; line-height: 0; }
+
+/* ---------- Answers ---------- */
+
+/* a place to type */
+.pr-box { flex: 0 1 8.5rem; min-width: 0; height: var(--tap-target); padding: 0 .4em; font: inherit; font-size: var(--fs-xl); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: center; color: var(--color-ink); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+
+.pr-choices { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--space-2); padding: 3px; }
+.pr-choices.is-list { grid-template-columns: 1fr; }
+
+.pr-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: max(var(--tap-target), 1.7em);
+  padding: .15em .3em;
+  font: inherit;
+  font-size: var(--fs-board-label);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.is-list .pr-choice { justify-content: flex-start; padding-inline: .6em; text-align: left; }
+.pr-choice:hover:not([aria-disabled="true"], .is-wrong) { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.pr-choice[aria-disabled="true"] { cursor: default; }
+.pr-choice i { font-style: normal; }
+.pr-choice.is-right { color: var(--color-success); background: var(--color-success-soft); border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
+.pr-choice.is-wrong { color: var(--color-danger); background: var(--color-danger-soft); border-color: currentColor; }
+
+.pr-type { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: 3px; font-size: var(--fs-board); font-weight: var(--fw-bold); }
+.pr-type .pr-box { flex: 0 1 4.6em; height: 1.45em; font-size: 1em; }
+.pr-type .btn { margin-left: .3em; font-size: var(--fs-lg); }
+
+.pr-msg { padding: .45em .7em; font-size: var(--fs-lg); line-height: 1.32; background: var(--color-surface); border-left: var(--border-width-accent) solid var(--color-accent); }
+.pr-msg:empty { display: none; }
+.pr-msg.is-wrong { border-color: var(--color-danger); }
+.pr-msg.is-form { border-color: var(--color-warning); }
+.pr-msg.is-right { font-size: var(--fs-board-label); font-weight: var(--fw-bold); border-color: var(--color-success); }
+
+/* ---------- Settings ---------- */
+
+.pr-settings fieldset { margin: 0 0 var(--space-3); padding: 0; border: 0; min-width: 0; }
+.pr-settings legend { margin-bottom: var(--space-1); padding: 0; font-weight: var(--fw-bold); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 3px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0 .8em; font-size: var(--fs-sm); font-weight: var(--fw-bold); background: var(--color-surface); border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.pill input:hover + span { background: var(--color-surface-2); }
+.pill input:checked + span { color: var(--color-accent-strong); background: var(--color-accent-soft); border-color: var(--color-accent); box-shadow: inset 0 -4px 0 var(--color-accent); }
+.pill input:focus-visible + span { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.pc-note { font-size: var(--fs-sm); color: var(--color-ink-soft); padding-top: var(--space-1); }
+.pr-settings summary { display: flex; align-items: center; min-height: var(--tap-target); padding: 3px; font-weight: var(--fw-bold); color: var(--color-accent); cursor: pointer; }
+.pr-settings summary::before { content: "+"; width: 1.1em; font-size: 1.3em; line-height: 1; }
+.pr-settings details[open] summary::before { content: "−"; }
+.pr-settings summary::-webkit-details-marker { display: none; }
+.pr-code { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3) 3px 3px; border-top: var(--border-width) solid var(--color-border-soft); }
+.pr-code label { font-weight: var(--fw-bold); }
+.pr-code .pr-box { flex: 1 1 11rem; font-size: var(--fs-lg); }
+.pr-code p { flex-basis: 100%; font-size: var(--fs-sm); color: var(--color-ink-soft); }
+
+#prPrint { width: min(34rem, calc(100vw - 2rem)); }
+.pr-print { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- The picture ---------- */
+
+.pr-stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; font-size: calc(var(--fs-board-label) * 1.2); background: var(--color-surface); border-left: var(--border-width) solid var(--color-border-soft); }
+#prFig { position: absolute; inset: 0; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
+.is-tap #prFig { cursor: pointer; }
+/* the script keeps this strip free */
+#prExplore { position: absolute; right: var(--space-4); bottom: var(--space-3); }
+
+/* ---------- A bar of two rows: it stands beside both rows on the left ---------- */
+
+@media (min-width: 951px) and (max-width: 1365px) {
+  .pr { grid-template-areas: "modes bar" "head bar" "panel stage"; }
+}
+
+/* ---------- Tablets held upright, and phones: one column ---------- */
+
+@media (max-width: 950px) {
+  .tool-frame:has(> .pr) { height: auto; overflow: visible; }
+  .pr { display: flex; flex-direction: column; height: auto; }
+  .pr-bar { padding-block: var(--space-2); border-left: 0; }
+  .pr-stage { flex: none; order: 2; height: clamp(15rem, 38vh, 30rem); border-left: 0; }
+  .pr-head { padding-bottom: var(--space-1); }
+  /* question, picture, then the rest */
+  .pr-panel:not(.pr-settings) { display: contents; }
+  .pr-ask { padding: var(--space-3); order: 1; }
+  .pr-work { overflow: visible; }
+  .pr-steps li { scroll-margin-bottom: 5rem; }
+  .pr-panel:not(.pr-settings) > .pr-work { order: 3; padding: var(--space-3); }
+  .pr-panel:not(.pr-settings) > .pr-acts { order: 4; position: sticky; bottom: 0; z-index: 5; padding: var(--space-2) var(--space-3); background: var(--color-bg); }
+  .pr-question { font-size: var(--fs-xl); }
+  .pr-question.is-long { font-size: var(--fs-lg); }
+  .pr-step, .pr-choice, .pr-msg.is-right { font-size: var(--fs-lg); }
+  .pr-step.is-end .pr-math, .pr-type { font-size: var(--fs-xl); }
+  .pr-say { font-size: 1em; }
+  .pr-msg { font-size: var(--fs-md); scroll-margin-bottom: 5rem; }
+}
+
+/* the picture stays in view while the steps under it come out */
+@media (max-width: 950px) and (min-height: 700px) {
+  .pr-stage { position: sticky; top: 0; z-index: 4; border-bottom: var(--border-width-thick) solid var(--color-border-soft); }
+}
+
+@media (max-width: 620px) {
+  .pr-bar .tool-actions { order: 2; width: 100%; }
+  .pr-bar .tool-actions .btn { flex: 1; padding-inline: .3em; }
+  .pr-acts .btn { flex: 1; padding-inline: .3em; font-size: var(--fs-sm); }
+}
